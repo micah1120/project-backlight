@@ -53,11 +53,58 @@ On **Vercel**, add the same `VITE_*` variables for Production (and Preview if ne
 4. Add env vars when using Supabase.
 5. `vercel.json` provides SPA fallback for client-side routes.
 
-## Use as a GitHub template
+## Starting a new project
 
-1. Push to a new repo.
-2. **Settings → General → Template repository** (enable).
-3. **Use this template** for each new app.
+You **do not** need to clone this template repo again for every app. Create a **new repository** from the template, then work in that repo only.
+
+**Template repo:** [github.com/micah1120/react-vite-starter](https://github.com/micah1120/react-vite-starter)
+
+### Option A — GitHub website
+
+1. Open the template repo → **Use this template** → **Create a new repository**.
+2. Name it (e.g. `my-cool-app`) and create it.
+3. Clone and run:
+
+```bash
+git clone https://github.com/micah1120/my-cool-app.git
+cd my-cool-app
+npm install
+cp .env.example .env.local   # optional: set VITE_APP_NAME, Supabase, etc.
+npm run dev
+```
+
+4. Open the folder in Cursor and build your app there.
+
+### Option B — GitHub CLI
+
+Requires [GitHub CLI](https://cli.github.com/) (`gh auth login` once).
+
+```bash
+gh repo create my-cool-app --template micah1120/react-vite-starter --public --clone
+cd my-cool-app
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+### First steps in every new app
+
+| Step | What to do |
+|------|------------|
+| Branding | `VITE_APP_NAME` in `.env.local` and `src/config/site.ts` |
+| Nav / routes | `src/config/site.ts`, `src/App.tsx` |
+| Backend later | Add Supabase keys to `.env.local` and Vercel |
+| Deploy | Push to GitHub → import repo in [Vercel](https://vercel.com) |
+
+### When to use the starter vs. an existing app
+
+- **New product or side project** → create a repo **from the template** (options A or B).
+- **This repo** (`react-vite-starter`) → maintain the template only; push improvements here so future apps get them.
+- **Pulling template updates into an old app** → optional `git remote add template …` / merge; only if you want upstream boilerplate changes.
+
+### Maintainer note
+
+This repository is already marked as a **template repository** on GitHub. Edit the template here; use **Use this template** for each new project.
 
 ## Customize
 
