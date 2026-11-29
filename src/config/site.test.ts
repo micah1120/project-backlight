@@ -5,7 +5,13 @@ import { siteConfig } from '@/config/site'
 describe('siteConfig', () => {
   it('includes primary marketing routes', () => {
     const hrefs = siteConfig.nav.map((item) => item.href)
-    expect(hrefs).toEqual(['/', '/about', '/contact'])
+    expect(hrefs).toEqual([
+      '/',
+      '/about',
+      '/portfolio',
+      '/contact',
+      '/blog',
+    ])
   })
 
   it('has a non-empty site name', () => {

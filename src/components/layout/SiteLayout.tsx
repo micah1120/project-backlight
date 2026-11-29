@@ -1,16 +1,45 @@
-import { Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 
-import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
+import { ReadyCta } from '@/components/layout/ReadyCta'
+import { ClientAgreementProvider } from '@/components/layout/ClientAgreement'
+import { ClientProjectSearchProvider } from '@/components/layout/ClientProjectSearch'
+import { MakePaymentProvider } from '@/components/layout/MakePayment'
+import { TransactionReceiptProvider } from '@/components/layout/TransactionReceipt'
+import { ScheduleCallProvider } from '@/components/layout/ScheduleCall'
+import { StartProjectProvider } from '@/components/layout/StartProject'
+import { ScrollTop } from '@/components/layout/ScrollTop'
 
 export function SiteLayout() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  const hideCta = pathname === '/project-start/review'
+
   return (
-    <div className="flex min-h-svh flex-col">
-      <Header />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
+    <ScheduleCallProvider>
+      <StartProjectProvider>
+        <ClientProjectSearchProvider>
+          <TransactionReceiptProvider>
+            <MakePaymentProvider>
+              <ClientAgreementProvider>
+                <div className="flex min-h-svh flex-col bg-white text-[#666]">
+                  <Header />
+                  <main className="relative z-10 flex-1 bg-white">
+                    <Outlet />
+                  </main>
+                  {hideCta ? null : <ReadyCta />}
+                  <ScrollTop />
+                </div>
+              </ClientAgreementProvider>
+            </MakePaymentProvider>
+          </TransactionReceiptProvider>
+        </ClientProjectSearchProvider>
+      </StartProjectProvider>
+    </ScheduleCallProvider>
   )
 }

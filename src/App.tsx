@@ -4,11 +4,24 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { AboutPage } from '@/pages/AboutPage'
+import { BlogPage } from '@/pages/BlogPage'
+import { BlogPostPage } from '@/pages/BlogPostPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { PortfolioDetailsPage } from '@/pages/PortfolioDetailsPage'
+import { PortfolioPage } from '@/pages/PortfolioPage'
+import { ProjectInquiryReviewPage } from '@/pages/ProjectInquiryReviewPage'
+import { QuizPage } from '@/pages/QuizPage'
+import {
+  AgreementPage,
+  MapPage,
+  PaymentPage,
+  PolicyPage,
+  TermsPage,
+} from '@/pages/SimplePages'
 
 function App() {
   return (
@@ -17,8 +30,22 @@ function App() {
         <Routes>
           <Route element={<SiteLayout />}>
             <Route index element={<HomePage />} />
+            <Route path="portfolio" element={<PortfolioPage />} />
+            <Route path="portfolio/:slug" element={<PortfolioDetailsPage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
+            <Route path="quiz" element={<QuizPage />} />
+            <Route
+              path="project-start/review"
+              element={<ProjectInquiryReviewPage />}
+            />
+            <Route path="blog" element={<BlogPage />} />
+            <Route path="blog/:slug" element={<BlogPostPage />} />
+            <Route path="payment" element={<PaymentPage />} />
+            <Route path="agreement" element={<AgreementPage />} />
+            <Route path="terms" element={<TermsPage />} />
+            <Route path="policy" element={<PolicyPage />} />
+            <Route path="map" element={<MapPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="dashboard" element={<DashboardPage />} />

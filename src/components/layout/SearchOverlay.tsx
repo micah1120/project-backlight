@@ -1,0 +1,152 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+
+import { searchSite } from '@/lib/siteSearch'
+import { cn } from '@/lib/utils'
+
+type SearchOverlayProps = {
+  open: boolean
+  onClose: () => void
+}
+
+export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
+  const navigate = useNavigate()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState('')
+  const [debounced, setDebounced] = useState('')
+
+  useEffect(() => {
+    if (!open) {
+      setQuery('')
+      setDebounced('')
+      return
+    }
+    inputRef.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  useEffect(() => {
+    if (!open) return
+    const timer = window.setTimeout(() => setDebounced(query), 200)
+    return () => window.clearTimeout(timer)
+  }, [open, query])
+
+  const results = useMemo(
+    () => (debounced.trim() ? searchSite(debounced) : []),
+    [debounced],
+  )
+
+  const goTo = (href: string) => {
+    onClose()
+    navigate(href)
+  }
+
+  return (
+    <div
+      className={cn(
+        'fixed inset-0 z-[60] flex overflow-y-auto bg-black/92 transition-opacity duration-500',
+        open ? 'visible opacity-100' : 'invisible opacity-0',
+      )}
+      aria-hidden={!open}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close search"
+        className="absolute top-10 right-8 z-10 text-5xl leading-none text-white sm:right-16"
+      >
+        ×
+      </button>
+      <form
+        className="m-auto w-[88%] max-w-3xl px-4 py-16 text-left sm:py-20"
+        onSubmit={(event) => {
+          event.preventDefault()
+          const value = inputRef.current?.value.trim() ?? ''
+          if (!value) return
+          if (results[0]) {
+            goTo(results[0].href)
+            return
+          }
+          goTo(`/portfolio?q=${encodeURIComponent(value)}`)
+        }}
+      >
+        <input
+          ref={inputRef}
+          type="search"
+          name="q"
+          placeholder="Search the site"
+          aria-label="Search the site"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          autoComplete="off"
+          className="w-full border-0 border-b-[5px] border-white bg-transparent py-2 text-center text-3xl text-white outline-none placeholder:text-white/50 sm:text-5xl md:text-6xl"
+        />
+        <p className="mt-3 text-center text-sm text-white/70">
+          Pages, portfolio, journal, services, and client links
+        </p>
+        <p className="mt-1 text-center text-xs text-white/50">
+          Hit enter for the best match · ESC to close
+        </p>
+
+        <div className="mt-10 min-h-[120px]">
+          {debounced.trim() && results.length === 0 ? (
+            <p className="text-center text-sm text-white/70">
+              No matches. Try another word or browse{' '}
+              <Link
+                to="/portfolio"
+                onClick={onClose}
+                className="underline underline-offset-4"
+              >
+                portfolio
+              </Link>
+              .
+            </p>
+          ) : null}
+
+          {results.length > 0 ? (
+            <ul
+              className="max-h-[min(50vh,420px)] space-y-2 overflow-y-auto pr-1"
+              role="listbox"
+              aria-label="Search results"
+            >
+              {results.map((result) => (
+                <li key={result.id} role="option">
+                  <button
+                    type="button"
+                    onClick={() => goTo(result.href)}
+                    className="flex w-full flex-col gap-0.5 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-left transition-colors hover:border-white/25 hover:bg-white/10 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                  >
+                    <span>
+                      <span className="font-heading text-lg text-white">
+                        {result.title}
+                      </span>
+                      {result.snippet ? (
+                        <span className="mt-1 block text-sm text-white/65">
+                          {result.snippet}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="shrink-0 text-[10px] font-semibold tracking-[0.18em] text-white/50 uppercase">
+                      {result.group}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+
+        <button
+          type="submit"
+          className="mx-auto mt-8 block text-sm font-semibold tracking-[0.28em] text-white uppercase"
+        >
+          Search
+        </button>
+      </form>
+    </div>
+  )
+}

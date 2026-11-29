@@ -38,7 +38,7 @@ export function NavLinks({
             to={item.href}
             onClick={onNavigate}
             className={cn(
-              'rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground',
+              'rounded-lg px-3 py-2 text-sm font-medium uppercase transition-colors hover:bg-muted hover:text-foreground',
               active
                 ? 'bg-muted text-foreground'
                 : 'text-muted-foreground',

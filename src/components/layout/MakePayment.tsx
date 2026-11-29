@@ -1,0 +1,328 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { X } from 'lucide-react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useState,
+  type ReactNode,
+} from 'react'
+import { createPortal } from 'react-dom'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+
+import { LookUpMyProjectButton } from '@/components/layout/LookUpMyProject'
+import { useTransactionReceipt } from '@/components/layout/TransactionReceipt'
+import { createReceiptId } from '@/lib/receipts'
+
+const paymentSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required'),
+  phone: z.string().trim().min(1, 'Phone is required'),
+  email: z.email({ message: 'Enter a valid email' }),
+  projectTitle: z.string().trim().min(1, 'Project title is required'),
+  amount: z
+    .string()
+    .trim()
+    .min(1, 'Enter an amount')
+    .refine((value) => {
+      const num = Number(value.replace(/,/g, ''))
+      return Number.isFinite(num) && num > 0
+    }, 'Enter an amount greater than 0'),
+})
+
+type PaymentValues = z.infer<typeof paymentSchema>
+
+const emptyValues: PaymentValues = {
+  name: '',
+  phone: '',
+  email: '',
+  projectTitle: '',
+  amount: '0',
+}
+
+export type PaymentPreset = Partial<PaymentValues>
+
+type MakePaymentContextValue = {
+  openPayment: (preset?: PaymentPreset) => void
+  isOpen: boolean
+}
+
+const MakePaymentContext = createContext<MakePaymentContextValue | null>(null)
+
+export function useMakePayment() {
+  const value = useContext(MakePaymentContext)
+  if (!value) {
+    throw new Error('useMakePayment must be used within MakePaymentProvider')
+  }
+  return value
+}
+
+const fieldClass =
+  'w-full border-0 border-b border-[#ddd] bg-transparent py-2.5 text-sm text-black outline-none placeholder:text-[#999] focus:border-black'
+
+export function MakePaymentProvider({ children }: { children: ReactNode }) {
+  const { showReceipt } = useTransactionReceipt()
+  const [open, setOpen] = useState(false)
+  const titleId = useId()
+  const form = useForm<PaymentValues>({
+    resolver: zodResolver(paymentSchema),
+    defaultValues: emptyValues,
+  })
+
+  const openPayment = (preset?: PaymentPreset) => {
+    form.reset({ ...emptyValues, ...preset })
+    setOpen(true)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previous
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    await new Promise((resolve) => setTimeout(resolve, 350))
+    const amount = Number(values.amount.replace(/,/g, ''))
+    const issuedAt = new Date().toISOString()
+    setOpen(false)
+    form.reset(emptyValues)
+    showReceipt({
+      data: {
+        kind: 'payment',
+        receiptId: createReceiptId('payment'),
+        issuedAt,
+        name: values.name.trim(),
+        phone: values.phone.trim(),
+        email: values.email.trim(),
+        projectTitle: values.projectTitle.trim(),
+        amount,
+      },
+    })
+  })
+
+  const amount = form.watch('amount')
+
+  const onAmountChange = (raw: string) => {
+    const cleaned = raw.replace(/[^\d.]/g, '')
+    const parts = cleaned.split('.')
+    const normalized =
+      parts.length > 1
+        ? `${parts[0]}.${parts.slice(1).join('').slice(0, 2)}`
+        : parts[0]
+    form.setValue('amount', normalized, {
+      shouldValidate: true,
+    })
+  }
+
+  return (
+    <MakePaymentContext.Provider value={{ openPayment, isOpen: open }}>
+      {children}
+      {open
+        ? createPortal(
+            <div className="fixed inset-0 z-[85] flex items-start justify-center overflow-y-auto bg-black/55 px-4 py-8 sm:items-center sm:py-10">
+              <button
+                type="button"
+                aria-label="Close payment"
+                className="absolute inset-0 cursor-default"
+                onMouseDown={() => setOpen(false)}
+              />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                className="relative z-10 w-full max-w-lg rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10"
+              >
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setOpen(false)}
+                  className="absolute top-4 right-4 text-black"
+                >
+                  <X className="size-5" strokeWidth={1.5} />
+                </button>
+
+                <h2
+                  id={titleId}
+                  className="font-heading pr-8 text-center text-3xl text-black sm:text-4xl"
+                >
+                  Make a payment
+                </h2>
+                <p className="mt-3 text-center text-sm leading-7">
+                  Milestone or balance due on your project. Add your details and
+                  amount — secure checkout will open here when it&apos;s wired up.
+                </p>
+
+                <form onSubmit={onSubmit} className="mt-8 space-y-4">
+                  <label className="block">
+                    <span className="sr-only">Name</span>
+                    <input
+                      placeholder="Name"
+                      autoComplete="name"
+                      className={fieldClass}
+                      {...form.register('name')}
+                    />
+                    {form.formState.errors.name ? (
+                      <span className="mt-1 block text-xs text-red-700">
+                        {form.formState.errors.name.message}
+                      </span>
+                    ) : null}
+                  </label>
+                  <label className="block">
+                    <span className="sr-only">Phone</span>
+                    <input
+                      placeholder="Phone"
+                      autoComplete="tel"
+                      className={fieldClass}
+                      {...form.register('phone')}
+                    />
+                    {form.formState.errors.phone ? (
+                      <span className="mt-1 block text-xs text-red-700">
+                        {form.formState.errors.phone.message}
+                      </span>
+                    ) : null}
+                  </label>
+                  <label className="block">
+                    <span className="sr-only">Email</span>
+                    <input
+                      type="email"
+                      placeholder="Email"
+                      autoComplete="email"
+                      className={fieldClass}
+                      {...form.register('email')}
+                    />
+                    {form.formState.errors.email ? (
+                      <span className="mt-1 block text-xs text-red-700">
+                        {form.formState.errors.email.message}
+                      </span>
+                    ) : null}
+                  </label>
+                  <label className="block">
+                    <span className="sr-only">Project title</span>
+                    <input
+                      placeholder="Project title"
+                      className={fieldClass}
+                      {...form.register('projectTitle')}
+                    />
+                    {form.formState.errors.projectTitle ? (
+                      <span className="mt-1 block text-xs text-red-700">
+                        {form.formState.errors.projectTitle.message}
+                      </span>
+                    ) : null}
+                  </label>
+
+                  <div className="flex flex-col items-center gap-2 border-t border-[#eee] pt-4">
+                    <p className="text-center text-xs leading-5 text-[#999]">
+                      On file with the studio? Enter your email and project
+                      title, then look up.
+                    </p>
+                    <LookUpMyProjectButton
+                      email={form.watch('email')}
+                      projectTitle={form.watch('projectTitle')}
+                      onFound={(project) => {
+                        form.setValue('name', project.name, {
+                          shouldValidate: true,
+                        })
+                        form.setValue('phone', project.phone, {
+                          shouldValidate: true,
+                        })
+                        form.setValue('email', project.email, {
+                          shouldValidate: true,
+                        })
+                        form.setValue('projectTitle', project.projectTitle, {
+                          shouldValidate: true,
+                        })
+                      }}
+                    />
+                  </div>
+
+                  <JumboAmountInput
+                    value={amount}
+                    onChange={onAmountChange}
+                    error={form.formState.errors.amount?.message}
+                  />
+
+                  <button
+                    type="submit"
+                    disabled={form.formState.isSubmitting}
+                    className="mt-6 w-full bg-black px-6 py-3.5 text-[11px] font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+                  >
+                    {form.formState.isSubmitting
+                      ? 'Opening…'
+                      : 'Continue to secure checkout'}
+                  </button>
+                  <p className="text-center text-xs leading-5 text-[#999]">
+                    Encrypted checkout connects here soon.
+                  </p>
+                </form>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </MakePaymentContext.Provider>
+  )
+}
+
+function formatAmountDisplay(value: string) {
+  if (!value) return ''
+  if (value === '0') return '0'
+  const [whole, fraction] = value.split('.')
+  const withCommas = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return fraction !== undefined ? `${withCommas}.${fraction}` : withCommas
+}
+
+function JumboAmountInput({
+  value,
+  onChange,
+  error,
+}: {
+  value: string
+  onChange: (raw: string) => void
+  error?: string
+}) {
+  return (
+    <h3 className="mt-6">
+      <span className="block text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
+        Amount
+      </span>
+      <div className="relative mt-3 border-b-4 border-black pb-1">
+        <span
+          className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 font-display text-4xl font-bold text-black sm:text-5xl md:text-6xl"
+          aria-hidden
+        >
+          $
+        </span>
+        <input
+          type="text"
+          inputMode="decimal"
+          aria-label="Payment amount"
+          value={formatAmountDisplay(value)}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => {
+            const raw = value.replace(/,/g, '')
+            if (raw === '0') onChange('')
+          }}
+          onBlur={() => {
+            const raw = value.replace(/,/g, '')
+            if (raw === '') onChange('0')
+          }}
+          className="w-full bg-transparent py-1 pr-2 pl-9 text-center font-display text-4xl font-bold text-black outline-none sm:pl-10 sm:text-5xl md:text-6xl lg:text-7xl"
+        />
+      </div>
+      {error ? (
+        <span className="mt-2 block text-center text-xs text-red-700">
+          {error}
+        </span>
+      ) : null}
+    </h3>
+  )
+}

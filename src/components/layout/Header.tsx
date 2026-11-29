@@ -1,64 +1,167 @@
-import { MenuIcon } from 'lucide-react'
-import { useState } from 'react'
+import { Sparkles } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
-import { AuthNav } from '@/components/AuthNav'
-import { Logo } from '@/components/Logo'
-import { NavLinks } from '@/components/NavLinks'
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { Button } from '@/components/ui/button'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
+import { MenuDrawer } from '@/components/layout/MenuDrawer'
+import { SearchOverlay } from '@/components/layout/SearchOverlay'
+import { useStartProject } from '@/components/layout/StartProject'
+import { Wordmark } from '@/components/layout/Wordmark'
+import { cn } from '@/lib/utils'
 
 export function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const { pathname } = useLocation()
+  const { openProject, isOpen: projectOpen } = useStartProject()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [stuck, setStuck] = useState(false)
+  const inverseByRoute =
+    pathname === '/about' || pathname.startsWith('/blog')
+  const inverseChrome = (stuck || inverseByRoute) && !menuOpen
+
+  useEffect(() => {
+    const onScroll = () => setStuck(window.scrollY > 20)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const locked = menuOpen || searchOpen || projectOpen
+    if (!projectOpen) {
+      document.body.style.overflow = locked ? 'hidden' : ''
+    }
+    const background = document.querySelectorAll('main, footer')
+    background.forEach((node) => {
+      if (locked) node.setAttribute('inert', '')
+      else node.removeAttribute('inert')
+    })
+    return () => {
+      if (!projectOpen) document.body.style.overflow = ''
+      background.forEach((node) => node.removeAttribute('inert'))
+    }
+  }, [menuOpen, searchOpen, projectOpen])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Logo onClick={() => setMobileOpen(false)} />
-
-        <div className="hidden items-center gap-2 md:flex">
-          <NavLinks />
-          <AuthNav />
-          <ThemeToggle />
-        </div>
-
-        <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle />
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetTrigger
-              render={
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Open menu"
-                />
-              }
+    <>
+      <header
+        className={cn(
+          'sticky top-0 z-50 transition-[padding,color,background-color] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]',
+          menuOpen
+            ? 'bg-transparent py-6 text-white md:py-8'
+            : inverseChrome
+              ? cn(
+                  'bg-black text-white',
+                  stuck ? 'py-4' : 'py-8 md:py-10',
+                )
+              : 'bg-white py-8 text-black md:py-10',
+        )}
+      >
+        <div className="relative flex items-center justify-between px-4 sm:px-6">
+          <div className="relative z-10 flex items-center">
+            <button
+              type="button"
+              className="group inline-flex items-center"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => {
+                setSearchOpen(false)
+                setMenuOpen((open) => !open)
+              }}
             >
-              <MenuIcon />
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[min(100%,20rem)]">
-              <SheetHeader>
-                <SheetTitle className="text-left">Menu</SheetTitle>
-              </SheetHeader>
-              <NavLinks
-                orientation="vertical"
-                className="mt-4"
-                onNavigate={() => setMobileOpen(false)}
-              />
-              <AuthNav
-                className="mt-4 flex-col items-stretch gap-2"
-                onNavigate={() => setMobileOpen(false)}
-              />
-            </SheetContent>
-          </Sheet>
+              <span className="relative block h-6 w-9" aria-hidden>
+                <span
+                  className={cn(
+                    'absolute left-0 h-[2.5px] rounded-full bg-current transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]',
+                    menuOpen
+                      ? 'top-1/2 w-9 -translate-y-1/2 rotate-45'
+                      : 'top-0.5 w-9 group-hover:w-6',
+                  )}
+                />
+                <span
+                  className={cn(
+                    'absolute top-1/2 left-0 h-[2.5px] -translate-y-1/2 rounded-full bg-current transition-all duration-300 ease-out',
+                    menuOpen
+                      ? 'w-0 opacity-0'
+                      : 'w-6 opacity-100 group-hover:w-9',
+                  )}
+                />
+                <span
+                  className={cn(
+                    'absolute left-0 h-[2.5px] rounded-full bg-current transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]',
+                    menuOpen
+                      ? 'top-1/2 w-9 -translate-y-1/2 -rotate-45'
+                      : 'bottom-0.5 w-7 group-hover:w-9',
+                  )}
+                />
+              </span>
+            </button>
+          </div>
+
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <Wordmark
+              onClick={() => setMenuOpen(false)}
+              className={cn(
+                'pointer-events-auto translate-x-[5px]',
+                menuOpen || inverseChrome ? 'text-white' : undefined,
+              )}
+            />
+          </div>
+
+          <div className="relative z-10 flex items-center justify-end gap-2 sm:gap-3">
+            {!menuOpen ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false)
+                  openProject()
+                }}
+                className={cn(
+                  'hidden items-center gap-2 border px-4 py-3.5 text-[11px] font-semibold tracking-[0.14em] uppercase transition-[color,background-color,border-color] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:inline-flex',
+                  inverseChrome
+                    ? 'border-white text-white hover:bg-white hover:text-black'
+                    : 'border-black text-black hover:bg-black hover:text-white',
+                )}
+              >
+                <Sparkles
+                  className="size-4 shrink-0"
+                  strokeWidth={1.6}
+                  aria-hidden
+                />
+                Start a project
+              </button>
+            ) : null}
+            {!menuOpen ? (
+              <button
+                type="button"
+                aria-label="Search"
+                className="relative flex size-11 shrink-0 items-center justify-center"
+                onClick={() => setSearchOpen(true)}
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden
+                >
+                  <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.6" />
+                  <path
+                    d="M16 16.5 20 20.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            ) : (
+              <span className="size-11 shrink-0" aria-hidden />
+            )}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+    </>
   )
 }

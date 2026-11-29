@@ -1,0 +1,591 @@
+import { X } from 'lucide-react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useState,
+  type ReactNode,
+} from 'react'
+import { createPortal } from 'react-dom'
+import { SignaturePad } from '@/components/agreement/SignaturePad'
+import { siteConfig } from '@/config/site'
+import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
+import {
+  saveClientAgreement,
+  type ClientAgreementRecord,
+} from '@/lib/agreement'
+import { LookUpMyProjectButton } from '@/components/layout/LookUpMyProject'
+import { useMakePayment } from '@/components/layout/MakePayment'
+import { useTransactionReceipt } from '@/components/layout/TransactionReceipt'
+import { createReceiptId } from '@/lib/receipts'
+import { lookupClientProject } from '@/lib/clientQuotes'
+import { cn } from '@/lib/utils'
+
+type Draft = {
+  name: string
+  phone: string
+  email: string
+  businessName: string
+  serviceType: ServiceType | ''
+  projectTitle: string
+  quoteTotal: string
+  signedFullName: string
+  signatureDataUrl: string
+  accepted: boolean
+}
+
+const emptyDraft: Draft = {
+  name: '',
+  phone: '',
+  email: '',
+  businessName: '',
+  serviceType: '',
+  projectTitle: '',
+  quoteTotal: '',
+  signedFullName: '',
+  signatureDataUrl: '',
+  accepted: false,
+}
+
+type ClientAgreementContextValue = {
+  openAgreement: () => void
+  isOpen: boolean
+}
+
+const ClientAgreementContext = createContext<ClientAgreementContextValue | null>(
+  null,
+)
+
+export function useClientAgreement() {
+  const value = useContext(ClientAgreementContext)
+  if (!value) {
+    throw new Error(
+      'useClientAgreement must be used within ClientAgreementProvider',
+    )
+  }
+  return value
+}
+
+const inputClass =
+  'w-full border-0 border-b border-[#ddd] bg-transparent py-2.5 text-sm text-black outline-none placeholder:text-[#999] focus:border-black'
+
+function AgreementSections({
+  quoteTotal,
+  deposit,
+  milestone,
+  serviceType,
+}: {
+  quoteTotal: number
+  deposit: number
+  milestone: number
+  serviceType: string
+}) {
+  return (
+    <div className="max-h-[42vh] space-y-4 overflow-y-auto pr-1 text-left text-sm leading-7">
+      <p className="font-display text-xs font-bold tracking-[0.18em] text-[#7a7a7a] uppercase">
+        Web design &amp; development agreement
+      </p>
+      <p>
+        This agreement is between {siteConfig.name} (the studio) and the client named in
+        this form. It covers design and development for a{' '}
+        {serviceType || 'selected'} website or application project.
+      </p>
+
+      <h3 className="font-heading text-lg text-black">Project scope (typical)</h3>
+      <p>
+        Unless otherwise written in your quote, work may include marketing and
+        content pages, contact forms, lead-capture forms, basic SEO setup,
+        responsive layout, and launch support. Additional features are scoped
+        separately.
+      </p>
+      {quoteTotal > 0 ? (
+        <p>
+          Total project quote:{' '}
+          <span className="font-semibold text-black">
+            ${quoteTotal.toLocaleString()}
+          </span>
+          .
+        </p>
+      ) : (
+        <p>
+          Enter your project quote on this form if one was not already on file
+          for your email and project name.
+        </p>
+      )}
+
+      <h3 className="font-heading text-lg text-black">Payment schedule</h3>
+      <ul className="list-disc space-y-2 pl-5">
+        <li>
+          <strong className="text-black">20% deposit</strong> to begin work
+          {deposit > 0 ? ` ($${deposit.toLocaleString()})` : ''}. This deposit
+          is <strong className="text-black">non-refundable</strong> once work has
+          started.
+        </li>
+        <li>
+          <strong className="text-black">40% midway payment</strong> at the
+          agreed check-in milestone
+          {milestone > 0 ? ` ($${milestone.toLocaleString()})` : ''}.
+        </li>
+        <li>
+          <strong className="text-black">40% final payment</strong> at client
+          handover upon completion
+          {milestone > 0 ? ` ($${milestone.toLocaleString()})` : ''}.
+        </li>
+      </ul>
+
+      <h3 className="font-heading text-lg text-black">Technology</h3>
+      <p>
+        Projects are built on a modern stack: <strong className="text-black">React</strong>,{' '}
+        <strong className="text-black">Supabase</strong>, and{' '}
+        <strong className="text-black">Vercel</strong>. When appropriate, a{' '}
+        <strong className="text-black">headless CMS</strong> is used so you can
+        manage content after launch. If a headless CMS is not the right fit, a
+        simplified custom client portal will be built so you can log in and
+        update content easily.
+      </p>
+      <p>
+        For <strong className="text-black">e-commerce</strong> needs,{' '}
+        <strong className="text-black">Shopify</strong> may be used to meet
+        development and operations requirements.
+      </p>
+
+      <h3 className="font-heading text-lg text-black">Domains &amp; integrations</h3>
+      <p>
+        When applicable, a domain may be purchased and configured on your
+        behalf. You authorize the studio to complete registrations, DNS, hosting,
+        and third-party connections needed for the project.
+      </p>
+
+      <h3 className="font-heading text-lg text-black">
+        Sensitive information
+      </h3>
+      <p>
+        You understand that completing the project may require sharing
+        credentials or sensitive details (including banking, payment processor,
+        or platform passwords) so financial setups and integrations can be
+        initialized. You agree to provide accurate information and accept that
+        the studio will use it only to complete the agreed scope. Handle
+        credentials through secure channels when the studio requests them.
+      </p>
+
+      <h3 className="font-heading text-lg text-black">Acceptance</h3>
+      <p>
+        By signing below, you agree to these terms, the payment schedule, and
+        the non-refundable deposit required to start the project.
+      </p>
+    </div>
+  )
+}
+
+export function ClientAgreementProvider({ children }: { children: ReactNode }) {
+  const { openPayment } = useMakePayment()
+  const { showReceipt, closeReceipt } = useTransactionReceipt()
+  const titleId = useId()
+  const [open, setOpen] = useState(false)
+  const [step, setStep] = useState(0)
+  const [draft, setDraft] = useState<Draft>(emptyDraft)
+  const [errors, setErrors] = useState<string[]>([])
+
+  const openAgreement = () => {
+    setDraft(emptyDraft)
+    setStep(0)
+    setErrors([])
+    setOpen(true)
+  }
+
+  const patch = (partial: Partial<Draft>) => {
+    setDraft((current) => ({ ...current, ...partial }))
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previous
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const quoteNumber = Number(draft.quoteTotal.replace(/,/g, '')) || 0
+
+  const applyStoredProject = () => {
+    const match = lookupClientProject(draft.email, draft.projectTitle)
+    if (!match) return false
+    patch({
+      name: match.name,
+      phone: match.phone,
+      email: match.email,
+      businessName: match.businessName ?? '',
+      projectTitle: match.projectTitle,
+      quoteTotal: String(match.quoteTotal),
+      ...(match.serviceType ? { serviceType: match.serviceType } : {}),
+    })
+    return true
+  }
+
+  const validateStep = (current: number): boolean => {
+    const next: string[] = []
+    if (current === 0) {
+      if (!draft.name.trim()) next.push('Name is required.')
+      if (!draft.phone.trim()) next.push('Phone is required.')
+      if (!draft.email.trim() || !draft.email.includes('@')) {
+        next.push('A valid email is required.')
+      }
+      if (!draft.serviceType) next.push('Choose a project type.')
+      if (!draft.projectTitle.trim()) next.push('Project name is required.')
+    }
+    if (current === 1) {
+      let quote = Number(draft.quoteTotal.replace(/,/g, ''))
+      if (!quote || quote <= 0) {
+        const match = lookupClientProject(draft.email, draft.projectTitle)
+        if (match) {
+          patch({ quoteTotal: String(match.quoteTotal) })
+          quote = match.quoteTotal
+        }
+      }
+      if (!quote || quote <= 0) {
+        next.push('Enter a valid project quote.')
+      }
+    }
+    if (current === 2) {
+      if (!draft.signatureDataUrl) next.push('Draw your signature.')
+      if (!draft.signedFullName.trim()) {
+        next.push('Type your full legal name.')
+      }
+      if (!draft.accepted) next.push('Accept the agreement to continue.')
+    }
+    setErrors(next)
+    return next.length === 0
+  }
+
+  const goNext = () => {
+    if (!validateStep(step)) return
+    if (step === 0) applyStoredProject()
+    setStep((s) => Math.min(s + 1, 2))
+  }
+
+  const goBack = () => {
+    setErrors([])
+    setStep((s) => Math.max(s - 1, 0))
+  }
+
+  const submit = () => {
+    if (!validateStep(2)) return
+
+    const quoteTotal = Number(draft.quoteTotal.replace(/,/g, ''))
+    const record: ClientAgreementRecord = {
+      name: draft.name.trim(),
+      phone: draft.phone.trim(),
+      email: draft.email.trim(),
+      businessName: draft.businessName.trim(),
+      serviceType: draft.serviceType as ServiceType,
+      projectTitle: draft.projectTitle.trim(),
+      quoteTotal,
+      signatureDataUrl: draft.signatureDataUrl,
+      signedFullName: draft.signedFullName.trim(),
+      signedAt: new Date().toISOString(),
+    }
+
+    saveClientAgreement(record)
+    const deposit = Math.round(quoteTotal * 0.2 * 100) / 100
+    const milestone = Math.round(quoteTotal * 0.4 * 100) / 100
+    setOpen(false)
+    setStep(0)
+    setDraft(emptyDraft)
+
+    const paymentPreset = {
+      name: record.name,
+      phone: record.phone,
+      email: record.email,
+      projectTitle: record.projectTitle,
+      amount: String(deposit),
+    }
+
+    showReceipt({
+      data: {
+        kind: 'agreement',
+        receiptId: createReceiptId('agreement'),
+        issuedAt: record.signedAt,
+        name: record.name,
+        phone: record.phone,
+        email: record.email,
+        businessName: record.businessName,
+        serviceType: record.serviceType,
+        projectTitle: record.projectTitle,
+        quoteTotal,
+        depositDue: deposit,
+        milestoneMid: milestone,
+        milestoneFinal: milestone,
+        signedFullName: record.signedFullName,
+        signatureDataUrl: record.signatureDataUrl,
+      },
+      primaryAction: {
+        label: 'Pay deposit',
+        onClick: () => {
+          closeReceipt()
+          openPayment(paymentPreset)
+        },
+      },
+    })
+  }
+
+  const stepTitles = ['Your information', 'Review agreement', 'Sign']
+
+  return (
+    <ClientAgreementContext.Provider value={{ openAgreement, isOpen: open }}>
+      {children}
+      {open
+        ? createPortal(
+            <div className="fixed inset-0 z-[86] flex items-start justify-center overflow-y-auto bg-black/55 px-4 py-8 sm:items-center sm:py-10">
+              <button
+                type="button"
+                aria-label="Close agreement"
+                className="absolute inset-0 cursor-default"
+                onMouseDown={() => setOpen(false)}
+              />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                className="relative z-10 w-full max-w-2xl rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10"
+              >
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setOpen(false)}
+                  className="absolute top-4 right-4 text-black"
+                >
+                  <X className="size-5" strokeWidth={1.5} />
+                </button>
+
+                <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+                  Client agreement · Step {step + 1} of 3
+                </p>
+                <h2
+                  id={titleId}
+                  className="font-heading mt-3 text-center text-3xl text-black"
+                >
+                  {stepTitles[step]}
+                </h2>
+
+                {step === 0 ? (
+                  <div className="mt-8 space-y-4">
+                    <p className="text-center text-sm leading-7">
+                      Tell us who you are and what we&apos;re building. If we
+                      already saved a quote for your email and project name,
+                      we&apos;ll pull it in on the next step.
+                    </p>
+                    <input
+                      placeholder="Full name"
+                      className={inputClass}
+                      value={draft.name}
+                      onChange={(e) => patch({ name: e.target.value })}
+                    />
+                    <input
+                      placeholder="Phone"
+                      className={inputClass}
+                      value={draft.phone}
+                      onChange={(e) => patch({ phone: e.target.value })}
+                    />
+                    <input
+                      type="email"
+                      placeholder="Email"
+                      className={inputClass}
+                      value={draft.email}
+                      onChange={(e) => patch({ email: e.target.value })}
+                    />
+                    <input
+                      placeholder="Business name (if any)"
+                      className={inputClass}
+                      value={draft.businessName}
+                      onChange={(e) => patch({ businessName: e.target.value })}
+                    />
+                    <input
+                      placeholder="Project name"
+                      className={inputClass}
+                      value={draft.projectTitle}
+                      onChange={(e) => patch({ projectTitle: e.target.value })}
+                    />
+                    <fieldset>
+                      <legend className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
+                        Project type
+                      </legend>
+                      <div className="mt-2 grid grid-cols-2 gap-2">
+                        {serviceTypes.map((service) => (
+                          <button
+                            key={service}
+                            type="button"
+                            aria-pressed={draft.serviceType === service}
+                            onClick={() => patch({ serviceType: service })}
+                            className={cn(
+                              'border px-3 py-2.5 text-left text-sm transition-colors',
+                              draft.serviceType === service
+                                ? 'border-black bg-black text-white'
+                                : 'border-[#eee] text-black hover:border-black',
+                            )}
+                          >
+                            {service}
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <div className="flex flex-col items-center gap-2 border-t border-[#eee] pt-6">
+                      <p className="text-center text-xs leading-5 text-[#999]">
+                        On file with the studio? Enter your email and project
+                        name, then look up.
+                      </p>
+                      <LookUpMyProjectButton
+                        email={draft.email}
+                        projectTitle={draft.projectTitle}
+                        onFound={(project) => {
+                          patch({
+                            name: project.name,
+                            phone: project.phone,
+                            email: project.email,
+                            businessName: project.businessName ?? '',
+                            projectTitle: project.projectTitle,
+                            quoteTotal: String(project.quoteTotal),
+                            ...(project.serviceType
+                              ? { serviceType: project.serviceType }
+                              : {}),
+                          })
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                {step === 1 ? (
+                  <div className="mt-6">
+                    <label className="block">
+                      <span className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
+                        Project quote (USD)
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="e.g. 4999"
+                        className={cn(inputClass, 'mt-2')}
+                        value={draft.quoteTotal}
+                        onChange={(e) =>
+                          patch({
+                            quoteTotal: e.target.value.replace(/[^\d.]/g, ''),
+                          })
+                        }
+                        onBlur={() => {
+                          const match = lookupClientProject(
+                            draft.email,
+                            draft.projectTitle,
+                          )
+                          if (match && !draft.quoteTotal.trim()) {
+                            patch({ quoteTotal: String(match.quoteTotal) })
+                          }
+                        }}
+                      />
+                    </label>
+                    <LookUpMyProjectButton
+                      className="mt-2"
+                      email={draft.email}
+                      projectTitle={draft.projectTitle}
+                      onFound={(project) =>
+                        patch({ quoteTotal: String(project.quoteTotal) })
+                      }
+                    />
+                    <div className="mt-6">
+                      <AgreementSections
+                        quoteTotal={quoteNumber}
+                        deposit={quoteNumber * 0.2}
+                        milestone={quoteNumber * 0.4}
+                        serviceType={draft.serviceType}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                {step === 2 ? (
+                  <div className="mt-8 space-y-5">
+                    <SignaturePad
+                      onChange={(signatureDataUrl) =>
+                        patch({ signatureDataUrl })
+                      }
+                    />
+                    <label className="block">
+                      <span className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
+                        Type your full legal name
+                      </span>
+                      <input
+                        placeholder="As it appears on the agreement"
+                        className={cn(inputClass, 'mt-2')}
+                        value={draft.signedFullName}
+                        onChange={(e) =>
+                          patch({ signedFullName: e.target.value })
+                        }
+                      />
+                    </label>
+                    <label className="flex items-start gap-3 text-left text-sm leading-6">
+                      <input
+                        type="checkbox"
+                        checked={draft.accepted}
+                        onChange={(e) => patch({ accepted: e.target.checked })}
+                        className="mt-1 size-4 accent-black"
+                      />
+                      <span>
+                        I have read this agreement, accept the 20% non-refundable
+                        deposit, and authorize {siteConfig.name} to proceed with the
+                        project
+                        under these terms.
+                      </span>
+                    </label>
+                  </div>
+                ) : null}
+
+                {errors.length > 0 ? (
+                  <ul className="mt-6 text-center text-xs text-red-700">
+                    {errors.map((message) => (
+                      <li key={message}>{message}</li>
+                    ))}
+                  </ul>
+                ) : null}
+
+                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                  {step > 0 ? (
+                    <button
+                      type="button"
+                      onClick={goBack}
+                      className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
+                    >
+                      Back
+                    </button>
+                  ) : null}
+                  {step < 2 ? (
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+                    >
+                      Continue
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={submit}
+                      className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+                    >
+                      Sign &amp; pay deposit
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </ClientAgreementContext.Provider>
+  )
+}

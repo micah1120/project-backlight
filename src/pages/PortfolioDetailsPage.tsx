@@ -1,0 +1,77 @@
+import { Link, useParams } from 'react-router-dom'
+
+import { projects } from '@/data/studio'
+import { usePageTitle } from '@/hooks/usePageTitle'
+
+export function PortfolioDetailsPage() {
+  const { slug } = useParams()
+  const project = projects.find((item) => item.slug === slug)
+  usePageTitle(project?.title ?? 'Portfolio')
+
+  if (!project) {
+    return (
+      <section className="mx-auto max-w-3xl px-6 py-24 text-center">
+        <h1 className="font-heading text-4xl text-black">Project not found</h1>
+        <Link
+          to="/portfolio"
+          className="mt-8 inline-block text-sm font-semibold tracking-[0.2em] text-black uppercase underline"
+        >
+          Back to portfolio
+        </Link>
+      </section>
+    )
+  }
+
+  const facts = [
+    ['Client', project.client],
+    ['Date', project.date],
+    ['Team', project.team],
+    ['Services', project.services],
+  ]
+
+  return (
+    <article className="mx-auto max-w-6xl px-6 py-12 md:py-16">
+      <p className="font-display text-sm font-bold tracking-[0.2em] text-black uppercase">
+        {project.discipline}
+      </p>
+      <h1 className="font-heading mt-3 text-4xl text-black md:text-5xl">
+        {project.title}
+      </h1>
+
+      <div className="mt-10 grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-16">
+        <dl className="space-y-6">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="font-display text-sm font-bold text-black uppercase">
+                {label}
+              </dt>
+              <dd className="mt-1 text-sm leading-relaxed">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div>
+          <p className="max-w-2xl text-base leading-7 text-[#444]">
+            {project.summary}
+          </p>
+          <img
+            src={project.image}
+            alt={project.alt}
+            className="mt-8 w-full object-cover"
+          />
+        </div>
+      </div>
+
+      <div className="mt-12 flex flex-col items-start justify-between gap-6 border-t border-[#eee] pt-8 sm:flex-row sm:items-center">
+        <p className="text-sm text-black">
+          Share: <span className="ml-3 text-[#666]">Twitter · Facebook · Pinterest</span>
+        </p>
+        <p className="font-heading text-lg text-black">
+          Start your project with us now{' '}
+          <Link to="/contact" className="underline underline-offset-4">
+            Get Started
+          </Link>
+        </p>
+      </div>
+    </article>
+  )
+}
