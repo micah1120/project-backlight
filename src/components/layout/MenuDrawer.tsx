@@ -53,12 +53,12 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
       aria-hidden={!open}
       aria-label="Menu"
     >
-      <div className="flex h-full flex-col px-8 pt-28 pb-8 sm:px-12 md:pt-32">
+      <div className="flex h-full flex-col px-8 pt-28 pb-6 sm:px-12 sm:pb-8 md:pt-32">
         <nav
-          className="flex flex-1 flex-col items-center justify-center"
+          className="flex min-h-0 flex-1 flex-col items-center sm:justify-center"
           aria-label="Primary"
         >
-          <ul className="flex flex-col items-center gap-[15px]">
+          <ul className="flex flex-1 flex-col items-center justify-center gap-7 sm:flex-none sm:gap-8">
             {menu.map((item, index) => {
               const active =
                 item.href === '/'
@@ -91,7 +91,12 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
           </ul>
           <div
             className={cn(
-              'mt-10 flex w-full max-w-sm gap-3 transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none sm:mt-14',
+              'mt-auto flex w-full max-w-sm shrink-0 flex-col items-center gap-4 pb-1 sm:mt-14 sm:gap-0 sm:pb-0',
+            )}
+          >
+          <div
+            className={cn(
+              'flex w-full gap-3 transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none',
               open
                 ? 'translate-y-0 opacity-100'
                 : 'translate-y-4 opacity-0',
@@ -142,7 +147,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
               openProject()
             }}
             className={cn(
-              'mt-4 inline-flex w-full max-w-sm items-center justify-center gap-3 border border-white bg-white px-10 py-4 text-sm font-semibold tracking-[0.2em] text-black uppercase transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] hover:border-white/90 hover:bg-white/95 hover:text-black motion-reduce:transition-none sm:mt-5 sm:px-12 sm:py-5 sm:text-base',
+              'inline-flex w-full items-center justify-center gap-3 border border-white bg-white px-10 py-4 text-sm font-semibold tracking-[0.2em] text-black uppercase transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] hover:border-white/90 hover:bg-white/95 hover:text-black motion-reduce:transition-none sm:mt-5 sm:px-12 sm:py-5 sm:text-base',
               open
                 ? 'translate-y-0 opacity-100'
                 : 'translate-y-4 opacity-0',
@@ -158,11 +163,12 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
             />
             Start a project
           </button>
+          </div>
         </nav>
 
         <address
           className={cn(
-            'w-fit max-w-full not-italic transition-all duration-500 ease-out',
+            'hidden w-fit max-w-full not-italic transition-all duration-500 ease-out sm:block',
             open ? 'translate-y-0 opacity-100 delay-200' : 'translate-y-3 opacity-0',
           )}
         >
