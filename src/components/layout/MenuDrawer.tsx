@@ -1,7 +1,9 @@
-import { Sparkles } from 'lucide-react'
+import { CreditCard, FilePenLine, Sparkles } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
+import { useClientAgreement } from '@/components/layout/ClientAgreement'
+import { useMakePayment } from '@/components/layout/MakePayment'
 import { useStartProject } from '@/components/layout/StartProject'
 import { menu } from '@/data/studio'
 import { cn } from '@/lib/utils'
@@ -19,6 +21,8 @@ type MenuDrawerProps = {
 export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
   const { pathname } = useLocation()
   const { openProject } = useStartProject()
+  const { openPayment } = useMakePayment()
+  const { openAgreement } = useClientAgreement()
 
   useEffect(() => {
     if (!open) return
@@ -85,6 +89,43 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                 </li>
               )
             })}
+            <li className="md:hidden">
+              <div
+                className={cn(
+                  'flex items-center justify-center gap-3 transition-[opacity,translate] ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none motion-reduce:delay-0',
+                  open ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0',
+                )}
+                style={{
+                  transitionDuration: `${LINK_MS}ms`,
+                  transitionDelay: open
+                    ? `${ENTER_HOLD_MS + menu.length * STAGGER_MS}ms`
+                    : '0ms',
+                }}
+              >
+                <button
+                  type="button"
+                  aria-label="Make a payment"
+                  onClick={() => {
+                    onClose()
+                    openPayment()
+                  }}
+                  className="flex size-14 items-center justify-center rounded-2xl bg-[#e8e8e8] text-black transition-colors hover:bg-[#dcdcdc]"
+                >
+                  <CreditCard className="size-6" strokeWidth={1.75} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Sign agreement"
+                  onClick={() => {
+                    onClose()
+                    openAgreement()
+                  }}
+                  className="flex size-14 items-center justify-center rounded-2xl bg-[#e8e8e8] text-black transition-colors hover:bg-[#dcdcdc]"
+                >
+                  <FilePenLine className="size-6" strokeWidth={1.75} aria-hidden />
+                </button>
+              </div>
+            </li>
           </ul>
         </nav>
 

@@ -184,7 +184,7 @@ export function Header() {
                 </svg>
               </button>
             ) : (
-              <>
+              <div className="hidden md:contents">
                 <OverlayIconButton
                   label="Make a payment"
                   onClick={() => openPayment()}
@@ -205,7 +205,7 @@ export function Header() {
                     aria-hidden
                   />
                 </OverlayIconButton>
-              </>
+              </div>
             )}
           </div>
         </div>
