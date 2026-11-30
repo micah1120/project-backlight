@@ -85,12 +85,6 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
           autoComplete="off"
           className="w-full border-0 border-b-[5px] border-white bg-transparent py-2 text-center text-3xl text-white outline-none placeholder:text-white/50 sm:text-5xl md:text-6xl"
         />
-        <p className="mt-3 text-center text-sm text-white/70">
-          Pages, portfolio, journal, services, and client links
-        </p>
-        <p className="mt-1 text-center text-xs text-white/50">
-          Hit enter for the best match · ESC to close
-        </p>
 
         <div className="mt-10 min-h-[120px]">
           {debounced.trim() && results.length === 0 ? (
@@ -140,12 +134,6 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
           ) : null}
         </div>
 
-        <button
-          type="submit"
-          className="mx-auto mt-8 block text-sm font-semibold tracking-[0.28em] text-white uppercase"
-        >
-          Search
-        </button>
       </form>
     </div>
   )

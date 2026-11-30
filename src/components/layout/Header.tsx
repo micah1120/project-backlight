@@ -1,16 +1,47 @@
-import { Sparkles } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { CreditCard, FilePenLine, Sparkles } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 
+import { useClientAgreement } from '@/components/layout/ClientAgreement'
 import { MenuDrawer } from '@/components/layout/MenuDrawer'
+import { useMakePayment } from '@/components/layout/MakePayment'
 import { SearchOverlay } from '@/components/layout/SearchOverlay'
 import { useStartProject } from '@/components/layout/StartProject'
 import { Wordmark } from '@/components/layout/Wordmark'
 import { cn } from '@/lib/utils'
 
+function OverlayIconButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="group relative flex size-12 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10 sm:size-[3.25rem]"
+    >
+      {children}
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute top-[calc(100%+8px)] right-0 z-20 hidden rounded-md bg-white px-2.5 py-1 text-[11px] font-medium tracking-wide whitespace-nowrap text-black opacity-0 sm:block sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
+      >
+        {label}
+      </span>
+    </button>
+  )
+}
+
 export function Header() {
   const { pathname } = useLocation()
   const { openProject, isOpen: projectOpen } = useStartProject()
+  const { openPayment } = useMakePayment()
+  const { openAgreement } = useClientAgreement()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [stuck, setStuck] = useState(false)
@@ -118,8 +149,8 @@ export function Header() {
                 className={cn(
                   'hidden items-center gap-2 border px-4 py-3.5 text-[11px] font-semibold tracking-[0.14em] uppercase transition-[color,background-color,border-color] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:inline-flex',
                   inverseChrome
-                    ? 'border-white text-white hover:bg-white hover:text-black'
-                    : 'border-black text-black hover:bg-black hover:text-white',
+                    ? 'border-white bg-white text-black hover:border-[#f3f3f3] hover:bg-[#f3f3f3]'
+                    : 'border-black bg-black text-white hover:border-[#7a7a7a] hover:bg-[#7a7a7a]',
                 )}
               >
                 <Sparkles
@@ -134,27 +165,47 @@ export function Header() {
               <button
                 type="button"
                 aria-label="Search"
-                className="relative flex size-11 shrink-0 items-center justify-center"
+                className="relative flex size-12 shrink-0 items-center justify-center sm:size-[3.25rem]"
                 onClick={() => setSearchOpen(true)}
               >
                 <svg
-                  width="22"
-                  height="22"
                   viewBox="0 0 24 24"
                   fill="none"
                   aria-hidden
+                  className="size-6 sm:size-7"
                 >
-                  <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.6" />
+                  <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.5" />
                   <path
                     d="M16 16.5 20 20.5"
                     stroke="currentColor"
-                    strokeWidth="1.6"
+                    strokeWidth="1.5"
                     strokeLinecap="round"
                   />
                 </svg>
               </button>
             ) : (
-              <span className="size-11 shrink-0" aria-hidden />
+              <>
+                <OverlayIconButton
+                  label="Make a payment"
+                  onClick={() => openPayment()}
+                >
+                  <CreditCard
+                    className="size-6 sm:size-7"
+                    strokeWidth={1.5}
+                    aria-hidden
+                  />
+                </OverlayIconButton>
+                <OverlayIconButton
+                  label="Sign agreement"
+                  onClick={() => openAgreement()}
+                >
+                  <FilePenLine
+                    className="size-6 sm:size-7"
+                    strokeWidth={1.5}
+                    aria-hidden
+                  />
+                </OverlayIconButton>
+              </>
             )}
           </div>
         </div>

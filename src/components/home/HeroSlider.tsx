@@ -20,51 +20,53 @@ export function HeroSlider() {
     <section
       className="relative mx-3 sm:mx-4"
       aria-roledescription="carousel"
-      aria-label="Selected work"
+      aria-label="What we offer"
     >
       <div className="relative h-[450px] overflow-hidden md:h-[500px] lg:h-[600px] xl:h-[720px] 2xl:h-[845px]">
         {slides.map((slide, slideIndex) => {
           const active = slideIndex === index
           return (
             <div
-              key={slide.image}
+              key={slideIndex}
               className={cn(
-                'absolute inset-0 flex items-center justify-center bg-cover bg-center transition-opacity duration-700',
+                'absolute inset-0 bg-cover bg-center transition-opacity duration-700',
                 active ? 'opacity-100' : 'pointer-events-none opacity-0',
               )}
               style={{ backgroundImage: `url("${slide.image}")` }}
               aria-hidden={!active}
             >
-              <span className="absolute inset-0 bg-black/40" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
               {active ? (
-                <div className="relative z-10 max-w-4xl px-6 text-center text-white">
-                  <p className="mb-5 text-base tracking-[10px] uppercase sm:mb-8 sm:text-lg sm:tracking-[14px] xl:mb-10 xl:text-2xl xl:tracking-[20px]">
-                    {slide.eyebrow}
-                  </p>
-                  <h2 className="font-heading text-[26px] leading-[1.2] sm:text-4xl md:text-[40px] lg:text-[44px] xl:text-[58px]">
-                    {slide.title}
-                  </h2>
-                  <p className="mt-5 text-sm leading-relaxed sm:mt-7">
-                    {slide.description}
-                  </p>
-                  <Link
-                    to="/portfolio"
-                    className="mt-5 inline-block text-base font-semibold tracking-wide uppercase underline underline-offset-4 sm:mt-10 sm:text-lg xl:mt-20"
-                  >
-                    Explore now
-                  </Link>
+                <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-14 text-left text-white sm:px-10 sm:pb-16 md:px-14">
+                  <div className="max-w-xl md:max-w-2xl">
+                    <p className="mb-3 text-sm tracking-[8px] uppercase sm:mb-4 sm:text-base sm:tracking-[12px]">
+                      {slide.eyebrow}
+                    </p>
+                    <h2 className="font-heading text-[26px] leading-[1.15] sm:text-4xl md:text-[40px] lg:text-5xl">
+                      {slide.title}
+                    </h2>
+                    <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/85 sm:mt-4">
+                      {slide.description}
+                    </p>
+                    <Link
+                      to={slide.cta.href}
+                      className="mt-4 inline-block text-base font-semibold tracking-wide uppercase underline underline-offset-4 sm:mt-5 sm:text-lg"
+                    >
+                      {slide.cta.label}
+                    </Link>
+                  </div>
                 </div>
               ) : null}
             </div>
           )
         })}
 
-        <div className="absolute inset-x-0 bottom-6 flex justify-center">
-          {slides.map((slide, slideIndex) => {
+        <div className="absolute right-6 bottom-6 z-10 flex sm:right-10">
+          {slides.map((_, slideIndex) => {
             const active = slideIndex === index
             return (
               <button
-                key={slide.image}
+                key={slideIndex}
                 type="button"
                 aria-label={`Go to slide ${slideIndex + 1}`}
                 aria-current={active ? 'true' : undefined}
@@ -74,7 +76,7 @@ export function HeroSlider() {
                 <span
                   className={cn(
                     'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all',
-                    active ? 'size-3 bg-[#7a7a7a]' : 'size-2 bg-[#d8d8d8]',
+                    active ? 'size-3 bg-white' : 'size-2 bg-white/70',
                   )}
                 />
               </button>

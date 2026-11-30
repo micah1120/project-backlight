@@ -1,0 +1,17 @@
+---
+description: How to build Clients portfolio device mockups
+alwaysApply: true
+---
+
+# Portfolio mockups
+
+Build device frames from scratch. Do not paste screenshots onto a stock mockup template. A template leaves its own artwork showing around the screens.
+
+Use `scripts/create-portfolio-mockups.py`. Sources are `public/portfolio/{slug}/desktop.jpg` and `mobile.jpg`. Output is `public/portfolio/{slug}/mockup.jpg`.
+
+- Thin dark bezel, rounded corners, soft shadow.
+- Background is a subtle tint of that site’s color, still close to a light neutral. Not one shared cream for every project.
+- A landscape desktop frame and a phone frame, similar height, side by side.
+- Scale each screenshot to fill the glass edge to edge. Keep the top of the page and crop extra height from the bottom. No side letterboxing.
+
+For a live URL, capture the loaded page and skip intro overlays. Desktop is about 1440px wide. Phone is about 390×844. Crop a phone capture to the page column before it goes in the frame.

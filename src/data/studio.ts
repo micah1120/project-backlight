@@ -3,25 +3,28 @@ const photo = (id: string, width = 1400) =>
 
 export const slides = [
   {
-    eyebrow: 'websites',
-    title: 'Custom websites, built for you to maintain',
+    eyebrow: 'studio',
+    title: 'React apps, built full stack',
     description:
-      'Hand-built marketing and company sites with editing tools you can actually use — so updates stay simple after launch.',
-    image: photo('photo-1498050108023-c5249f4df085', 2000),
+      'Project Backlight designs and builds web applications in React — the interface, the data, and the services behind them.',
+    image: '/hero/studio.jpg?v=4',
+    cta: { label: 'Start a project', href: '/contact' },
   },
   {
-    eyebrow: 'applications',
-    title: 'Web and mobile apps, made together',
+    eyebrow: 'easy to manage',
+    title: 'A CMS you can run yourself',
     description:
-      'Interface, engineering, and the path from the first screen to something a team can ship.',
-    image: photo('photo-1512941937669-90a1b58e7e9c', 2000),
+      'We hand you a clear dashboard to edit pages, swap photos, and publish updates. No developer on speed dial for every small change.',
+    image: '/hero/cms.jpg?v=2',
+    cta: { label: 'Start a conversation', href: '/contact' },
   },
   {
-    eyebrow: 'product',
-    title: 'Interfaces people can learn in a minute',
+    eyebrow: 'our mission',
+    title: 'Giving back to our community',
     description:
-      'Product design for tools, dashboards, and the systems that hold a product together.',
-    image: photo('photo-1460925895917-afdab827c52f', 2000),
+      'A goal of Project Backlight is a free 3–5 page site for nonprofits: home, about, events or news, contact, and donations if you need them.',
+    image: '/hero/community.jpg',
+    cta: { label: 'Learn more', href: '/community' },
   },
 ] as const
 
@@ -41,6 +44,8 @@ export const filters = [
   { id: 'all', label: 'All' },
   { id: 'freelancer', label: 'Freelancer' },
   { id: 'skill-trade', label: 'Skill & Trade' },
+  { id: 'food', label: 'Food Services' },
+  { id: 'organization', label: 'Organization' },
   { id: 'business-professional', label: 'Business Professional' },
   { id: 'shops', label: 'Shops' },
   { id: 'apps', label: 'Apps' },
@@ -66,6 +71,66 @@ export type Project = {
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'acf-sf',
+    title: 'ACF Chefs of San Francisco',
+    discipline: 'Organization website',
+    image: '/portfolio/acf-sf/mockup.jpg',
+    alt: 'MacBook and iPhone showing the ACF San Francisco chapter website on desktop and mobile',
+    categories: ['organization', 'food'],
+    frame: 'wide',
+    client: 'American Culinary Federation — SF Chapter',
+    date: '2025',
+    team: 'Micah — Design & development',
+    services: 'Organization site, Member flows, Responsive design',
+    summary:
+      'A chapter site for chefs in San Francisco: membership, events, and chapter contact on a hero that grounds the brand in the city.',
+  },
+  {
+    slug: 'chef-abbie',
+    title: 'Chef Abbie',
+    discipline: 'Personal chef website',
+    image: '/portfolio/chef-abbie/mockup.jpg',
+    alt: 'MacBook and iPhone showing Chef Abbie personal chef site on desktop and mobile',
+    categories: ['food', 'freelancer'],
+    frame: 'tall',
+    client: 'Chef Abbie',
+    date: '2025',
+    team: 'Micah — Design & development',
+    services: 'Brand site, Booking, Mobile-first layout',
+    summary:
+      'A personal chef brand with a bold portrait-led home, clear booking path, and a sidebar navigation pattern that works on phone and desktop.',
+  },
+  {
+    slug: 'sk-window-cleaning',
+    title: 'S&K Window Cleaning',
+    discipline: 'Trade & service website',
+    image: '/portfolio/sk-window-cleaning/mockup.jpg',
+    alt: 'MacBook and iPhone showing S&K Window Cleaning site on desktop and mobile',
+    categories: ['skill-trade'],
+    frame: 'wide',
+    client: 'S&K Window Cleaning',
+    date: '2025',
+    team: 'Micah — Design & development',
+    services: 'Service site, Quote form, Local SEO structure',
+    summary:
+      'A Sonoma County cleaning company site with quote capture, service picker, and a mobile layout built for calls and bookings in the field.',
+  },
+  {
+    slug: 'sonoma-window-cleaning',
+    title: 'Sonoma Window Cleaning',
+    discipline: 'Trade & service website',
+    image: '/portfolio/sonoma-window-cleaning/mockup.jpg',
+    alt: 'Desktop and phone showing the Sonoma Window Cleaning site',
+    categories: ['skill-trade'],
+    frame: 'wide',
+    client: 'Sonoma Window Cleaning',
+    date: '2025',
+    team: 'Micah — Design & development',
+    services: 'Service site, Booking, Local pages',
+    summary:
+      'A Sonoma County window and gutter site with a clear booking path, service chips, and a homepage built around the work itself.',
+  },
   {
     slug: 'northline',
     title: 'Northline',
@@ -350,7 +415,7 @@ export const posts: Post[] = [
 export const menu = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
-  { label: 'Portfolio', href: '/portfolio' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Clients', href: '/portfolio' },
   { label: 'Journal', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
 ] as const

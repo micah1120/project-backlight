@@ -254,7 +254,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 w-full max-w-4xl rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10"
+                className="relative z-10 w-full max-w-5xl rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10"
               >
                 <button
                   type="button"
@@ -281,22 +281,30 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                       Choose the site type that fits your work. You can change
                       this on the call if needed.
                     </p>
-                    <ul className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-stretch lg:justify-center">
-                      {serviceKinds.map((kind) => {
+                    <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+                      {serviceKinds.map((kind, index) => {
                         const Icon = kind.icon
                         return (
-                          <li key={kind.title} className="flex-1">
+                          <li
+                            key={kind.title}
+                            className={cn(
+                              'lg:col-span-2',
+                              index === 3 && 'lg:col-start-2',
+                              index === 4 &&
+                                'sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-[calc(50%-0.5rem)] lg:col-span-2 lg:mx-0 lg:max-w-none',
+                            )}
+                          >
                             <button
                               type="button"
                               onClick={() => pickService(kind.title)}
                               className="group flex h-full w-full flex-col rounded-2xl bg-white px-5 py-6 text-left shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,0.12)]"
                             >
                               <Icon
-                                className="size-8 text-[#111] transition-colors group-hover:text-[#7a7a7a]"
+                                className="size-7 text-[#111] transition-colors group-hover:text-[#7a7a7a]"
                                 strokeWidth={1.5}
                                 aria-hidden
                               />
-                              <span className="font-display mt-4 text-lg font-bold text-black">
+                              <span className="font-display mt-4 text-lg leading-snug font-bold text-balance text-black">
                                 {kind.title}
                               </span>
                               <span className="mt-2 text-sm leading-6">

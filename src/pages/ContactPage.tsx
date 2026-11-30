@@ -44,7 +44,7 @@ export function ContactPage() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
       <h1 className="font-heading mx-auto max-w-3xl text-center text-3xl leading-snug text-black md:text-5xl">
-        Tell us about the website or app you want to build
+        Share the website or app you would like to build
       </h1>
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[1fr_1.1fr]">

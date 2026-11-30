@@ -27,7 +27,8 @@ export function ServiceOverview() {
         <p className="mt-6 text-base leading-8">
           Project Backlight designs and builds the site your business actually
           needs — then sets you up to maintain it. Whether you&apos;re a
-          freelancer, a trade, a professional practice, or a shop, you get a
+          freelancer, a trade, a café or restaurant, a professional practice, or
+          a shop, you get a
           tailored structure plus straightforward tools to edit pages, forms, and
           content after launch.
         </p>

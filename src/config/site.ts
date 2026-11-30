@@ -10,9 +10,9 @@ export const siteConfig = {
   nav: [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
-    { label: 'Portfolio', href: '/portfolio' },
-    { label: 'Contact', href: '/contact' },
+    { label: 'Clients', href: '/portfolio' },
     { label: 'Journal', href: '/blog' },
+    { label: 'Contact', href: '/contact' },
   ],
 } as const
 

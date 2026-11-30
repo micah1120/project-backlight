@@ -1,17 +1,15 @@
 import { ListChecks, PhoneCall } from 'lucide-react'
-import { Link } from 'react-router-dom'
 
 import { useScheduleCall } from '@/components/layout/ScheduleCall'
+import { useQuiz } from '@/components/layout/WebsiteQuiz'
 
 function Spark() {
   return (
     <svg
-      width="42"
-      height="42"
       viewBox="0 0 48 48"
       fill="none"
       aria-hidden
-      className="shrink-0 text-white"
+      className="size-16 shrink-0 text-white sm:size-[4.25rem] md:size-20 lg:size-14"
     >
       <path
         d="M22 6.5 24.2 18.2 36 20.5 24.2 22.8 22 34.5 19.8 22.8 8 20.5 19.8 18.2 22 6.5Z"
@@ -37,24 +35,26 @@ function Spark() {
 
 export function ReadyCta() {
   const { openSchedule } = useScheduleCall()
+  const { openQuiz } = useQuiz()
 
   return (
     <section className="mt-auto w-full shrink-0">
       <div className="w-full bg-black px-6 py-14 text-center text-white sm:px-10 sm:py-16 md:py-20">
         <div className="mx-auto flex max-w-3xl flex-col items-center">
-          <div className="flex items-center justify-center gap-3 sm:gap-4">
+          <div className="flex w-full flex-col items-center justify-center gap-3 lg:flex-row lg:gap-4">
             <Spark />
-            <h2 className="font-heading text-3xl text-white sm:text-4xl md:text-5xl">
+            <h2 className="font-heading w-full text-3xl text-white sm:text-4xl md:text-5xl lg:w-auto">
               Am I website ready?
             </h2>
           </div>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
-            Take our quick 6-question quiz to find your best-fit service and
-            see if you&apos;re ready to launch.
+            Take a short quiz to see if you&apos;re ready to launch, and which
+            kind of site fits the work.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/quiz"
+            <button
+              type="button"
+              onClick={openQuiz}
               className="inline-flex items-center gap-2 bg-white px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase transition-colors hover:bg-[#f3f3f3]"
             >
               <ListChecks
@@ -63,7 +63,7 @@ export function ReadyCta() {
                 aria-hidden
               />
               Take the quiz
-            </Link>
+            </button>
             <button
               type="button"
               onClick={() => openSchedule()}

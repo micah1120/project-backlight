@@ -5,6 +5,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { AboutPage } from '@/pages/AboutPage'
 import { BlogPage } from '@/pages/BlogPage'
+import { CommunityPage } from '@/pages/CommunityPage'
 import { BlogPostPage } from '@/pages/BlogPostPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -34,6 +35,7 @@ function App() {
             <Route path="portfolio/:slug" element={<PortfolioDetailsPage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
+            <Route path="community" element={<CommunityPage />} />
             <Route path="quiz" element={<QuizPage />} />
             <Route
               path="project-start/review"

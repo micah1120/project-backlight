@@ -9,6 +9,7 @@ import { MakePaymentProvider } from '@/components/layout/MakePayment'
 import { TransactionReceiptProvider } from '@/components/layout/TransactionReceipt'
 import { ScheduleCallProvider } from '@/components/layout/ScheduleCall'
 import { StartProjectProvider } from '@/components/layout/StartProject'
+import { QuizProvider } from '@/components/layout/WebsiteQuiz'
 import { ScrollTop } from '@/components/layout/ScrollTop'
 
 export function SiteLayout() {
@@ -22,7 +23,8 @@ export function SiteLayout() {
 
   return (
     <ScheduleCallProvider>
-      <StartProjectProvider>
+      <QuizProvider>
+        <StartProjectProvider>
         <ClientProjectSearchProvider>
           <TransactionReceiptProvider>
             <MakePaymentProvider>
@@ -39,7 +41,8 @@ export function SiteLayout() {
             </MakePaymentProvider>
           </TransactionReceiptProvider>
         </ClientProjectSearchProvider>
-      </StartProjectProvider>
+        </StartProjectProvider>
+      </QuizProvider>
     </ScheduleCallProvider>
   )
 }

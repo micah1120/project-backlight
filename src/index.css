@@ -9,6 +9,9 @@
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'DM Sans', 'Poppins', sans-serif;
     --font-logo: 'Josefin Sans', 'Poppins', sans-serif;
+    --animate-wordmark-down: wordmark-down 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
+    --animate-wordmark-up: wordmark-up 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
+    --animate-wordmark-fade: wordmark-fade 0.65s cubic-bezier(0.76, 0, 0.24, 1) 0.12s both;
     --color-gold: #7a7a7a;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -117,6 +120,33 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+}
+
+@keyframes wordmark-down {
+  from {
+    transform: translateY(-110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes wordmark-up {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes wordmark-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @layer base {

@@ -9,8 +9,8 @@ describe('siteConfig', () => {
       '/',
       '/about',
       '/portfolio',
-      '/contact',
       '/blog',
+      '/contact',
     ])
   })
 

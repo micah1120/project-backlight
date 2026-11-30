@@ -22,13 +22,21 @@ export function Wordmark({ className, onClick }: WordmarkProps) {
         className,
       )}
     >
-      <span className="relative top-[0.14em] sm:top-[0.16em]">{lead}</span>
+      <span className="relative top-[0.14em] inline-block overflow-hidden sm:top-[0.16em]">
+        <span className="block animate-wordmark-down motion-reduce:animate-none">
+          {lead}
+        </span>
+      </span>
       <Smartphone
-        className="size-[1.45em] shrink-0 sm:size-[1.58em]"
+        className="size-[1.45em] shrink-0 animate-wordmark-fade sm:size-[1.58em] motion-reduce:animate-none"
         strokeWidth={1.5}
         aria-hidden
       />
-      <span className="relative top-[0.14em] sm:top-[0.16em]">{accent}</span>
+      <span className="relative top-[0.14em] inline-block overflow-hidden sm:top-[0.16em]">
+        <span className="block animate-wordmark-up motion-reduce:animate-none">
+          {accent}
+        </span>
+      </span>
     </Link>
   )
 }

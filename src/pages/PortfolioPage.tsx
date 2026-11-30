@@ -5,7 +5,7 @@ import { PortfolioMasonry } from '@/components/portfolio/PortfolioMasonry'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function PortfolioPage() {
-  usePageTitle('Portfolio')
+  usePageTitle('Clients')
   const [params] = useSearchParams()
 
   return (

@@ -85,8 +85,54 @@ const emptyValues: ScheduleValues = {
   question: '',
 }
 
+const mobileSteps = [
+  {
+    title: 'How can we reach you?',
+    fields: ['name', 'email'],
+  },
+  {
+    title: 'What kind of site?',
+    fields: ['service'],
+  },
+  {
+    title: 'Which day works?',
+    fields: ['date'],
+  },
+  {
+    title: 'What time?',
+    fields: ['time'],
+  },
+  {
+    title: 'What should we talk about?',
+    fields: ['question'],
+  },
+] as const satisfies readonly {
+  title: string
+  fields: readonly (keyof ScheduleValues)[]
+}[]
+
+function useNarrowScreen() {
+  const [narrow, setNarrow] = useState(() =>
+    typeof window === 'undefined'
+      ? false
+      : window.matchMedia('(max-width: 639px)').matches,
+  )
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 639px)')
+    const apply = () => setNarrow(media.matches)
+    apply()
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
+  }, [])
+
+  return narrow
+}
+
 export function ScheduleCallProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const [step, setStep] = useState(0)
+  const narrow = useNarrowScreen()
   const titleId = useId()
   const days = useMemo(() => upcomingWeekdays(6), [])
   const form = useForm<ScheduleValues>({
@@ -96,6 +142,7 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
 
   const openSchedule = (service?: ServiceType) => {
     form.reset({ ...emptyValues, service: service ?? '' })
+    setStep(0)
     setOpen(true)
   }
 
@@ -126,6 +173,12 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
   const selectedService = form.watch('service')
   const selectedDate = form.watch('date')
   const selectedTime = form.watch('time')
+  const lastStep = mobileSteps.length - 1
+
+  const continueStep = async () => {
+    const valid = await form.trigger([...mobileSteps[step].fields])
+    if (valid) setStep((current) => Math.min(current + 1, lastStep))
+  }
 
   return (
     <ScheduleCallContext.Provider value={{ openSchedule }}>
@@ -163,9 +216,30 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                   A 30-minute call, Pacific time. Pick the kind of site and
                   tell us the question you want to start with.
                 </p>
+                {narrow ? (
+                  <p className="mt-4 text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase sm:hidden">
+                    Step {step + 1} of {mobileSteps.length} ·{' '}
+                    {mobileSteps[step].title}
+                  </p>
+                ) : null}
 
-                <form onSubmit={onSubmit} className="mt-6 space-y-5">
-                  <div className="grid gap-4 sm:grid-cols-2">
+                <form
+                  onSubmit={(event) => {
+                    if (narrow && step < lastStep) {
+                      event.preventDefault()
+                      void continueStep()
+                      return
+                    }
+                    void onSubmit(event)
+                  }}
+                  className="mt-6 space-y-5"
+                >
+                  <div
+                    className={cn(
+                      'grid gap-4 sm:grid-cols-2',
+                      narrow && step !== 0 && 'max-sm:hidden',
+                    )}
+                  >
                     <label className="block">
                       <span className="sr-only">Name</span>
                       <input
@@ -198,7 +272,9 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                     </label>
                   </div>
 
-                  <fieldset>
+                  <fieldset
+                    className={cn(narrow && step !== 1 && 'max-sm:hidden')}
+                  >
                     <legend className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
                       Service type
                     </legend>
@@ -231,7 +307,9 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                     ) : null}
                   </fieldset>
 
-                  <fieldset>
+                  <fieldset
+                    className={cn(narrow && step !== 2 && 'max-sm:hidden')}
+                  >
                     <legend className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
                       Day
                     </legend>
@@ -267,7 +345,9 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                     ) : null}
                   </fieldset>
 
-                  <fieldset>
+                  <fieldset
+                    className={cn(narrow && step !== 3 && 'max-sm:hidden')}
+                  >
                     <legend className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
                       Time
                     </legend>
@@ -300,7 +380,12 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                     ) : null}
                   </fieldset>
 
-                  <label className="block">
+                  <label
+                    className={cn(
+                      'block',
+                      narrow && step !== 4 && 'max-sm:hidden',
+                    )}
+                  >
                     <span className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
                       General question
                     </span>
@@ -317,13 +402,49 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                     ) : null}
                   </label>
 
-                  <button
-                    type="submit"
-                    disabled={form.formState.isSubmitting}
-                    className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
-                  >
-                    {form.formState.isSubmitting ? 'Booking…' : 'Book the call'}
-                  </button>
+                  {narrow ? (
+                    <div className="flex items-center justify-between gap-3 sm:hidden">
+                      <button
+                        type="button"
+                        onClick={() => setStep((current) => current - 1)}
+                        className={cn(
+                          'px-4 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase',
+                          step === 0 && 'invisible',
+                        )}
+                      >
+                        Back
+                      </button>
+                      {step < lastStep ? (
+                        <button
+                          type="button"
+                          onClick={() => void continueStep()}
+                          className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a]"
+                        >
+                          Continue
+                        </button>
+                      ) : (
+                        <button
+                          type="submit"
+                          disabled={form.formState.isSubmitting}
+                          className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+                        >
+                          {form.formState.isSubmitting
+                            ? 'Booking…'
+                            : 'Book the call'}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      type="submit"
+                      disabled={form.formState.isSubmitting}
+                      className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+                    >
+                      {form.formState.isSubmitting
+                        ? 'Booking…'
+                        : 'Book the call'}
+                    </button>
+                  )}
                 </form>
               </div>
             </div>,

@@ -114,6 +114,33 @@ function buildIndex(): SiteSearchResult[] {
   })
 
   items.push({
+    id: 'community',
+    title: 'Giving back to our community',
+    href: '/community',
+    group: 'Community',
+    snippet: 'A free 3–5 page site: home, about, events or news, contact, optional donations',
+    haystack: buildHaystack([
+      'community',
+      'mission',
+      'goal',
+      'giving back',
+      'nonprofit',
+      'non-profit',
+      'free website',
+      'home',
+      'about',
+      'events',
+      'news',
+      'blog',
+      'contact form',
+      'donations',
+      'awareness',
+      'cause',
+      studioContact.email,
+    ]),
+  })
+
+  items.push({
     id: 'contact',
     title: 'Contact the studio',
     href: '/contact',
@@ -152,7 +179,9 @@ function buildIndex(): SiteSearchResult[] {
     })
   }
 
-  for (const project of projects) {
+  for (const project of projects.filter((item) =>
+    item.image.startsWith('/portfolio/'),
+  )) {
     items.push({
       id: `project-${project.slug}`,
       title: project.title,
@@ -173,12 +202,13 @@ function buildIndex(): SiteSearchResult[] {
 
   items.push({
     id: 'portfolio-all',
-    title: 'Portfolio',
+    title: 'Clients',
     href: '/portfolio',
-    group: 'Portfolio',
+    group: 'Clients',
     snippet: 'All client work',
     haystack: buildHaystack([
       'portfolio',
+      'clients',
       'work',
       'projects',
       'case study',
