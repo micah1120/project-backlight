@@ -18,12 +18,6 @@ const details = [
     title: 'Visit the studio',
     lines: [studioContact.address],
   },
-  {
-    title: 'Work with us',
-    lines: [
-      `Send a note and work samples to ${studioContact.careersEmail}`,
-    ],
-  },
 ]
 
 export function ContactPage() {
@@ -63,7 +57,7 @@ export function ContactPage() {
           ))}
         </ul>
 
-        <form onSubmit={onSubmit} className="space-y-6">
+        <form onSubmit={onSubmit} className="mb-[75px] space-y-6">
           <h2 className="font-display text-2xl font-bold text-black">
             Get In Touch
           </h2>

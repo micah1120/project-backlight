@@ -1,6 +1,10 @@
 import { siteConfig } from '@/config/site'
 import { serviceKinds } from '@/data/serviceKinds'
 import { posts, projects, studioContact, studioStatement } from '@/data/studio'
+import {
+  serviceCategoryHref,
+  serviceSearchTerms,
+} from '@/lib/serviceSlugs'
 
 export type SiteSearchResult = {
   id: string
@@ -159,22 +163,36 @@ function buildIndex(): SiteSearchResult[] {
     ]),
   })
 
+  items.push({
+    id: 'services-index',
+    title: 'Website categories',
+    href: '/services',
+    group: 'Service',
+    snippet: 'Freelancer, shops, food, organizations, and more',
+    haystack: buildHaystack([
+      'services',
+      'categories',
+      'types',
+      'website',
+      ...serviceKinds.map((k) => k.title),
+      ...serviceKinds.map((k) => serviceSearchTerms[k.title]),
+    ]),
+  })
+
   for (const kind of serviceKinds) {
     items.push({
       id: `service-${kind.title}`,
       title: kind.title,
-      href: '/',
+      href: serviceCategoryHref(kind.title),
       group: 'Service',
       snippet: kind.text.slice(0, 72) + (kind.text.length > 72 ? '…' : ''),
       haystack: buildHaystack([
         kind.title,
         kind.text,
+        serviceSearchTerms[kind.title],
         'website',
-        'freelancer',
-        'trade',
-        'shop',
-        'business',
         'service',
+        'category',
       ]),
     })
   }

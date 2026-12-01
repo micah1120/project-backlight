@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -10,7 +11,24 @@ import {
 import { createPortal } from 'react-dom'
 import { SignaturePad } from '@/components/agreement/SignaturePad'
 import { siteConfig } from '@/config/site'
+import {
+  carePlanAgreementText,
+  DEFAULT_CARE_PLAN_ID,
+  getCarePlan,
+  type CarePlanId,
+} from '@/data/carePlans'
+import { scopeNotesForLineItems } from '@/data/addOnScope'
 import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
+import { CarePlanPicker } from '@/components/project/ProjectQuotePanels'
+import {
+  DEPOSIT_PERCENT,
+  MILESTONE_FINAL_PERCENT,
+  MILESTONE_MID_PERCENT,
+  NON_REFUNDABLE_PERCENT,
+  PROJECT_SETUP_FEE,
+  buildProjectQuote,
+  type QuoteLineItem,
+} from '@/data/projectPricing'
 import {
   saveClientAgreement,
   type ClientAgreementRecord,
@@ -18,7 +36,10 @@ import {
 import { LookUpMyProjectButton } from '@/components/layout/LookUpMyProject'
 import { useMakePayment } from '@/components/layout/MakePayment'
 import { useTransactionReceipt } from '@/components/layout/TransactionReceipt'
+import { submitSignedAgreement } from '@/lib/agreementSubmit'
 import { createReceiptId } from '@/lib/receipts'
+import { useClientProjectSearch } from '@/components/layout/ClientProjectSearch'
+import { clientProjectToAgreementPreset } from '@/lib/clientProjectAgreement'
 import { lookupClientProject } from '@/lib/clientQuotes'
 import { cn } from '@/lib/utils'
 
@@ -30,6 +51,10 @@ type Draft = {
   serviceType: ServiceType | ''
   projectTitle: string
   quoteTotal: string
+  setupFee: number
+  quoteLineItems: QuoteLineItem[]
+  estimatedTimeline: string
+  carePlanId: CarePlanId
   signedFullName: string
   signatureDataUrl: string
   accepted: boolean
@@ -43,13 +68,22 @@ const emptyDraft: Draft = {
   serviceType: '',
   projectTitle: '',
   quoteTotal: '',
+  setupFee: PROJECT_SETUP_FEE,
+  quoteLineItems: [],
+  estimatedTimeline: '2–3 weeks',
+  carePlanId: DEFAULT_CARE_PLAN_ID,
   signedFullName: '',
   signatureDataUrl: '',
   accepted: false,
 }
 
+export type AgreementPreset = Partial<Draft>
+
 type ClientAgreementContextValue = {
-  openAgreement: () => void
+  /** Open agreement with optional preset (e.g. after Start a project). */
+  openAgreement: (preset?: AgreementPreset) => void
+  /** Find project first, then open agreement with studio record. */
+  openAgreementLookup: () => void
   isOpen: boolean
 }
 
@@ -73,16 +107,30 @@ const inputClass =
 function AgreementSections({
   quoteTotal,
   deposit,
-  milestone,
+  milestoneMid,
+  milestoneFinal,
   serviceType,
+  setupFee,
+  quoteLineItems,
+  estimatedTimeline,
+  carePlanId,
 }: {
   quoteTotal: number
   deposit: number
-  milestone: number
+  milestoneMid: number
+  milestoneFinal: number
   serviceType: string
+  setupFee: number
+  quoteLineItems: QuoteLineItem[]
+  estimatedTimeline: string
+  carePlanId: CarePlanId
 }) {
+  const nonRefundable = Math.round(quoteTotal * NON_REFUNDABLE_PERCENT * 100) / 100
+  const carePlan = getCarePlan(carePlanId)
+  const scopeNotes = scopeNotesForLineItems(quoteLineItems)
+
   return (
-    <div className="max-h-[42vh] space-y-4 overflow-y-auto pr-1 text-left text-sm leading-7">
+    <div className="space-y-4 text-left text-sm leading-7">
       <p className="font-display text-xs font-bold tracking-[0.18em] text-[#7a7a7a] uppercase">
         Web design &amp; development agreement
       </p>
@@ -92,20 +140,56 @@ function AgreementSections({
         {serviceType || 'selected'} website or application project.
       </p>
 
-      <h3 className="font-heading text-lg text-black">Project scope (typical)</h3>
+      <h3 className="font-heading text-lg text-black">Project scope</h3>
       <p>
-        Unless otherwise written in your quote, work may include marketing and
-        content pages, contact forms, lead-capture forms, basic SEO setup,
-        responsive layout, and launch support. Additional features are scoped
-        separately.
+        Base delivery is a <strong className="text-black">5-view React</strong>{' '}
+        responsive web application (marketing pages, contact, and core flows),
+        hosted on <strong className="text-black">Vercel</strong> with{' '}
+        <strong className="text-black">Supabase</strong> or a headless CMS when
+        appropriate. Typical timeline for this quote:{' '}
+        <strong className="text-black">{estimatedTimeline}</strong> depending on
+        feedback and add-on complexity.
       </p>
+      {quoteLineItems.length > 0 ? (
+        <div>
+          <p className="font-semibold text-black">Quoted line items</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {quoteLineItems.map((line) => (
+              <li key={line.id}>
+                {line.label} — ${line.price.toLocaleString()}
+              </li>
+            ))}
+          </ul>
+          {scopeNotes.length > 0 ? (
+            <>
+              <p className="mt-3 font-semibold text-black">Scope notes</p>
+              <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6">
+                {scopeNotes.map((note) => (
+                  <li key={note.id}>
+                    <strong className="text-black">{note.label}:</strong>{' '}
+                    {note.scope}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
+      ) : null}
       {quoteTotal > 0 ? (
         <p>
           Total project quote:{' '}
           <span className="font-semibold text-black">
             ${quoteTotal.toLocaleString()}
           </span>
-          .
+          {setupFee > 0 ? (
+            <>
+              {' '}
+              (includes ${setupFee.toLocaleString()} one-time database &amp;
+              hosting setup).
+            </>
+          ) : (
+            '.'
+          )}
         </p>
       ) : (
         <p>
@@ -117,20 +201,37 @@ function AgreementSections({
       <h3 className="font-heading text-lg text-black">Payment schedule</h3>
       <ul className="list-disc space-y-2 pl-5">
         <li>
-          <strong className="text-black">20% deposit</strong> to begin work
-          {deposit > 0 ? ` ($${deposit.toLocaleString()})` : ''}. This deposit
-          is <strong className="text-black">non-refundable</strong> once work has
-          started.
+          <strong className="text-black">
+            {Math.round(DEPOSIT_PERCENT * 100)}% deposit
+          </strong>{' '}
+          to begin work
+          {deposit > 0 ? ` ($${deposit.toLocaleString()})` : ''}, plus the
+          agreed one-time setup fee included in your quote. Work does not start
+          until the deposit is received.
         </li>
         <li>
-          <strong className="text-black">40% midway payment</strong> at the
-          agreed check-in milestone
-          {milestone > 0 ? ` ($${milestone.toLocaleString()})` : ''}.
+          <strong className="text-black">
+            {Math.round(NON_REFUNDABLE_PERCENT * 100)}% of the total quote
+          </strong>{' '}
+          {quoteTotal > 0
+            ? `($${nonRefundable.toLocaleString()}) `
+            : ''}
+          is <strong className="text-black">non-refundable</strong> once the
+          project has started.
         </li>
         <li>
-          <strong className="text-black">40% final payment</strong> at client
-          handover upon completion
-          {milestone > 0 ? ` ($${milestone.toLocaleString()})` : ''}.
+          <strong className="text-black">
+            {Math.round(MILESTONE_MID_PERCENT * 100)}% midway payment
+          </strong>{' '}
+          at the agreed check-in milestone
+          {milestoneMid > 0 ? ` ($${milestoneMid.toLocaleString()})` : ''}.
+        </li>
+        <li>
+          <strong className="text-black">
+            {Math.round(MILESTONE_FINAL_PERCENT * 100)}% final payment
+          </strong>{' '}
+          at client handover upon completion
+          {milestoneFinal > 0 ? ` ($${milestoneFinal.toLocaleString()})` : ''}.
         </li>
       </ul>
 
@@ -149,6 +250,11 @@ function AgreementSections({
         <strong className="text-black">Shopify</strong> may be used to meet
         development and operations requirements.
       </p>
+
+      <h3 className="font-heading text-lg text-black">
+        Hosting, accounts &amp; care plan
+      </h3>
+      <p>{carePlanAgreementText(carePlan)}</p>
 
       <h3 className="font-heading text-lg text-black">Domains &amp; integrations</h3>
       <p>
@@ -181,18 +287,37 @@ function AgreementSections({
 export function ClientAgreementProvider({ children }: { children: ReactNode }) {
   const { openPayment } = useMakePayment()
   const { showReceipt, closeReceipt } = useTransactionReceipt()
+  const { openClientProjectSearch } = useClientProjectSearch()
   const titleId = useId()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [errors, setErrors] = useState<string[]>([])
+  const [submitting, setSubmitting] = useState(false)
 
-  const openAgreement = () => {
-    setDraft(emptyDraft)
+  const openAgreement = useCallback((preset?: AgreementPreset) => {
+    setDraft({
+      ...emptyDraft,
+      ...preset,
+      serviceType: preset?.serviceType ?? '',
+      quoteLineItems: preset?.quoteLineItems ?? [],
+      setupFee: preset?.setupFee ?? PROJECT_SETUP_FEE,
+      estimatedTimeline: preset?.estimatedTimeline ?? '2–3 weeks',
+      carePlanId: preset?.carePlanId ?? DEFAULT_CARE_PLAN_ID,
+    })
     setStep(0)
     setErrors([])
     setOpen(true)
-  }
+  }, [])
+
+  const openAgreementLookup = useCallback(() => {
+    openClientProjectSearch({
+      intent: 'agreement',
+      onSelect: (project) => {
+        openAgreement(clientProjectToAgreementPreset(project))
+      },
+    })
+  }, [openAgreement, openClientProjectSearch])
 
   const patch = (partial: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...partial }))
@@ -275,8 +400,9 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
     setStep((s) => Math.max(s - 1, 0))
   }
 
-  const submit = () => {
+  const submit = async () => {
     if (!validateStep(2)) return
+    setSubmitting(true)
 
     const quoteTotal = Number(draft.quoteTotal.replace(/,/g, ''))
     const record: ClientAgreementRecord = {
@@ -287,14 +413,40 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
       serviceType: draft.serviceType as ServiceType,
       projectTitle: draft.projectTitle.trim(),
       quoteTotal,
+      setupFee: draft.setupFee,
+      quoteLineItems: draft.quoteLineItems,
+      estimatedTimeline: draft.estimatedTimeline,
+      carePlanId: draft.carePlanId,
       signatureDataUrl: draft.signatureDataUrl,
       signedFullName: draft.signedFullName.trim(),
       signedAt: new Date().toISOString(),
     }
 
     saveClientAgreement(record)
-    const deposit = Math.round(quoteTotal * 0.2 * 100) / 100
-    const milestone = Math.round(quoteTotal * 0.4 * 100) / 100
+    await submitSignedAgreement({
+      variant: 'commercial',
+      signedAt: record.signedAt,
+      name: record.name,
+      phone: record.phone,
+      email: record.email,
+      businessName: record.businessName,
+      serviceType: record.serviceType,
+      projectTitle: record.projectTitle,
+      quoteTotal: record.quoteTotal,
+      setupFee: record.setupFee,
+      estimatedTimeline: record.estimatedTimeline,
+      quoteLineItems: record.quoteLineItems,
+      carePlanId: record.carePlanId,
+      signedFullName: record.signedFullName,
+      signatureDataUrl: record.signatureDataUrl,
+    })
+
+    const deposit = Math.round(quoteTotal * DEPOSIT_PERCENT * 100) / 100
+    const milestoneMid =
+      Math.round(quoteTotal * MILESTONE_MID_PERCENT * 100) / 100
+    const milestoneFinal =
+      Math.round(quoteTotal * MILESTONE_FINAL_PERCENT * 100) / 100
+    setSubmitting(false)
     setOpen(false)
     setStep(0)
     setDraft(emptyDraft)
@@ -319,9 +471,14 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
         serviceType: record.serviceType,
         projectTitle: record.projectTitle,
         quoteTotal,
+        setupFee: draft.setupFee,
+        estimatedTimeline: draft.estimatedTimeline,
+        quoteLineItems: draft.quoteLineItems,
+        carePlanName: getCarePlan(draft.carePlanId).name,
+        carePlanMonthly: getCarePlan(draft.carePlanId).monthlyPrice,
         depositDue: deposit,
-        milestoneMid: milestone,
-        milestoneFinal: milestone,
+        milestoneMid,
+        milestoneFinal,
         signedFullName: record.signedFullName,
         signatureDataUrl: record.signatureDataUrl,
       },
@@ -329,7 +486,10 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
         label: 'Pay deposit',
         onClick: () => {
           closeReceipt()
-          openPayment(paymentPreset)
+          openPayment({
+            ...paymentPreset,
+            paymentLabel: `Deposit — ${record.projectTitle}`,
+          })
         },
       },
     })
@@ -338,22 +498,28 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
   const stepTitles = ['Your information', 'Review agreement', 'Sign']
 
   return (
-    <ClientAgreementContext.Provider value={{ openAgreement, isOpen: open }}>
+    <ClientAgreementContext.Provider
+      value={{ openAgreement, openAgreementLookup, isOpen: open }}
+    >
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[86] flex items-start justify-center overflow-y-auto bg-black/55 px-4 py-8 sm:items-center sm:py-10">
+            <div className="fixed inset-0 z-[86] overflow-y-auto overscroll-contain bg-black/55">
               <button
                 type="button"
                 aria-label="Close agreement"
-                className="absolute inset-0 cursor-default"
+                className="absolute inset-0 min-h-full w-full cursor-default"
                 onMouseDown={() => setOpen(false)}
               />
+              <div className="relative flex min-h-full items-start justify-center px-4 py-8 sm:px-6 sm:pb-12 sm:pt-10">
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 w-full max-w-2xl rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10"
+                className={cn(
+                  'relative z-10 mb-8 w-full rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10',
+                  step === 1 ? 'max-w-3xl' : 'max-w-2xl',
+                )}
               >
                 <button
                   type="button"
@@ -416,15 +582,26 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                       <legend className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
                         Project type
                       </legend>
-                      <div className="mt-2 grid grid-cols-2 gap-2">
+                      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                         {serviceTypes.map((service) => (
                           <button
                             key={service}
                             type="button"
                             aria-pressed={draft.serviceType === service}
-                            onClick={() => patch({ serviceType: service })}
+                            onClick={() => {
+                              patch({ serviceType: service })
+                              if (quoteNumber <= 0) {
+                                const quote = buildProjectQuote(service, [])
+                                patch({
+                                  quoteTotal: String(quote.total),
+                                  setupFee: quote.setupFee,
+                                  quoteLineItems: quote.lineItems,
+                                  estimatedTimeline: quote.timelineLabel,
+                                })
+                              }
+                            }}
                             className={cn(
-                              'border px-3 py-2.5 text-left text-sm transition-colors',
+                              'border px-2.5 py-2.5 text-left text-xs sm:text-sm transition-colors',
                               draft.serviceType === service
                                 ? 'border-black bg-black text-white'
                                 : 'border-[#eee] text-black hover:border-black',
@@ -498,11 +675,23 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                       }
                     />
                     <div className="mt-6">
+                      <CarePlanPicker
+                        compact
+                        value={draft.carePlanId}
+                        onChange={(carePlanId) => patch({ carePlanId })}
+                      />
+                    </div>
+                    <div className="mt-6">
                       <AgreementSections
                         quoteTotal={quoteNumber}
-                        deposit={quoteNumber * 0.2}
-                        milestone={quoteNumber * 0.4}
+                        deposit={quoteNumber * DEPOSIT_PERCENT}
+                        milestoneMid={quoteNumber * MILESTONE_MID_PERCENT}
+                        milestoneFinal={quoteNumber * MILESTONE_FINAL_PERCENT}
                         serviceType={draft.serviceType}
+                        setupFee={draft.setupFee}
+                        quoteLineItems={draft.quoteLineItems}
+                        estimatedTimeline={draft.estimatedTimeline}
+                        carePlanId={draft.carePlanId}
                       />
                     </div>
                   </div>
@@ -536,10 +725,11 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                         className="mt-1 size-4 accent-black"
                       />
                       <span>
-                        I have read this agreement, accept the 20% non-refundable
-                        deposit, and authorize {siteConfig.name} to proceed with the
-                        project
-                        under these terms.
+                        I have read this agreement, accept the{' '}
+                        {Math.round(DEPOSIT_PERCENT * 100)}% deposit to start
+                        and understand {Math.round(NON_REFUNDABLE_PERCENT * 100)}%
+                        of the quote is non-refundable once work begins. I
+                        authorize {siteConfig.name} to proceed under these terms.
                       </span>
                     </label>
                   </div>
@@ -574,13 +764,15 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                   ) : (
                     <button
                       type="button"
-                      onClick={submit}
-                      className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+                      onClick={() => void submit()}
+                      disabled={submitting}
+                      className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a] disabled:opacity-60"
                     >
-                      Sign &amp; pay deposit
+                      {submitting ? 'Saving…' : 'Sign & finish'}
                     </button>
                   )}
                 </div>
+              </div>
               </div>
             </div>,
             document.body,

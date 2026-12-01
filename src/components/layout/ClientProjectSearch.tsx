@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils'
 type OpenClientProjectSearchOptions = {
   initialQuery?: string
   onSelect: (project: ClientProject) => void
+  intent?: 'agreement' | 'payment' | 'general'
 }
 
 type ClientProjectSearchContextValue = {
@@ -44,6 +45,9 @@ export function useClientProjectSearch() {
 export function ClientProjectSearchProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [intent, setIntent] = useState<
+    'agreement' | 'payment' | 'general'
+  >('general')
   const [results, setResults] = useState<ClientProject[]>([])
   const [loading, setLoading] = useState(false)
   const onSelectRef = useRef<((project: ClientProject) => void) | null>(null)
@@ -63,6 +67,7 @@ export function ClientProjectSearchProvider({ children }: { children: ReactNode 
   const openClientProjectSearch = useCallback(
     (options: OpenClientProjectSearchOptions) => {
       onSelectRef.current = options.onSelect
+      setIntent(options.intent ?? 'general')
       setQuery(options.initialQuery?.trim() ?? '')
       setOpen(true)
     },
@@ -93,12 +98,37 @@ export function ClientProjectSearchProvider({ children }: { children: ReactNode 
 
   const pickProject = (project: ClientProject) => {
     onSelectRef.current?.(project)
-    toast.message('Project selected', {
+    const action =
+      intent === 'agreement'
+        ? 'Opening agreement'
+        : intent === 'payment'
+          ? 'Opening payment'
+          : 'Project selected'
+    toast.message(action, {
       description: `${project.projectTitle} — $${project.quoteTotal.toLocaleString()}`,
     })
     setOpen(false)
     onSelectRef.current = null
   }
+
+  const searchCopy =
+    intent === 'agreement'
+      ? {
+          eyebrow: 'Sign agreement',
+          title: 'Find your project',
+          lead: 'Search by email, name, business, or project title. Select your record to open the agreement with your quote on file.',
+        }
+      : intent === 'payment'
+        ? {
+            eyebrow: 'Make a payment',
+            title: 'Find your project',
+            lead: 'Search studio records, then pay against the project on file.',
+          }
+        : {
+            eyebrow: 'Client projects',
+            title: 'Find your project',
+            lead: 'Search studio records by name, email, business, or project title. Connected to the Client Projects database when live.',
+          }
 
   return (
     <ClientProjectSearchContext.Provider
@@ -107,18 +137,19 @@ export function ClientProjectSearchProvider({ children }: { children: ReactNode 
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[88] flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-6 sm:items-center sm:py-10">
+            <div className="fixed inset-0 z-[88] overflow-y-auto overscroll-contain bg-black/60">
               <button
                 type="button"
                 aria-label="Close project search"
-                className="absolute inset-0 cursor-default"
+                className="absolute inset-0 min-h-full w-full cursor-default"
                 onMouseDown={() => setOpen(false)}
               />
+              <div className="relative flex min-h-full items-start justify-center px-4 py-6 sm:px-6 sm:pb-12 sm:pt-10">
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 flex min-h-[min(92vh,720px)] w-full max-w-3xl flex-col rounded-2xl bg-white px-6 py-8 shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:px-10 sm:py-10"
+                className="relative z-10 mb-8 flex w-full max-w-3xl flex-col rounded-2xl bg-white px-6 py-8 shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:max-h-[min(90dvh,800px)] sm:px-10 sm:py-10"
               >
                 <button
                   type="button"
@@ -130,17 +161,16 @@ export function ClientProjectSearchProvider({ children }: { children: ReactNode 
                 </button>
 
                 <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-                  Client projects
+                  {searchCopy.eyebrow}
                 </p>
                 <h2
                   id={titleId}
                   className="font-heading mt-2 text-center text-3xl text-black sm:text-4xl"
                 >
-                  Find your project
+                  {searchCopy.title}
                 </h2>
                 <p className="mx-auto mt-3 max-w-md text-center text-sm leading-7">
-                  Search studio records by name, email, business, or project
-                  title. Connected to the Client Projects database when live.
+                  {searchCopy.lead}
                 </p>
 
                 <label
@@ -222,6 +252,7 @@ export function ClientProjectSearchProvider({ children }: { children: ReactNode 
                   <code className="text-[11px]">client_projects</code> when
                   connected.
                 </p>
+              </div>
               </div>
             </div>,
             document.body,

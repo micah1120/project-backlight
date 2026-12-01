@@ -1,3 +1,4 @@
+import { GivingPledgeModal } from '@/components/home/GivingPledgeModal'
 import { HeroSlider } from '@/components/home/HeroSlider'
 import { ServiceOverview } from '@/components/home/ServiceOverview'
 import { StudioStatement } from '@/components/home/StudioStatement'
@@ -8,6 +9,7 @@ export function HomePage() {
 
   return (
     <>
+      <GivingPledgeModal />
       <HeroSlider />
       <StudioStatement />
       <ServiceOverview />

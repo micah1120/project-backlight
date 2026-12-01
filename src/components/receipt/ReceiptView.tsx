@@ -21,7 +21,11 @@ type ReceiptViewProps = {
 
 export function ReceiptView({ data, className, id }: ReceiptViewProps) {
   const isPayment = data.kind === 'payment'
-  const title = isPayment ? 'Payment receipt' : 'Agreement confirmation'
+  const title = isPayment
+    ? 'Payment receipt'
+    : data.kind === 'community-agreement'
+      ? 'Community website agreement'
+      : 'Agreement confirmation'
 
   return (
     <article
@@ -58,12 +62,40 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
             ) : null}
             <Row label="Project type" value={data.serviceType} />
             <Row label="Project quote" value={money(data.quoteTotal)} />
+            <Row label="Setup fee (in quote)" value={money(data.setupFee)} />
+            {data.estimatedTimeline ? (
+              <Row label="Timeline" value={data.estimatedTimeline} />
+            ) : null}
+            {data.carePlanName ? (
+              <Row
+                label="After launch"
+                value={
+                  data.carePlanMonthly && data.carePlanMonthly > 0
+                    ? `${data.carePlanName} · $${data.carePlanMonthly}/mo`
+                    : data.carePlanName
+                }
+              />
+            ) : null}
+            <Row label="Deposit (30%)" value={money(data.depositDue)} />
+            <Row label="Midway (35%)" value={money(data.milestoneMid)} />
+            <Row label="Final (35%)" value={money(data.milestoneFinal)} />
+            <Row label="Signed by" value={data.signedFullName} />
+          </>
+        ) : data.kind === 'community-agreement' ? (
+          <>
+            <Row label="Organization" value={data.organizationName} />
             <Row
-              label="Deposit (20%)"
-              value={`${money(data.depositDue)} · non-refundable`}
+              label="Program"
+              value="Free community nonprofit website"
             />
-            <Row label="Midway (40%)" value={money(data.milestoneMid)} />
-            <Row label="Final (40%)" value={money(data.milestoneFinal)} />
+            <Row
+              label="Scope"
+              value="3–5 pages · Home, About, News/Events, Contact, optional donations"
+            />
+            <Row
+              label="Ongoing costs"
+              value="Domain, database, and hosting — paid by the organization"
+            />
             <Row label="Signed by" value={data.signedFullName} />
           </>
         ) : (
@@ -77,7 +109,8 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
         )}
       </dl>
 
-      {data.kind === 'agreement' && data.signatureDataUrl ? (
+      {(data.kind === 'agreement' || data.kind === 'community-agreement') &&
+      data.signatureDataUrl ? (
         <div className="mt-6 border-t border-[#eee] pt-5">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
             Signature
@@ -91,7 +124,8 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
       ) : null}
 
       <p className="mt-6 text-xs leading-5 text-[#999]">
-        Save, print, or download a PDF for your records.
+        Save, print, or download a PDF for your records. Email copies to you and
+        the studio will send once delivery is connected.
       </p>
     </article>
   )

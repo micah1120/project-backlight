@@ -6,7 +6,7 @@ export const siteConfig = {
   },
   tagline: 'Web & App Studio',
   description:
-    'Project Backlight builds custom websites that are easy to maintain and manage — from Sonoma, California.',
+    'Custom sites and web apps from Sonoma County — North Bay & SF Bay Area. Easy to maintain, community give-back.',
   nav: [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },

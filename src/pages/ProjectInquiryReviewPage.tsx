@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom'
 
+import { useClientAgreement } from '@/components/layout/ClientAgreement'
+import { useScheduleCall } from '@/components/layout/ScheduleCall'
+import { getCarePlan } from '@/data/carePlans'
+import { formatUsd } from '@/data/projectPricing'
 import { loadProjectInquiry } from '@/lib/projectInquiry'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -11,12 +15,13 @@ const labels: Record<string, string> = {
   businessName: 'Business name',
   region: 'Region / area',
   comments: 'Comments',
-  timeline: 'Timeline',
+  timeline: 'Desired timeline',
   hasDomain: 'Has a domain',
   hasLogo: 'Has a logo',
   yearsInBusiness: 'Time in business',
   hasWebsite: 'Has a website today',
-  budget: 'Budget',
+  estimatedTimeline: 'Build estimate',
+  carePlanId: 'After launch',
   callDate: 'Call date',
   callTime: 'Call time',
   submittedAt: 'Submitted',
@@ -25,6 +30,8 @@ const labels: Record<string, string> = {
 export function ProjectInquiryReviewPage() {
   usePageTitle('Project inquiry')
   const data = loadProjectInquiry()
+  const { openAgreement } = useClientAgreement()
+  const { openSchedule } = useScheduleCall()
 
   if (!data) {
     return (
@@ -57,28 +64,81 @@ export function ProjectInquiryReviewPage() {
     if (key === 'submittedAt' && value) {
       return new Date(value).toLocaleString()
     }
+    if (key === 'carePlanId' && value) {
+      const plan = getCarePlan(value as 'handoff' | 'essentials' | 'growth')
+      return plan.monthlyPrice > 0
+        ? `${plan.name} · $${plan.monthlyPrice}/mo`
+        : plan.name
+    }
     return value || '—'
   }
 
-  const entries = (
+  const detailKeys = (
     Object.keys(labels) as (keyof typeof labels)[]
   ).map((key) => [key, String(data[key as keyof typeof data] ?? '')] as const)
+
+  const projectTitle =
+    data.businessName.trim() ||
+    (data.name ? `${data.name} — ${data.service}` : data.service)
+
+  const startAgreement = () => {
+    openAgreement({
+      name: data.name,
+      phone: data.phone,
+      email: data.email,
+      businessName: data.businessName,
+      serviceType: data.service,
+      projectTitle,
+      quoteTotal: String(data.quoteTotal),
+      setupFee: data.setupFee,
+      quoteLineItems: data.quoteLineItems,
+      estimatedTimeline: data.estimatedTimeline,
+      carePlanId: data.carePlanId,
+    })
+  }
 
   return (
     <section className="mx-auto max-w-3xl px-6 py-16 md:py-24">
       <p className="text-center text-sm font-semibold tracking-[0.18em] text-[#7a7a7a] uppercase">
-        Test review
+        Build your quote
       </p>
       <h1 className="font-heading mt-3 text-center text-4xl text-black md:text-5xl">
         Project inquiry
       </h1>
       <p className="mt-4 text-center text-sm leading-7">
-        Everything captured from the multi-step form. Database and email
-        hooks come later.
+        Review your one-time estimate and after-launch plan. You&apos;ll own
+        Vercel and Supabase on handoff unless you chose a care plan. Sign the
+        agreement and pay the 30% deposit to reserve your start date.
       </p>
 
-      <dl className="mt-12 rounded-2xl bg-white px-6 py-8 shadow-[0_10px_30px_rgba(0,0,0,0.08)] sm:px-10">
-        {entries.map(([key, value]) => (
+      <h2 className="mt-10 text-center text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
+        Quote summary
+      </h2>
+      <div className="mt-4 rounded-2xl bg-white px-6 py-8 shadow-[0_10px_30px_rgba(0,0,0,0.08)] sm:px-10">
+        <p className="font-heading text-center text-3xl text-black">
+          {formatUsd(data.quoteTotal)}
+        </p>
+        <ul className="mt-6 space-y-2 border-t border-[#eee] pt-5 text-sm">
+          {data.quoteLineItems.map((line) => (
+            <li
+              key={line.id}
+              className="flex justify-between gap-4 text-[#444]"
+            >
+              <span>{line.label}</span>
+              <span className="font-medium text-black">
+                {formatUsd(line.price)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-center text-sm">
+          <span className="font-semibold text-black">30% deposit to start:</span>{' '}
+          {formatUsd(data.depositDue)} · Typical build: {data.estimatedTimeline}
+        </p>
+      </div>
+
+      <dl className="mt-10 rounded-2xl bg-white px-6 py-8 shadow-[0_10px_30px_rgba(0,0,0,0.08)] sm:px-10">
+        {detailKeys.map(([key, value]) => (
           <div
             key={key}
             className="border-b border-[#eee] py-4 last:border-0"
@@ -94,9 +154,23 @@ export function ProjectInquiryReviewPage() {
       </dl>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={startAgreement}
+          className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+        >
+          Sign agreement &amp; pay deposit
+        </button>
+        <button
+          type="button"
+          onClick={() => openSchedule(data.service, { attachQuote: true })}
+          className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase hover:bg-[#fafafa]"
+        >
+          Schedule a call with quote
+        </button>
         <Link
           to="/"
-          className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
+          className="border border-[#ccc] px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
         >
           Back home
         </Link>

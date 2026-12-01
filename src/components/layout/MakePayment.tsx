@@ -5,16 +5,21 @@ import {
   useContext,
   useEffect,
   useId,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
 import { z } from 'zod'
 
 import { LookUpMyProjectButton } from '@/components/layout/LookUpMyProject'
-import { useTransactionReceipt } from '@/components/layout/TransactionReceipt'
 import { createReceiptId } from '@/lib/receipts'
+import {
+  StripeCheckoutError,
+  startStripeCheckout,
+} from '@/lib/stripeCheckout'
 
 const paymentSchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
@@ -41,7 +46,9 @@ const emptyValues: PaymentValues = {
   amount: '0',
 }
 
-export type PaymentPreset = Partial<PaymentValues>
+export type PaymentPreset = Partial<PaymentValues> & {
+  paymentLabel?: string
+}
 
 type MakePaymentContextValue = {
   openPayment: (preset?: PaymentPreset) => void
@@ -62,8 +69,8 @@ const fieldClass =
   'w-full border-0 border-b border-[#ddd] bg-transparent py-2.5 text-sm text-black outline-none placeholder:text-[#999] focus:border-black'
 
 export function MakePaymentProvider({ children }: { children: ReactNode }) {
-  const { showReceipt } = useTransactionReceipt()
   const [open, setOpen] = useState(false)
+  const paymentLabelRef = useRef('Project payment')
   const titleId = useId()
   const form = useForm<PaymentValues>({
     resolver: zodResolver(paymentSchema),
@@ -71,7 +78,9 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
   })
 
   const openPayment = (preset?: PaymentPreset) => {
-    form.reset({ ...emptyValues, ...preset })
+    const { paymentLabel, ...fields } = preset ?? {}
+    paymentLabelRef.current = paymentLabel?.trim() || 'Project payment'
+    form.reset({ ...emptyValues, ...fields })
     setOpen(true)
   }
 
@@ -90,23 +99,32 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
   }, [open])
 
   const onSubmit = form.handleSubmit(async (values) => {
-    await new Promise((resolve) => setTimeout(resolve, 350))
     const amount = Number(values.amount.replace(/,/g, ''))
-    const issuedAt = new Date().toISOString()
-    setOpen(false)
-    form.reset(emptyValues)
-    showReceipt({
-      data: {
-        kind: 'payment',
-        receiptId: createReceiptId('payment'),
-        issuedAt,
-        name: values.name.trim(),
-        phone: values.phone.trim(),
-        email: values.email.trim(),
-        projectTitle: values.projectTitle.trim(),
-        amount,
-      },
-    })
+    const receiptId = createReceiptId('payment')
+    const pending = {
+      receiptId,
+      name: values.name.trim(),
+      phone: values.phone.trim(),
+      email: values.email.trim(),
+      projectTitle: values.projectTitle.trim(),
+      amount,
+      paymentLabel: paymentLabelRef.current,
+    }
+
+    try {
+      await startStripeCheckout(pending)
+    } catch (error) {
+      const message =
+        error instanceof StripeCheckoutError
+          ? error.message
+          : 'Could not open secure checkout.'
+      toast.error(message)
+      if (error instanceof StripeCheckoutError && error.status === 500) {
+        toast.message(
+          'If you are running Vite only, use `npx vercel dev` so /api routes are available.',
+        )
+      }
+    }
   })
 
   const amount = form.watch('amount')
@@ -128,18 +146,19 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[85] flex items-start justify-center overflow-y-auto bg-black/55 px-4 py-8 sm:items-center sm:py-10">
+            <div className="fixed inset-0 z-[85] overflow-y-auto overscroll-contain bg-black/55">
               <button
                 type="button"
                 aria-label="Close payment"
-                className="absolute inset-0 cursor-default"
+                className="absolute inset-0 min-h-full w-full cursor-default"
                 onMouseDown={() => setOpen(false)}
               />
+              <div className="relative flex min-h-full items-start justify-center px-4 py-8 sm:px-6 sm:pb-12 sm:pt-10">
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 w-full max-w-lg rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10"
+                className="relative z-10 mb-8 w-full max-w-lg rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10"
               >
                 <button
                   type="button"
@@ -157,8 +176,8 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
                   Make a payment
                 </h2>
                 <p className="mt-3 text-center text-sm leading-7">
-                  Milestone or balance due on your project. Add your details and
-                  amount — secure checkout will open here when it&apos;s wired up.
+                  Milestone or balance due on your project. You&apos;ll continue
+                  to Stripe for card payment, then return here for your receipt.
                 </p>
 
                 <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -256,13 +275,15 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
                     className="mt-6 w-full bg-black px-6 py-3.5 text-[11px] font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
                   >
                     {form.formState.isSubmitting
-                      ? 'Opening…'
+                      ? 'Opening Stripe…'
                       : 'Continue to secure checkout'}
                   </button>
                   <p className="text-center text-xs leading-5 text-[#999]">
-                    Encrypted checkout connects here soon.
+                    Payments are processed by Stripe. We don&apos;t store card
+                    numbers on this site.
                   </p>
                 </form>
+              </div>
               </div>
             </div>,
             document.body,

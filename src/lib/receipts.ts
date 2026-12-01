@@ -1,6 +1,12 @@
 import { jsPDF } from 'jspdf'
 
 import { siteBrandLine, siteConfig } from '@/config/site'
+import type { QuoteLineItem } from '@/data/projectPricing'
+import {
+  DEPOSIT_PERCENT,
+  MILESTONE_FINAL_PERCENT,
+  MILESTONE_MID_PERCENT,
+} from '@/data/projectPricing'
 import { studioContact } from '@/data/studio'
 
 export type PaymentReceiptData = {
@@ -12,6 +18,8 @@ export type PaymentReceiptData = {
   email: string
   projectTitle: string
   amount: number
+  stripeSessionId?: string
+  paymentStatus?: string
 }
 
 export type AgreementReceiptData = {
@@ -25,14 +33,35 @@ export type AgreementReceiptData = {
   serviceType: string
   projectTitle: string
   quoteTotal: number
+  setupFee: number
+  estimatedTimeline?: string
+  quoteLineItems?: QuoteLineItem[]
   depositDue: number
   milestoneMid: number
   milestoneFinal: number
+  carePlanName?: string
+  carePlanMonthly?: number
   signedFullName: string
   signatureDataUrl?: string
 }
 
-export type ReceiptData = PaymentReceiptData | AgreementReceiptData
+export type CommunityAgreementReceiptData = {
+  kind: 'community-agreement'
+  receiptId: string
+  issuedAt: string
+  name: string
+  phone: string
+  email: string
+  organizationName: string
+  projectTitle: string
+  signedFullName: string
+  signatureDataUrl?: string
+}
+
+export type ReceiptData =
+  | PaymentReceiptData
+  | AgreementReceiptData
+  | CommunityAgreementReceiptData
 
 export type ReceiptAction = {
   label: string
@@ -42,7 +71,12 @@ export type ReceiptAction = {
 export function createReceiptId(kind: ReceiptData['kind']) {
   const stamp = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)
   const suffix = Math.random().toString(36).slice(2, 6).toUpperCase()
-  const prefix = kind === 'payment' ? 'PAY' : 'AGR'
+  const prefix =
+    kind === 'payment'
+      ? 'PAY'
+      : kind === 'community-agreement'
+        ? 'NPO'
+        : 'AGR'
   return `${prefix}-${stamp}-${suffix}`
 }
 
@@ -87,7 +121,9 @@ export function downloadReceiptPdf(data: ReceiptData) {
   const title =
     data.kind === 'payment'
       ? 'Payment receipt'
-      : 'Signed agreement confirmation'
+      : data.kind === 'community-agreement'
+        ? 'Community website agreement'
+        : 'Signed agreement confirmation'
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(18)
@@ -109,6 +145,9 @@ export function downloadReceiptPdf(data: ReceiptData) {
     ...(data.kind === 'agreement' && data.businessName
       ? [`Business: ${data.businessName}`]
       : []),
+    ...(data.kind === 'community-agreement'
+      ? [`Organization: ${data.organizationName}`]
+      : []),
   ])
 
   y = addPdfSection(doc, y, 'Project', [
@@ -116,19 +155,46 @@ export function downloadReceiptPdf(data: ReceiptData) {
     ...(data.kind === 'agreement'
       ? [`Type: ${data.serviceType}`]
       : []),
+    ...(data.kind === 'community-agreement'
+      ? ['Program: Free community nonprofit website']
+      : []),
   ])
 
   if (data.kind === 'payment') {
     y = addPdfSection(doc, y, 'Payment', [
       `Amount: $${data.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      'Status: Recorded (secure checkout pending integration)',
+      `Status: ${data.paymentStatus ?? 'Paid via Stripe Checkout'}`,
     ])
-  } else {
+  } else if (data.kind === 'agreement') {
     y = addPdfSection(doc, y, 'Agreement summary', [
       `Project quote: $${data.quoteTotal.toLocaleString()}`,
-      `Deposit (20%, non-refundable): $${data.depositDue.toLocaleString()}`,
-      `Midway milestone (40%): $${data.milestoneMid.toLocaleString()}`,
-      `Final handover (40%): $${data.milestoneFinal.toLocaleString()}`,
+      `Setup fee included: $${data.setupFee.toLocaleString()}`,
+      ...(data.estimatedTimeline
+        ? [`Timeline: ${data.estimatedTimeline}`]
+        : []),
+      ...(data.carePlanName
+        ? [
+            `After launch: ${data.carePlanName}${data.carePlanMonthly && data.carePlanMonthly > 0 ? ` ($${data.carePlanMonthly}/mo)` : ''}`,
+          ]
+        : []),
+      `Deposit (${Math.round(DEPOSIT_PERCENT * 100)}%): $${data.depositDue.toLocaleString()}`,
+      `Midway (${Math.round(MILESTONE_MID_PERCENT * 100)}%): $${data.milestoneMid.toLocaleString()}`,
+      `Final (${Math.round(MILESTONE_FINAL_PERCENT * 100)}%): $${data.milestoneFinal.toLocaleString()}`,
+      `Signed by: ${data.signedFullName}`,
+    ])
+    if (data.signatureDataUrl) {
+      try {
+        doc.addImage(data.signatureDataUrl, 'PNG', 20, y + 2, 55, 22)
+        y += 30
+      } catch {
+        /* skip invalid signature image */
+      }
+    }
+  } else {
+    y = addPdfSection(doc, y, 'Agreement summary', [
+      'Scope: 3–5 page site — Home, About, News/Events, Contact, optional donations',
+      'Studio provides: domain setup, database config, hosting setup, simple CMS',
+      'Organization pays ongoing domain, database, and hosting fees',
       `Signed by: ${data.signedFullName}`,
     ])
     if (data.signatureDataUrl) {
@@ -178,10 +244,13 @@ function renderReceiptPrintDocument(data: ReceiptData): string {
   const isPayment = data.kind === 'payment'
   const title = isPayment
     ? 'Payment receipt'
-    : 'Signed agreement confirmation'
+    : data.kind === 'community-agreement'
+      ? 'Community website agreement'
+      : 'Signed agreement confirmation'
 
   const signatureBlock =
-    data.kind === 'agreement' && data.signatureDataUrl
+    (data.kind === 'agreement' || data.kind === 'community-agreement') &&
+    data.signatureDataUrl
       ? `<img src="${data.signatureDataUrl}" alt="Signature" width="220" height="88" style="display:block;margin-top:8px;" />`
       : ''
 
@@ -191,16 +260,26 @@ function renderReceiptPrintDocument(data: ReceiptData): string {
         <tr><td>Business</td><td>${escapeHtml(data.businessName || '—')}</td></tr>
         <tr><td>Project type</td><td>${escapeHtml(data.serviceType)}</td></tr>
         <tr><td>Project quote</td><td>${money(data.quoteTotal)}</td></tr>
-        <tr><td>Deposit (20%)</td><td>${money(data.depositDue)} — non-refundable</td></tr>
-        <tr><td>Midway (40%)</td><td>${money(data.milestoneMid)}</td></tr>
-        <tr><td>Final (40%)</td><td>${money(data.milestoneFinal)}</td></tr>
+        <tr><td>Setup fee (included)</td><td>${money(data.setupFee)}</td></tr>
+        ${data.estimatedTimeline ? `<tr><td>Timeline</td><td>${escapeHtml(data.estimatedTimeline)}</td></tr>` : ''}
+        <tr><td>Deposit (${Math.round(DEPOSIT_PERCENT * 100)}%)</td><td>${money(data.depositDue)}</td></tr>
+        <tr><td>Midway (${Math.round(MILESTONE_MID_PERCENT * 100)}%)</td><td>${money(data.milestoneMid)}</td></tr>
+        <tr><td>Final (${Math.round(MILESTONE_FINAL_PERCENT * 100)}%)</td><td>${money(data.milestoneFinal)}</td></tr>
         <tr><td>Signed by</td><td>${escapeHtml(data.signedFullName)}</td></tr>
       `
-      : ''
+      : data.kind === 'community-agreement'
+        ? `
+        <tr><td>Organization</td><td>${escapeHtml(data.organizationName)}</td></tr>
+        <tr><td>Program</td><td>Free community nonprofit website</td></tr>
+        <tr><td>Scope</td><td>3–5 pages with optional donations; CMS included</td></tr>
+        <tr><td>Ongoing costs</td><td>Domain, database, and hosting paid by the organization</td></tr>
+        <tr><td>Signed by</td><td>${escapeHtml(data.signedFullName)}</td></tr>
+      `
+        : ''
 
   const paymentExtra = isPayment
     ? `<tr><td>Amount paid / due</td><td>${money(data.amount)}</td></tr>
-       <tr><td>Status</td><td>Recorded — checkout integration pending</td></tr>`
+       <tr><td>Status</td><td>${escapeHtml(data.paymentStatus ?? 'Paid via Stripe Checkout')}</td></tr>`
     : ''
 
   return `<!DOCTYPE html>

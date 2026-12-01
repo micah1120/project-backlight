@@ -35,22 +35,32 @@ export function HeroSlider() {
               style={{ backgroundImage: `url("${slide.image}")` }}
               aria-hidden={!active}
             >
-              <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/52 via-black/18 to-transparent" />
               {active ? (
                 <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-14 text-left text-white sm:px-10 sm:pb-16 md:px-14">
-                  <div className="max-w-xl md:max-w-2xl">
-                    <p className="mb-3 text-sm tracking-[8px] uppercase sm:mb-4 sm:text-base sm:tracking-[12px]">
-                      {slide.eyebrow}
-                    </p>
-                    <h2 className="font-heading text-[26px] leading-[1.15] sm:text-4xl md:text-[40px] lg:text-5xl">
-                      {slide.title}
-                    </h2>
-                    <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/85 sm:mt-4">
+                  <div className="max-w-md sm:max-w-lg">
+                    {slide.highlight ? (
+                      <h2 className="font-heading text-[28px] leading-[1.12] text-balance sm:text-4xl md:text-[42px]">
+                        {slide.highlight}
+                      </h2>
+                    ) : (
+                      <>
+                        {slide.eyebrow ? (
+                          <p className="mb-3 text-sm tracking-[8px] uppercase sm:mb-4 sm:text-base sm:tracking-[12px]">
+                            {slide.eyebrow}
+                          </p>
+                        ) : null}
+                        <h2 className="font-heading text-[26px] leading-[1.15] sm:text-4xl md:text-[40px] lg:text-5xl">
+                          {slide.title}
+                        </h2>
+                      </>
+                    )}
+                    <p className="mt-3 text-sm leading-relaxed text-white/88 sm:mt-4">
                       {slide.description}
                     </p>
                     <Link
                       to={slide.cta.href}
-                      className="mt-4 inline-block text-base font-semibold tracking-wide uppercase underline underline-offset-4 sm:mt-5 sm:text-lg"
+                      className="mt-5 inline-block text-sm font-semibold tracking-[0.12em] uppercase underline underline-offset-4 sm:text-base"
                     >
                       {slide.cta.label}
                     </Link>

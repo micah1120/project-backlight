@@ -16,9 +16,15 @@ import { cn } from '@/lib/utils'
 
 type Fit = ServiceType
 
+type ManagementPref = 'self' | 'team' | 'studio'
+
 type ReadyQuestion = {
   prompt: string
-  options: { label: string; score: number }[]
+  options: {
+    label: string
+    score: number
+    management?: ManagementPref
+  }[]
 }
 
 type FitQuestion = {
@@ -59,6 +65,26 @@ const readyQuestions: ReadyQuestion[] = [
       { label: 'I am exploring.', score: 0 },
     ],
   },
+  {
+    prompt: 'Who will keep the site updated after launch?',
+    options: [
+      {
+        label: "I'm ready to manage the website myself.",
+        score: 2,
+        management: 'self',
+      },
+      {
+        label: 'Someone on my team is the designated manager.',
+        score: 2,
+        management: 'team',
+      },
+      {
+        label: "I'd like Project Backlight to help with updates.",
+        score: 1,
+        management: 'studio',
+      },
+    ],
+  },
 ]
 
 const fitQuestions: FitQuestion[] = [
@@ -70,6 +96,10 @@ const fitQuestions: FitQuestion[] = [
       { label: 'I run a practice or a firm', fit: 'Business Professional' },
       { label: 'I sell products', fit: 'Shops' },
       { label: 'I run a café, restaurant, or food brand', fit: 'Food' },
+      { label: 'I run a studio, clinic, or wellness practice', fit: 'Health & Wellness' },
+      { label: 'I lead a club, nonprofit, or association', fit: 'Organizations' },
+      { label: 'I market homes, land, or property', fit: 'Real Estate' },
+      { label: 'I run a stay, winery, or event venue', fit: 'Hospitality & Venues' },
     ],
   },
   {
@@ -80,6 +110,10 @@ const fitQuestions: FitQuestion[] = [
       { label: 'Build trust and start a conversation', fit: 'Business Professional' },
       { label: 'Let people browse and buy', fit: 'Shops' },
       { label: 'Make the menu, hours, and reservations obvious', fit: 'Food' },
+      { label: 'Book sessions and explain care clearly', fit: 'Health & Wellness' },
+      { label: 'Share mission, events, and ways to join', fit: 'Organizations' },
+      { label: 'Show listings and capture serious leads', fit: 'Real Estate' },
+      { label: 'Sell the experience and take reservations', fit: 'Hospitality & Venues' },
     ],
   },
   {
@@ -90,6 +124,10 @@ const fitQuestions: FitQuestion[] = [
       { label: 'Not yet. Inquiries come first', fit: 'Business Professional' },
       { label: 'Yes. Products need a checkout', fit: 'Shops' },
       { label: 'Reservations or catering inquiries first', fit: 'Food' },
+      { label: 'Packages or session deposits would help', fit: 'Health & Wellness' },
+      { label: 'Donations or dues matter', fit: 'Organizations' },
+      { label: 'Lead forms first; fees offline', fit: 'Real Estate' },
+      { label: 'Deposits for tours or private events', fit: 'Hospitality & Venues' },
     ],
   },
   {
@@ -100,6 +138,10 @@ const fitQuestions: FitQuestion[] = [
       { label: 'Looking for a particular expertise', fit: 'Business Professional' },
       { label: 'Looking for something to buy', fit: 'Shops' },
       { label: 'Hungry nearby, or planning an event', fit: 'Food' },
+      { label: 'Searching for care or a class nearby', fit: 'Health & Wellness' },
+      { label: 'Cause, event, or member referral', fit: 'Organizations' },
+      { label: 'MLS-adjacent search or agent brand', fit: 'Real Estate' },
+      { label: 'Trip planning or local events', fit: 'Hospitality & Venues' },
     ],
   },
   {
@@ -110,6 +152,10 @@ const fitQuestions: FitQuestion[] = [
       { label: 'The practice reads as established', fit: 'Business Professional' },
       { label: 'The shop can take an order', fit: 'Shops' },
       { label: 'The menu and the location are easy to find', fit: 'Food' },
+      { label: 'Booking and policies are easy to trust', fit: 'Health & Wellness' },
+      { label: 'Events and impact are up to date', fit: 'Organizations' },
+      { label: 'Listings read clear and current', fit: 'Real Estate' },
+      { label: 'The vibe matches the visit', fit: 'Hospitality & Venues' },
     ],
   },
 ]
@@ -129,6 +175,14 @@ const fitNotes: Record<Fit, string> = {
   Shops:
     'A shop fits. Product pages, a clear story, and a checkout that can take an order.',
   Food: 'A food site fits. Lead with the menu, the story, the hours, and a clear way to book or order.',
+  'Health & Wellness':
+    'A wellness site fits. Services, team, policies, and scheduling clients can complete without phone tag.',
+  Organizations:
+    'An organization site fits. Mission, events, giving or membership, and a directory members can use.',
+  'Real Estate':
+    'A property marketing site fits. Listings or areas you serve, trust signals, and strong lead capture.',
+  'Hospitality & Venues':
+    'A hospitality site fits. Atmosphere, packages, reservations, and a path for private events.',
 }
 
 function readinessCopy(score: number) {
@@ -168,12 +222,16 @@ export function QuizProvider({ children }: { children: ReactNode }) {
   const [step, setStep] = useState(0)
   const [scores, setScores] = useState<number[]>([])
   const [fits, setFits] = useState<Fit[]>([])
+  const [managementPref, setManagementPref] = useState<ManagementPref | null>(
+    null,
+  )
   const titleId = useId()
 
   const openQuiz = useCallback(() => {
     setStep(0)
     setScores([])
     setFits([])
+    setManagementPref(null)
     setOpen(true)
   }, [])
 
@@ -204,29 +262,46 @@ export function QuizProvider({ children }: { children: ReactNode }) {
       ).sort((a, b) => b[1] - a[1])[0][0] as Fit)
     : null
 
-  const answer = (choice: { score?: number; fit?: Fit }) => {
-    if (choice.score !== undefined) setScores((current) => [...current, choice.score!])
+  const answer = (choice: {
+    score?: number
+    fit?: Fit
+    management?: ManagementPref
+  }) => {
+    if (choice.score !== undefined) {
+      setScores((current) => [...current, choice.score!])
+    }
+    if (choice.management) setManagementPref(choice.management)
     if (choice.fit) setFits((current) => [...current, choice.fit!])
     setStep((current) => current + 1)
   }
+
+  const managementNote =
+    managementPref === 'self'
+      ? 'We’ll set you up with a CMS or client portal you can run without us on every edit.'
+      : managementPref === 'team'
+        ? 'We’ll train your designated person and document how your team updates the site.'
+        : managementPref === 'studio'
+          ? 'Our optional Essentials and Growth care plans keep Project Backlight on call after launch.'
+          : null
 
   return (
     <QuizContext.Provider value={{ openQuiz }}>
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/55 px-4 py-8 sm:items-center">
+            <div className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/55">
               <button
                 type="button"
                 aria-label="Close quiz"
-                className="absolute inset-0 cursor-default"
+                className="absolute inset-0 min-h-full w-full cursor-default"
                 onMouseDown={() => setOpen(false)}
               />
+              <div className="relative flex min-h-full items-start justify-center px-4 py-8 sm:px-6 sm:pb-12 sm:pt-10">
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 w-full max-w-lg bg-white px-6 py-7 text-[#666] sm:px-8"
+                className="relative z-10 mb-8 w-full max-w-lg rounded-2xl bg-white px-6 py-7 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-8 sm:py-8"
               >
                 <button
                   type="button"
@@ -259,6 +334,11 @@ export function QuizProvider({ children }: { children: ReactNode }) {
                     <p className="mt-2 text-sm leading-6">
                       {fitNotes[recommendation]}
                     </p>
+                    {managementNote ? (
+                      <p className="mt-4 text-sm leading-6 text-[#555]">
+                        {managementNote}
+                      </p>
+                    ) : null}
                     <div className="mt-8 flex flex-wrap gap-3">
                       <button
                         type="button"
@@ -296,7 +376,13 @@ export function QuizProvider({ children }: { children: ReactNode }) {
                             onClick={() =>
                               answer(
                                 'score' in option
-                                  ? { score: option.score }
+                                  ? {
+                                      score: option.score,
+                                      management:
+                                        'management' in option
+                                          ? option.management
+                                          : undefined,
+                                    }
                                   : { fit: option.fit },
                               )
                             }
@@ -316,6 +402,12 @@ export function QuizProvider({ children }: { children: ReactNode }) {
                           const current = questions[step - 1]
                           if (current.group === 'ready') {
                             setScores((items) => items.slice(0, -1))
+                            if (
+                              step - 1 === readyQuestions.length - 1 &&
+                              managementPref
+                            ) {
+                              setManagementPref(null)
+                            }
                           } else {
                             setFits((items) => items.slice(0, -1))
                           }
@@ -328,6 +420,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
                     ) : null}
                   </div>
                 )}
+              </div>
               </div>
             </div>,
             document.body,

@@ -11,19 +11,29 @@ import {
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 
+import { DEFAULT_CARE_PLAN_ID } from '@/data/carePlans'
+import {
+  CarePlanPicker,
+  ProjectAddOnStep,
+  ProjectQuoteSummary,
+} from '@/components/project/ProjectQuotePanels'
+import {
+  buildProjectQuote,
+  getAddOnsForService,
+} from '@/data/projectPricing'
 import {
   serviceKinds,
   type ServiceType,
 } from '@/data/serviceKinds'
 import {
-  saveProjectInquiry,
+  deliverProjectInquiry,
   type ProjectInquirySubmission,
 } from '@/lib/projectInquiry'
 import { cn } from '@/lib/utils'
 
 const times = ['9:00 AM', '10:30 AM', '1:00 PM', '2:30 PM', '4:00 PM']
 
-const timelines = ['ASAP', '4 weeks', '3-6 months'] as const
+const timelines = ['2–3 weeks', '4–6 weeks', 'Flexible / not sure'] as const
 const yesNoUnsure = ['Yes', 'No', 'Not sure'] as const
 const yearsOptions = [
   'Less than 1 year',
@@ -32,30 +42,34 @@ const yearsOptions = [
   '5+ years',
 ] as const
 const websiteOptions = ['Yes', 'No'] as const
-const budgetOptions = ['$1,499', '$2,999', '$2,999 – $4,999'] as const
-
 type Draft = Omit<ProjectInquirySubmission, 'submittedAt'>
 
 const emptyDraft: Draft = {
   service: 'Freelancer',
+  selectedAddOnIds: [],
+  quoteLineItems: [],
+  quoteTotal: 0,
+  depositDue: 0,
+  setupFee: 0,
+  estimatedTimeline: '2–3 weeks',
+  carePlanId: DEFAULT_CARE_PLAN_ID,
   name: '',
   phone: '',
   email: '',
   businessName: '',
   region: '',
   comments: '',
-  timeline: 'ASAP',
+  timeline: '2–3 weeks',
   hasDomain: 'Not sure',
   hasLogo: 'Not sure',
   yearsInBusiness: 'Less than 1 year',
   hasWebsite: 'No',
-  budget: '$2,999',
   callDate: '',
   callTime: '',
 }
 
 type StartProjectContextValue = {
-  openProject: () => void
+  openProject: (options?: { service?: ServiceType }) => void
   isOpen: boolean
 }
 
@@ -160,8 +174,21 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [errors, setErrors] = useState<string[]>([])
 
-  const openProject = () => {
-    setDraft(emptyDraft)
+  const openProject = (options?: { service?: ServiceType }) => {
+    if (options?.service) {
+      const quote = buildProjectQuote(options.service, [])
+      setDraft({
+        ...emptyDraft,
+        service: options.service,
+        quoteLineItems: quote.lineItems,
+        quoteTotal: quote.total,
+        depositDue: quote.depositDue,
+        setupFee: quote.setupFee,
+        estimatedTimeline: quote.timelineLabel,
+      })
+    } else {
+      setDraft(emptyDraft)
+    }
     setStep(0)
     setErrors([])
     setOpen(true)
@@ -185,16 +212,40 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
     }
   }, [open])
 
+  const syncQuoteToDraft = (partial?: Partial<Draft>) => {
+    const next = { ...draft, ...partial }
+    const quote = buildProjectQuote(next.service, next.selectedAddOnIds)
+    patch({
+      ...partial,
+      quoteLineItems: quote.lineItems,
+      quoteTotal: quote.total,
+      depositDue: quote.depositDue,
+      setupFee: quote.setupFee,
+      estimatedTimeline: quote.timelineLabel,
+    })
+  }
+
+  const toggleAddOn = (id: string) => {
+    const selectedAddOnIds = draft.selectedAddOnIds.includes(id)
+      ? draft.selectedAddOnIds.filter((item) => item !== id)
+      : [...draft.selectedAddOnIds, id]
+    syncQuoteToDraft({ selectedAddOnIds })
+  }
+
+  const applyBundle = (addOnIds: string[]) => {
+    syncQuoteToDraft({ selectedAddOnIds: [...addOnIds] })
+  }
+
   const validateStep = (current: number): boolean => {
     const nextErrors: string[] = []
-    if (current === 1) {
+    if (current === 3) {
       if (!draft.name.trim()) nextErrors.push('Name is required.')
       if (!draft.phone.trim()) nextErrors.push('Phone is required.')
       if (!draft.email.trim() || !draft.email.includes('@')) {
         nextErrors.push('A valid email is required.')
       }
     }
-    if (current === 3) {
+    if (current === 5) {
       if (!draft.callDate) nextErrors.push('Choose a day for your call.')
       if (!draft.callTime) nextErrors.push('Choose a time for your call.')
     }
@@ -204,7 +255,10 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
 
   const goNext = () => {
     if (!validateStep(step)) return
-    setStep((s) => Math.min(s + 1, 3))
+    if (step === 1) {
+      syncQuoteToDraft()
+    }
+    setStep((s) => Math.min(s + 1, 5))
   }
 
   const goBack = () => {
@@ -213,18 +267,33 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   }
 
   const pickService = (service: ServiceType) => {
-    patch({ service })
+    const quote = buildProjectQuote(service, [])
+    patch({
+      service,
+      selectedAddOnIds: [],
+      quoteLineItems: quote.lineItems,
+      quoteTotal: quote.total,
+      depositDue: quote.depositDue,
+      setupFee: quote.setupFee,
+      estimatedTimeline: quote.timelineLabel,
+    })
     setStep(1)
     setErrors([])
   }
 
   const submit = async () => {
-    if (!validateStep(3)) return
+    if (!validateStep(5)) return
+    const quote = buildProjectQuote(draft.service, draft.selectedAddOnIds)
     const payload: ProjectInquirySubmission = {
       ...draft,
+      quoteLineItems: quote.lineItems,
+      quoteTotal: quote.total,
+      depositDue: quote.depositDue,
+      setupFee: quote.setupFee,
+      estimatedTimeline: quote.timelineLabel,
       submittedAt: new Date().toISOString(),
     }
-    saveProjectInquiry(payload)
+    await deliverProjectInquiry(payload)
     setOpen(false)
     setStep(0)
     setDraft(emptyDraft)
@@ -233,28 +302,36 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
 
   const stepTitles = [
     'What are we building?',
+    'Add-ons for your site',
+    'Your quote',
     'About you',
     'Website readiness',
     'Schedule your call',
   ]
+
+  const serviceAddOns = useMemo(
+    () => getAddOnsForService(draft.service),
+    [draft.service],
+  )
 
   return (
     <StartProjectContext.Provider value={{ openProject, isOpen: open }}>
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[85] flex items-start justify-center overflow-y-auto bg-black/55 px-4 py-8 sm:items-center sm:py-10">
+            <div className="fixed inset-0 z-[85] overflow-y-auto overscroll-contain bg-black/55">
               <button
                 type="button"
                 aria-label="Close project inquiry"
-                className="absolute inset-0 cursor-default"
+                className="absolute inset-0 min-h-full w-full cursor-default"
                 onMouseDown={() => setOpen(false)}
               />
+              <div className="relative flex min-h-full items-start justify-center px-4 py-8 sm:px-6 sm:pb-12 sm:pt-10">
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 w-full max-w-5xl rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10"
+                className="relative z-10 mb-8 w-full max-w-5xl rounded-2xl bg-white px-6 py-8 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-10 sm:py-10"
               >
                 <button
                   type="button"
@@ -266,7 +343,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 </button>
 
                 <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-                  Start a project · Step {step + 1} of 4
+                  Start a project · Step {step + 1} of 6
                 </p>
                 <h2
                   id={titleId}
@@ -281,19 +358,11 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                       Choose the site type that fits your work. You can change
                       this on the call if needed.
                     </p>
-                    <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
-                      {serviceKinds.map((kind, index) => {
+                    <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {serviceKinds.map((kind) => {
                         const Icon = kind.icon
                         return (
-                          <li
-                            key={kind.title}
-                            className={cn(
-                              'lg:col-span-2',
-                              index === 3 && 'lg:col-start-2',
-                              index === 4 &&
-                                'sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-[calc(50%-0.5rem)] lg:col-span-2 lg:mx-0 lg:max-w-none',
-                            )}
-                          >
+                          <li key={kind.title}>
                             <button
                               type="button"
                               onClick={() => pickService(kind.title)}
@@ -319,18 +388,46 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 ) : null}
 
                 {step === 1 ? (
+                  <ProjectAddOnStep
+                    service={draft.service}
+                    addOns={serviceAddOns}
+                    selectedIds={draft.selectedAddOnIds}
+                    onToggle={toggleAddOn}
+                    onApplyBundle={applyBundle}
+                  />
+                ) : null}
+
+                {step === 2 ? (
+                  <div className="mx-auto mt-8 max-w-3xl">
+                    <ProjectQuoteSummary
+                      service={draft.service}
+                      selectedIds={draft.selectedAddOnIds}
+                    />
+                    <CarePlanPicker
+                      value={draft.carePlanId}
+                      onChange={(carePlanId) => patch({ carePlanId })}
+                    />
+                  </div>
+                ) : null}
+
+                {step === 3 ? (
                   <div className="mx-auto mt-8 max-w-xl space-y-5">
                     <p className="text-center text-sm">
                       Selected service:{' '}
                       <span className="font-semibold text-black">
                         {draft.service}
                       </span>
+                      {' · '}
+                      Estimate{' '}
+                      <span className="font-semibold text-black">
+                        ${draft.quoteTotal.toLocaleString()}
+                      </span>
                     </p>
                     <ClientInfoFields draft={draft} patch={patch} />
                   </div>
                 ) : null}
 
-                {step === 2 ? (
+                {step === 4 ? (
                   <div className="mx-auto mt-8 max-w-2xl space-y-5">
                     <ChoiceRow
                       legend="When do you need the site live?"
@@ -366,21 +463,18 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                       onChange={(hasWebsite) => patch({ hasWebsite })}
                       columns={2}
                     />
-                    <ChoiceRow
-                      legend="What's your budget?"
-                      options={budgetOptions}
-                      value={draft.budget}
-                      onChange={(budget) => patch({ budget })}
-                      columns={3}
-                    />
                   </div>
                 ) : null}
 
-                {step === 3 ? (
+                {step === 5 ? (
                   <div className="mx-auto mt-8 max-w-2xl space-y-5">
                     <p className="text-center text-sm leading-7">
-                      Pick a time for a 30-minute project call. We&apos;ll save
-                      everything you entered and show a test summary next.
+                      Pick a time for a 30-minute project call. Your quote
+                      estimate ({draft.quoteTotal > 0
+                        ? `$${draft.quoteTotal.toLocaleString()}`
+                        : 'from step 2'}
+                      ) rides along so we can review scope on the call. Next
+                      screen is your full summary.
                     </p>
                     <fieldset>
                       <FieldLegend>Day</FieldLegend>
@@ -449,7 +543,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                     >
                       Back
                     </button>
-                    {step < 3 ? (
+                    {step < 5 ? (
                       <button
                         type="button"
                         onClick={goNext}
@@ -468,6 +562,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                     )}
                   </div>
                 ) : null}
+              </div>
               </div>
             </div>,
             document.body,

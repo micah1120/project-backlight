@@ -1,16 +1,26 @@
+import type { CarePlanId } from '@/data/carePlans'
+import { DEFAULT_CARE_PLAN_ID } from '@/data/carePlans'
 import type { ServiceType } from '@/data/serviceKinds'
+import type { QuoteLineItem } from '@/data/projectPricing'
 
 export const PROJECT_INQUIRY_STORAGE_KEY = 'projectbacklight-project-inquiry'
 
 export type ProjectInquirySubmission = {
   service: ServiceType
+  selectedAddOnIds: string[]
+  quoteLineItems: QuoteLineItem[]
+  quoteTotal: number
+  depositDue: number
+  setupFee: number
+  estimatedTimeline: string
+  carePlanId: CarePlanId
   name: string
   phone: string
   email: string
   businessName: string
   region: string
   comments: string
-  timeline: 'ASAP' | '4 weeks' | '3-6 months'
+  timeline: '2–3 weeks' | '4–6 weeks' | 'Flexible / not sure'
   hasDomain: 'Yes' | 'No' | 'Not sure'
   hasLogo: 'Yes' | 'No' | 'Not sure'
   yearsInBusiness:
@@ -19,7 +29,6 @@ export type ProjectInquirySubmission = {
     | '3-5 years'
     | '5+ years'
   hasWebsite: 'Yes' | 'No'
-  budget: '$1,499' | '$2,999' | '$2,999 – $4,999'
   callDate: string
   callTime: string
   submittedAt: string
@@ -29,12 +38,45 @@ export function saveProjectInquiry(data: ProjectInquirySubmission) {
   sessionStorage.setItem(PROJECT_INQUIRY_STORAGE_KEY, JSON.stringify(data))
 }
 
+export async function deliverProjectInquiry(
+  data: ProjectInquirySubmission,
+): Promise<{ stored: boolean }> {
+  saveProjectInquiry(data)
+  try {
+    const response = await fetch('/api/submit-project-inquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+    if (response.status === 503) return { stored: false }
+    if (!response.ok) throw new Error('Inquiry save failed')
+    return { stored: true }
+  } catch {
+    return { stored: false }
+  }
+}
+
 export function loadProjectInquiry(): ProjectInquirySubmission | null {
   const raw = sessionStorage.getItem(PROJECT_INQUIRY_STORAGE_KEY)
   if (!raw) return null
   try {
-    return JSON.parse(raw) as ProjectInquirySubmission
+    const data = JSON.parse(raw) as ProjectInquirySubmission
+    if (!data.carePlanId) {
+      data.carePlanId = DEFAULT_CARE_PLAN_ID
+    }
+    return data
   } catch {
     return null
+  }
+}
+
+export function inquiryToQuoteSnapshot(data: ProjectInquirySubmission) {
+  return {
+    service: data.service,
+    quoteTotal: data.quoteTotal,
+    depositDue: data.depositDue,
+    setupFee: data.setupFee,
+    estimatedTimeline: data.estimatedTimeline,
+    lineItems: data.quoteLineItems,
   }
 }

@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -48,6 +49,7 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
   const [data, setData] = useState<ReceiptData | null>(null)
   const [primaryAction, setPrimaryAction] = useState<ReceiptAction | undefined>()
   const titleId = useId()
+  const overlayRef = useRef<HTMLDivElement>(null)
 
   const closeReceipt = useCallback(() => {
     setOpen(false)
@@ -65,6 +67,7 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
     if (!open) return
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    overlayRef.current?.scrollTo(0, 0)
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeReceipt()
     }
@@ -82,18 +85,22 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
       {children}
       {open && data
         ? createPortal(
-            <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-6 sm:items-center sm:py-10">
+            <div
+              ref={overlayRef}
+              className="fixed inset-0 z-[90] overflow-y-auto overscroll-contain bg-black/60"
+            >
               <button
                 type="button"
                 aria-label="Close receipt"
-                className="absolute inset-0 cursor-default"
+                className="absolute inset-0 min-h-full cursor-default"
                 onMouseDown={closeReceipt}
               />
+              <div className="relative flex min-h-full items-start justify-center px-4 pt-[max(1.75rem,env(safe-area-inset-top))] pb-10 sm:px-6 sm:pb-12 sm:pt-12">
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 w-full max-w-lg rounded-2xl bg-white px-5 py-7 shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:px-8 sm:py-9"
+                className="relative z-10 mb-8 flex w-full max-w-lg flex-col rounded-2xl bg-white px-5 py-7 shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:px-8 sm:py-9"
               >
                 <button
                   type="button"
@@ -113,15 +120,20 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                 <h2 className="font-heading mt-2 text-center text-2xl text-black sm:text-3xl">
                   {data.kind === 'payment'
                     ? 'Payment recorded'
-                    : 'Agreement signed'}
+                    : data.kind === 'community-agreement'
+                      ? 'Community agreement signed'
+                      : 'Agreement signed'}
                 </h2>
                 <p className="mt-2 text-center text-sm leading-7 text-[#666]">
-                  View, print, or download a PDF for your records.
+                  View, print, or download a PDF for your records. Database and
+                  email delivery will connect soon.
                 </p>
 
-                <ReceiptView data={data} className="mt-6" id="studio-receipt" />
+                <div className="mt-6">
+                  <ReceiptView data={data} id="studio-receipt" />
+                </div>
 
-                <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                <div className="mt-6 flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
                   <button
                     type="button"
                     onClick={() => printReceiptHtml(data)}
@@ -160,6 +172,7 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                     Done
                   </button>
                 </div>
+              </div>
               </div>
             </div>,
             document.body,

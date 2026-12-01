@@ -6,6 +6,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -14,7 +15,17 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
+import { formatUsd } from '@/data/projectPricing'
 import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
+import {
+  inquiryToQuoteSnapshot,
+  loadProjectInquiry,
+} from '@/lib/projectInquiry'
+import {
+  buildScheduleQuestionFromQuote,
+  submitScheduleCallRequest,
+  type ScheduleCallQuoteSnapshot,
+} from '@/lib/scheduleCallSubmit'
 import { cn } from '@/lib/utils'
 
 export type { ServiceType } from '@/data/serviceKinds'
@@ -37,8 +48,16 @@ const scheduleSchema = z.object({
 
 type ScheduleValues = z.infer<typeof scheduleSchema>
 
+type OpenScheduleOptions = {
+  /** Attach the saved Start a project quote when available. Default true. */
+  attachQuote?: boolean
+}
+
 type ScheduleCallContextValue = {
-  openSchedule: (service?: ServiceType) => void
+  openSchedule: (
+    service?: ServiceType,
+    options?: OpenScheduleOptions,
+  ) => void
 }
 
 const ScheduleCallContext = createContext<ScheduleCallContextValue | null>(
@@ -132,6 +151,9 @@ function useNarrowScreen() {
 export function ScheduleCallProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
+  const quoteRef = useRef<ScheduleCallQuoteSnapshot | null>(null)
+  const [attachedQuote, setAttachedQuote] =
+    useState<ScheduleCallQuoteSnapshot | null>(null)
   const narrow = useNarrowScreen()
   const titleId = useId()
   const days = useMemo(() => upcomingWeekdays(6), [])
@@ -140,8 +162,37 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
     defaultValues: emptyValues,
   })
 
-  const openSchedule = (service?: ServiceType) => {
-    form.reset({ ...emptyValues, service: service ?? '' })
+  const closeSchedule = () => {
+    quoteRef.current = null
+    setAttachedQuote(null)
+    setOpen(false)
+  }
+
+  const openSchedule = (
+    service?: ServiceType,
+    options?: OpenScheduleOptions,
+  ) => {
+    const attachQuote = options?.attachQuote !== false
+    const inquiry = attachQuote ? loadProjectInquiry() : null
+    const quote =
+      inquiry &&
+      (!service || inquiry.service === service)
+        ? inquiryToQuoteSnapshot(inquiry)
+        : null
+    quoteRef.current = quote
+    setAttachedQuote(quote)
+
+    const prefilledQuestion = quote
+      ? buildScheduleQuestionFromQuote(quote)
+      : ''
+
+    form.reset({
+      ...emptyValues,
+      service: service ?? inquiry?.service ?? '',
+      name: inquiry?.name ?? '',
+      email: inquiry?.email ?? '',
+      question: prefilledQuestion,
+    })
     setStep(0)
     setOpen(true)
   }
@@ -151,7 +202,7 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') closeSchedule()
     }
     window.addEventListener('keydown', onKey)
     return () => {
@@ -161,12 +212,23 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
   }, [open])
 
   const onSubmit = form.handleSubmit(async (values) => {
-    await new Promise((resolve) => setTimeout(resolve, 350))
     const day = days.find((item) => item.value === values.date)
-    toast.success('Call booked', {
-      description: `${day?.weekday ?? ''} ${day?.label ?? values.date} at ${values.time}. We'll reply at ${values.email}.`,
+    await submitScheduleCallRequest({
+      name: values.name,
+      email: values.email,
+      service: values.service as ServiceType,
+      date: values.date,
+      time: values.time,
+      question: values.question,
+      quote: quoteRef.current ?? undefined,
     })
-    setOpen(false)
+    const quoteNote = quoteRef.current
+      ? ` Quote estimate (${quoteRef.current.quoteTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}) included.`
+      : ''
+    toast.success('Call booked', {
+      description: `${day?.weekday ?? ''} ${day?.label ?? values.date} at ${values.time}. We'll reply at ${values.email}.${quoteNote}`,
+    })
+    closeSchedule()
     form.reset(emptyValues)
   })
 
@@ -185,23 +247,24 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/55 px-4 py-8 sm:items-center">
+            <div className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/55">
               <button
                 type="button"
                 aria-label="Close schedule"
-                className="absolute inset-0 cursor-default"
-                onMouseDown={() => setOpen(false)}
+                className="absolute inset-0 min-h-full w-full cursor-default"
+                onMouseDown={closeSchedule}
               />
+              <div className="relative flex min-h-full items-start justify-center px-4 py-8 sm:px-6 sm:pb-12 sm:pt-10">
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 w-full max-w-lg bg-white px-6 py-7 text-[#666] sm:px-8"
+                className="relative z-10 mb-8 w-full max-w-lg rounded-2xl bg-white px-6 py-7 text-[#666] shadow-[0_20px_50px_rgba(0,0,0,0.18)] sm:px-8"
               >
                 <button
                   type="button"
                   aria-label="Close"
-                  onClick={() => setOpen(false)}
+                  onClick={closeSchedule}
                   className="absolute top-4 right-4 text-black"
                 >
                   <X className="size-5" strokeWidth={1.5} />
@@ -216,6 +279,16 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                   A 30-minute call, Pacific time. Pick the kind of site and
                   tell us the question you want to start with.
                 </p>
+                {attachedQuote ? (
+                  <p className="mt-4 rounded-sm border border-black/10 bg-[#fafafa] px-3 py-2.5 text-xs leading-5 text-[#444]">
+                    <span className="font-semibold text-black">
+                      Quote attached:
+                    </span>{' '}
+                    {attachedQuote.service} · {formatUsd(attachedQuote.quoteTotal)}{' '}
+                    · {attachedQuote.estimatedTimeline}. The message below is
+                    pre-filled from your build — edit anything you like.
+                  </p>
+                ) : null}
                 {narrow ? (
                   <p className="mt-4 text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase sm:hidden">
                     Step {step + 1} of {mobileSteps.length} ·{' '}
@@ -278,7 +351,7 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                     <legend className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
                       Service type
                     </legend>
-                    <div className="mt-2 grid grid-cols-2 gap-2">
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {serviceTypes.map((service) => (
                         <button
                           key={service}
@@ -290,7 +363,7 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                             })
                           }
                           className={cn(
-                            'cursor-pointer border px-3 py-2.5 text-left text-sm transition-colors',
+                            'cursor-pointer border px-2 py-2 text-left text-xs transition-colors sm:text-sm',
                             selectedService === service
                               ? 'border-black bg-black text-white'
                               : 'border-[#eee] text-black hover:border-black',
@@ -446,6 +519,7 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                     </button>
                   )}
                 </form>
+              </div>
               </div>
             </div>,
             document.body,

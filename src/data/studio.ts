@@ -1,12 +1,22 @@
 const photo = (id: string, width = 1400) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=80`
 
-export const slides = [
+export type HeroSlide = {
+  eyebrow: string
+  title: string
+  description: string
+  image: string
+  cta: { label: string; href: string }
+  highlight?: string
+}
+
+export const slides: HeroSlide[] = [
   {
-    eyebrow: 'studio',
-    title: 'React apps, built full stack',
+    highlight: 'Not your average website — get a web app!',
+    eyebrow: '',
+    title: '',
     description:
-      'Project Backlight designs and builds web applications in React — the interface, the data, and the services behind them.',
+      'React sites that run like software: fast on every device, with checkout, booking, and room to grow — not a template you replace in a year.',
     image: '/hero/studio.jpg?v=4',
     cta: { label: 'Start a project', href: '/contact' },
   },
@@ -22,22 +32,36 @@ export const slides = [
     eyebrow: 'our mission',
     title: 'Giving back to our community',
     description:
-      'A goal of Project Backlight is a free 3–5 page site for nonprofits: home, about, events or news, contact, and donations if you need them.',
+      'Every paying website client sends 5% of their project to a charity or cause they choose. Qualifying nonprofits can also get a free 3–5 page site — home, about, events or news, contact, and donations if you need them.',
     image: '/hero/community.jpg',
     cta: { label: 'Learn more', href: '/community' },
   },
 ] as const
 
-export const studioStatement =
-  'Project Backlight builds custom websites that are easy to maintain and manage. From Sonoma, California, we design the pages you need and ship them with clear tools — a headless CMS or a simple client portal — so you can update content without starting from scratch every time.'
+export const studioStatementSection = {
+  eyebrow: 'Sonoma County · North Bay & SF Bay · Community impact',
+  body:
+    'Project Backlight builds custom sites and web apps from Sonoma County for clients across the North Bay and SF Bay Area — with a CMS or client portal your team can run without us on every edit. Five percent of each paid project goes to a charity you choose; qualifying nonprofits can get a site at no cost.',
+} as const
+
+/** Indexed for site search; keep in sync with `studioStatementSection.body`. */
+export const studioStatement = studioStatementSection.body
+
+/** Home give-back popup; clients pick the cause we contribute to. */
+export const givingPledge = {
+  label: '5% give-back',
+  body: 'Five percent of every paid commercial project goes to a cause you choose — a charity, nonprofit, or local benefit that matters to you. We handle the contribution; you pick where it goes.',
+  communityHref: '/community',
+  communityLink: 'Our community program',
+} as const
 
 export const studioContact = {
   email: 'hello@projectbacklight.com',
   careersEmail: 'careers@projectbacklight.com',
   phone: '(707) 790-6968',
   phoneHref: 'tel:+17077906968',
-  address: 'Sonoma, California 95476',
-  locationShort: 'Sonoma, California',
+  address: 'Sonoma County, California 94952',
+  locationShort: 'Sonoma County, California',
 } as const
 
 export const filters = [

@@ -1,4 +1,7 @@
+import { Link } from 'react-router-dom'
+
 import { serviceKinds } from '@/data/serviceKinds'
+import { serviceCategoryHref } from '@/lib/serviceSlugs'
 
 function Mark() {
   return (
@@ -19,34 +22,37 @@ export function ServiceOverview() {
           <Mark />
         </div>
         <h2 className="font-heading mt-6 text-3xl text-black md:text-5xl">
-          Custom sites you can run day to day
+          Built for you, run by you
         </h2>
         <p className="mt-4 text-sm font-semibold tracking-[0.18em] text-[#7a7a7a] uppercase">
-          Design, build, and hand over with easy management
+          Design, build, hand off
         </p>
-        <p className="mt-6 text-base leading-8">
-          Project Backlight designs and builds the site your business actually
-          needs — then sets you up to maintain it. Whether you&apos;re a
-          freelancer, a trade, a café or restaurant, a professional practice, or
-          a shop, you get a
-          tailored structure plus straightforward tools to edit pages, forms, and
-          content after launch.
+        <p className="mt-6 text-base leading-8 text-[#444]">
+          We tailor the structure to your business, then give you straightforward
+          tools to edit pages, forms, and content after launch — without a rebuild
+          every time copy changes.
         </p>
       </div>
 
-      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {serviceKinds.map((kind) => {
           const Icon = kind.icon
           return (
-            <li
-              key={kind.title}
-              className="rounded-2xl bg-white px-5 py-6 text-left shadow-[0_10px_30px_rgba(0,0,0,0.08)]"
-            >
-              <Icon className="size-8 text-[#111]" strokeWidth={1.5} aria-hidden />
-              <h3 className="font-display mt-4 text-lg font-bold text-black">
-                {kind.title}
-              </h3>
-              <p className="mt-2 text-sm leading-6">{kind.text}</p>
+            <li key={kind.title}>
+              <Link
+                to={serviceCategoryHref(kind.title)}
+                className="block h-full rounded-2xl bg-white px-5 py-6 text-left shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_14px_36px_rgba(0,0,0,0.12)]"
+              >
+                <Icon
+                  className="size-8 text-[#111]"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+                <h3 className="font-display mt-4 text-lg font-bold text-black">
+                  {kind.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6">{kind.text}</p>
+              </Link>
             </li>
           )
         })}

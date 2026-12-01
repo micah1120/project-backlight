@@ -1,4 +1,6 @@
+import type { CarePlanId } from '@/data/carePlans'
 import type { ServiceType } from '@/data/serviceKinds'
+import type { QuoteLineItem } from '@/data/projectPricing'
 
 export const AGREEMENT_STORAGE_KEY = 'projectbacklight-client-agreement'
 
@@ -10,6 +12,10 @@ export type ClientAgreementRecord = {
   serviceType: ServiceType
   projectTitle: string
   quoteTotal: number
+  setupFee: number
+  quoteLineItems: QuoteLineItem[]
+  estimatedTimeline: string
+  carePlanId: CarePlanId
   signatureDataUrl: string
   signedFullName: string
   signedAt: string

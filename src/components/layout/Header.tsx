@@ -41,7 +41,7 @@ export function Header() {
   const { pathname } = useLocation()
   const { openProject, isOpen: projectOpen } = useStartProject()
   const { openPayment } = useMakePayment()
-  const { openAgreement } = useClientAgreement()
+  const { openAgreementLookup } = useClientAgreement()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [stuck, setStuck] = useState(false)
@@ -197,7 +197,7 @@ export function Header() {
                 </OverlayIconButton>
                 <OverlayIconButton
                   label="Sign agreement"
-                  onClick={() => openAgreement()}
+                  onClick={() => openAgreementLookup()}
                 >
                   <FilePenLine
                     className="size-6 sm:size-7"

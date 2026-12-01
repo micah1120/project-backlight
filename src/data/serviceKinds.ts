@@ -1,8 +1,12 @@
 import {
   Briefcase,
+  HandHeart,
   Camera,
+  HeartPulse,
+  Home,
   Store,
   UtensilsCrossed,
+  Wine,
   Wrench,
   type LucideIcon,
 } from 'lucide-react'
@@ -13,6 +17,10 @@ export const serviceTypes = [
   'Business Professional',
   'Shops',
   'Food',
+  'Health & Wellness',
+  'Organizations',
+  'Real Estate',
+  'Hospitality & Venues',
 ] as const
 
 export type ServiceType = (typeof serviceTypes)[number]
@@ -48,5 +56,25 @@ export const serviceKinds: ServiceKind[] = [
     title: 'Food',
     text: 'Cafés, restaurants, and food brands. Menus, reservations, story, and a site that reads as inviting as the table.',
     icon: UtensilsCrossed,
+  },
+  {
+    title: 'Health & Wellness',
+    text: 'Studios, clinics, and practices. Services, team, policies, and booking that respects how clients actually schedule care.',
+    icon: HeartPulse,
+  },
+  {
+    title: 'Organizations',
+    text: 'Associations, clubs, and mission-driven groups. Events, membership, donations, and stories members can trust.',
+    icon: HandHeart,
+  },
+  {
+    title: 'Real Estate',
+    text: 'Agents and property brands. Listings, neighborhoods, and lead capture — marketing first, not a heavy MLS build.',
+    icon: Home,
+  },
+  {
+    title: 'Hospitality & Venues',
+    text: 'Wineries, stays, and event spaces. Atmosphere, packages, reservations, and inquiries for private events.',
+    icon: Wine,
   },
 ]

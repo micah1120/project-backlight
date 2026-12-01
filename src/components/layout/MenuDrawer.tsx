@@ -22,7 +22,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
   const { pathname } = useLocation()
   const { openProject } = useStartProject()
   const { openPayment } = useMakePayment()
-  const { openAgreement } = useClientAgreement()
+  const { openAgreementLookup } = useClientAgreement()
 
   useEffect(() => {
     if (!open) return
@@ -118,7 +118,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                   aria-label="Sign agreement"
                   onClick={() => {
                     onClose()
-                    openAgreement()
+                    openAgreementLookup()
                   }}
                   className="flex size-14 items-center justify-center rounded-2xl bg-[#e8e8e8] text-black transition-colors hover:bg-[#dcdcdc]"
                 >

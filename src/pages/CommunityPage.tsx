@@ -1,11 +1,11 @@
-import { Link } from 'react-router-dom'
-
 import { PageBanner } from '@/components/layout/PageBanner'
+import { useCommunityAgreement } from '@/components/layout/CommunityAgreement'
 import { studioContact } from '@/data/studio'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function CommunityPage() {
   usePageTitle('Community')
+  const { openCommunityAgreement } = useCommunityAgreement()
 
   return (
     <>
@@ -23,6 +23,11 @@ export function CommunityPage() {
           One way we keep that mission is by building free websites for
           nonprofit organizations whose work raises awareness or serves a clear
           public good.
+        </p>
+        <p className="rounded-lg border border-[#eee] bg-[#fafafa] px-5 py-4 text-sm leading-7 text-[#555]">
+          <span className="font-semibold text-black">5% give-back:</span> On paid
+          commercial work, five percent of each project is donated to a charity
+          or cause you choose — in addition to this free nonprofit offering.
         </p>
         <div>
           <h2 className="font-display text-lg font-bold text-black">
@@ -61,12 +66,13 @@ export function CommunityPage() {
             each note and reply with whether we can take it on.
           </p>
         </div>
-        <Link
-          to="/contact"
+        <button
+          type="button"
+          onClick={openCommunityAgreement}
           className="inline-block bg-black px-8 py-3 text-xs font-semibold tracking-[0.22em] text-white uppercase transition-colors hover:bg-[#7a7a7a]"
         >
-          Start a conversation
-        </Link>
+          I am ready to begin
+        </button>
       </section>
     </>
   )

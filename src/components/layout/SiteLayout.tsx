@@ -4,6 +4,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from '@/components/layout/Header'
 import { ReadyCta } from '@/components/layout/ReadyCta'
 import { ClientAgreementProvider } from '@/components/layout/ClientAgreement'
+import { CommunityAgreementProvider } from '@/components/layout/CommunityAgreement'
 import { ClientProjectSearchProvider } from '@/components/layout/ClientProjectSearch'
 import { MakePaymentProvider } from '@/components/layout/MakePayment'
 import { TransactionReceiptProvider } from '@/components/layout/TransactionReceipt'
@@ -29,6 +30,7 @@ export function SiteLayout() {
           <TransactionReceiptProvider>
             <MakePaymentProvider>
               <ClientAgreementProvider>
+                <CommunityAgreementProvider>
                 <div className="flex min-h-svh flex-col bg-white text-[#666]">
                   <Header />
                   <main className="relative z-10 flex-1 bg-white">
@@ -37,6 +39,7 @@ export function SiteLayout() {
                   {hideCta ? null : <ReadyCta />}
                   <ScrollTop />
                 </div>
+                </CommunityAgreementProvider>
               </ClientAgreementProvider>
             </MakePaymentProvider>
           </TransactionReceiptProvider>
