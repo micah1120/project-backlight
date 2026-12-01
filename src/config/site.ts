@@ -5,6 +5,7 @@ export const siteConfig = {
     accent: 'Backlight',
   },
   tagline: 'Web & App Studio',
+  slogan: "You've always had the backlight in you — let you shine.",
   description:
     'Custom sites and web apps from Sonoma County — North Bay & SF Bay Area. Easy to maintain, community give-back.',
   nav: [

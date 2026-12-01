@@ -69,6 +69,7 @@ function buildIndex(): SiteSearchResult[] {
       link.href,
       siteConfig.name,
       siteConfig.tagline,
+      siteConfig.slogan,
       siteConfig.description,
     ])
     items.push({

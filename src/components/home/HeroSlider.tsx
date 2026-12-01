@@ -1,18 +1,189 @@
-import { useEffect, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { Link } from 'react-router-dom'
 
 import { slides } from '@/data/studio'
 import { cn } from '@/lib/utils'
 
+const SWIPE_THRESHOLD_PX = 48
+const WHEEL_STEP_COOLDOWN_MS = 450
+const WHEEL_GESTURE_END_MS = 140
+const WHEEL_DELTA_COMMIT = 36
+const AUTOPLAY_MS = 5500
+
 export function HeroSlider() {
   const [index, setIndex] = useState(0)
+  const carouselRef = useRef<HTMLDivElement>(null)
+  const userTookOver = useRef(false)
+  const blockedLinkClick = useRef(false)
+
+  const touchStartX = useRef<number | null>(null)
+  const touchLastX = useRef<number | null>(null)
+  const touchSwipeAxis = useRef<'x' | 'y' | null>(null)
+
+  const wheelAccumX = useRef(0)
+  const wheelGestureTimer = useRef<number | null>(null)
+  const wheelLocked = useRef(false)
+
+  const step = useCallback((direction: 1 | -1, fromUser: boolean) => {
+    if (fromUser) {
+      userTookOver.current = true
+      blockedLinkClick.current = true
+      window.setTimeout(() => {
+        blockedLinkClick.current = false
+      }, 400)
+    }
+    setIndex((current) => {
+      const next = current + direction
+      if (next < 0) return slides.length - 1
+      if (next >= slides.length) return 0
+      return next
+    })
+  }, [])
+
+  useEffect(() => {
+    const root = carouselRef.current
+    if (!root) return
+
+    const axisLockThreshold = 14
+
+    let touchStartY: number | null = null
+
+    const onTouchStartWithY = (event: TouchEvent) => {
+      if (event.touches.length === 0) return
+      touchStartY =
+        event.touches.length >= 2
+          ? (event.touches[0].clientY + event.touches[1].clientY) / 2
+          : event.touches[0].clientY
+      const x =
+        event.touches.length >= 2
+          ? (event.touches[0].clientX + event.touches[1].clientX) / 2
+          : event.touches[0].clientX
+      touchStartX.current = x
+      touchLastX.current = x
+      touchSwipeAxis.current = null
+    }
+
+    const onTouchMoveWithY = (event: TouchEvent) => {
+      if (touchStartX.current == null || event.touches.length === 0) return
+      const x =
+        event.touches.length >= 2
+          ? (event.touches[0].clientX + event.touches[1].clientX) / 2
+          : event.touches[0].clientX
+      touchLastX.current = x
+
+      const dx = x - touchStartX.current
+      const y =
+        event.touches.length >= 2
+          ? (event.touches[0].clientY + event.touches[1].clientY) / 2
+          : event.touches[0].clientY
+      const dy = touchStartY == null ? 0 : y - touchStartY
+
+      if (touchSwipeAxis.current == null) {
+        const adx = Math.abs(dx)
+        const ady = Math.abs(dy)
+        if (adx > axisLockThreshold && adx > ady) {
+          touchSwipeAxis.current = 'x'
+          userTookOver.current = true
+        } else if (ady > axisLockThreshold && ady > adx) {
+          touchSwipeAxis.current = 'y'
+        }
+      }
+
+      if (touchSwipeAxis.current === 'x') {
+        event.preventDefault()
+      }
+    }
+
+    const onTouchEnd = (event: TouchEvent) => {
+      if (event.touches.length > 0) return
+      if (touchStartX.current == null || touchLastX.current == null) {
+        touchStartX.current = null
+        touchLastX.current = null
+        touchSwipeAxis.current = null
+        touchStartY = null
+        return
+      }
+      if (touchSwipeAxis.current !== 'x') {
+        touchStartX.current = null
+        touchLastX.current = null
+        touchSwipeAxis.current = null
+        touchStartY = null
+        return
+      }
+
+      const delta = touchLastX.current - touchStartX.current
+      touchStartX.current = null
+      touchLastX.current = null
+      touchSwipeAxis.current = null
+      touchStartY = null
+
+      if (Math.abs(delta) < SWIPE_THRESHOLD_PX) return
+      if (delta < 0) step(1, true)
+      else step(-1, true)
+    }
+
+    const commitWheelGesture = () => {
+      wheelGestureTimer.current = null
+      const total = wheelAccumX.current
+      wheelAccumX.current = 0
+      if (Math.abs(total) < WHEEL_DELTA_COMMIT) return
+      if (wheelLocked.current) return
+      wheelLocked.current = true
+      window.setTimeout(() => {
+        wheelLocked.current = false
+      }, WHEEL_STEP_COOLDOWN_MS)
+      if (total < 0) step(1, true)
+      else step(-1, true)
+    }
+
+    const onWheel = (event: WheelEvent) => {
+      const { deltaX, deltaY } = event
+      const absX = Math.abs(deltaX)
+      const absY = Math.abs(deltaY)
+      if (absX < 2 && absY > absX) return
+      if (absX < absY) return
+      event.preventDefault()
+      userTookOver.current = true
+      wheelAccumX.current += deltaX
+      if (wheelGestureTimer.current != null) {
+        window.clearTimeout(wheelGestureTimer.current)
+      }
+      wheelGestureTimer.current = window.setTimeout(
+        commitWheelGesture,
+        WHEEL_GESTURE_END_MS,
+      )
+    }
+
+    root.addEventListener('touchstart', onTouchStartWithY, { passive: true })
+    root.addEventListener('touchmove', onTouchMoveWithY, { passive: false })
+    root.addEventListener('touchend', onTouchEnd, { passive: true })
+    root.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    root.addEventListener('wheel', onWheel, { passive: false })
+
+    return () => {
+      root.removeEventListener('touchstart', onTouchStartWithY)
+      root.removeEventListener('touchmove', onTouchMoveWithY)
+      root.removeEventListener('touchend', onTouchEnd)
+      root.removeEventListener('touchcancel', onTouchEnd)
+      root.removeEventListener('wheel', onWheel)
+      if (wheelGestureTimer.current != null) {
+        window.clearTimeout(wheelGestureTimer.current)
+      }
+    }
+  }, [step])
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (media.matches) return
     const id = window.setInterval(() => {
+      if (userTookOver.current) return
       setIndex((current) => (current + 1) % slides.length)
-    }, 5500)
+    }, AUTOPLAY_MS)
     return () => window.clearInterval(id)
   }, [])
 
@@ -22,7 +193,10 @@ export function HeroSlider() {
       aria-roledescription="carousel"
       aria-label="What we offer"
     >
-      <div className="relative h-[450px] overflow-hidden md:h-[500px] lg:h-[600px] xl:h-[720px] 2xl:h-[845px]">
+      <div
+        ref={carouselRef}
+        className="relative overscroll-x-none touch-pan-y h-[450px] overflow-hidden md:h-[500px] lg:h-[600px] xl:h-[720px] 2xl:h-[845px]"
+      >
         {slides.map((slide, slideIndex) => {
           const active = slideIndex === index
           return (
@@ -60,6 +234,11 @@ export function HeroSlider() {
                     </p>
                     <Link
                       to={slide.cta.href}
+                      onClick={(event) => {
+                        if (blockedLinkClick.current) {
+                          event.preventDefault()
+                        }
+                      }}
                       className="mt-5 inline-block text-sm font-semibold tracking-[0.12em] uppercase underline underline-offset-4 sm:text-base"
                     >
                       {slide.cta.label}
@@ -80,7 +259,10 @@ export function HeroSlider() {
                 type="button"
                 aria-label={`Go to slide ${slideIndex + 1}`}
                 aria-current={active ? 'true' : undefined}
-                onClick={() => setIndex(slideIndex)}
+                onClick={() => {
+                  userTookOver.current = true
+                  setIndex(slideIndex)
+                }}
                 className="relative mx-2 h-3 w-3"
               >
                 <span
