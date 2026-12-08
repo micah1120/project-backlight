@@ -2,11 +2,7 @@ import { jsPDF } from 'jspdf'
 
 import { siteBrandLine, siteConfig } from '@/config/site'
 import type { QuoteLineItem } from '@/data/projectPricing'
-import {
-  DEPOSIT_PERCENT,
-  MILESTONE_FINAL_PERCENT,
-  MILESTONE_MID_PERCENT,
-} from '@/data/projectPricing'
+import { BALANCE_PERCENT, DEPOSIT_PERCENT } from '@/data/projectPricing'
 import { studioContact } from '@/data/studio'
 
 export type PaymentReceiptData = {
@@ -177,9 +173,8 @@ export function downloadReceiptPdf(data: ReceiptData) {
             `After launch: ${data.carePlanName}${data.carePlanMonthly && data.carePlanMonthly > 0 ? ` ($${data.carePlanMonthly}/mo)` : ''}`,
           ]
         : []),
-      `Deposit (${Math.round(DEPOSIT_PERCENT * 100)}%): $${data.depositDue.toLocaleString()}`,
-      `Midway (${Math.round(MILESTONE_MID_PERCENT * 100)}%): $${data.milestoneMid.toLocaleString()}`,
-      `Final (${Math.round(MILESTONE_FINAL_PERCENT * 100)}%): $${data.milestoneFinal.toLocaleString()}`,
+      `Deposit (${Math.round(DEPOSIT_PERCENT * 100)}%, non-refundable): $${data.depositDue.toLocaleString()}`,
+      `Balance at handover (${Math.round(BALANCE_PERCENT * 100)}%): $${data.milestoneFinal.toLocaleString()}`,
       `Signed by: ${data.signedFullName}`,
     ])
     if (data.signatureDataUrl) {
@@ -262,9 +257,8 @@ function renderReceiptPrintDocument(data: ReceiptData): string {
         <tr><td>Project quote</td><td>${money(data.quoteTotal)}</td></tr>
         <tr><td>Setup fee (included)</td><td>${money(data.setupFee)}</td></tr>
         ${data.estimatedTimeline ? `<tr><td>Timeline</td><td>${escapeHtml(data.estimatedTimeline)}</td></tr>` : ''}
-        <tr><td>Deposit (${Math.round(DEPOSIT_PERCENT * 100)}%)</td><td>${money(data.depositDue)}</td></tr>
-        <tr><td>Midway (${Math.round(MILESTONE_MID_PERCENT * 100)}%)</td><td>${money(data.milestoneMid)}</td></tr>
-        <tr><td>Final (${Math.round(MILESTONE_FINAL_PERCENT * 100)}%)</td><td>${money(data.milestoneFinal)}</td></tr>
+        <tr><td>Deposit (${Math.round(DEPOSIT_PERCENT * 100)}%, non-refundable)</td><td>${money(data.depositDue)}</td></tr>
+        <tr><td>Balance at handover (${Math.round(BALANCE_PERCENT * 100)}%)</td><td>${money(data.milestoneFinal)}</td></tr>
         <tr><td>Signed by</td><td>${escapeHtml(data.signedFullName)}</td></tr>
       `
       : data.kind === 'community-agreement'

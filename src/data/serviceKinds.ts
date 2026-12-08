@@ -49,7 +49,7 @@ export const serviceKinds: ServiceKind[] = [
   },
   {
     title: 'Shops',
-    text: 'A store for products. The catalog, the story, and a checkout that feels as considered as the goods.',
+    text: 'Small catalogs (up to 15 products) on our stack with Stripe and a simple admin. Larger stores integrate with Shopify — same package, smart routing at kickoff.',
     icon: Store,
   },
   {

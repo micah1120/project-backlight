@@ -17,8 +17,8 @@ export function ServicesIndexPage() {
       />
       <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
         <p className="mx-auto max-w-2xl text-center text-base leading-8 text-[#444]">
-          Pick the type of business closest to yours. Each page explains what we
-          typically build and a popular bundle to start from.
+          Pick the type of business closest to yours. Each category is a flat{' '}
+          $2,999 + $499 setup package with the features that type needs built in.
         </p>
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {serviceKinds.map((kind) => {

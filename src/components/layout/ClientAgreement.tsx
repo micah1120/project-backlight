@@ -17,13 +17,16 @@ import {
   getCarePlan,
   type CarePlanId,
 } from '@/data/carePlans'
-import { scopeNotesForLineItems } from '@/data/addOnScope'
+import {
+  scopeNotesForIncludedFeatures,
+  scopeNotesForLineItems,
+} from '@/data/addOnScope'
+import { shopsAgreementCommerceSection } from '@/data/shopCommerce'
 import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
 import { CarePlanPicker } from '@/components/project/ProjectQuotePanels'
 import {
+  BALANCE_PERCENT,
   DEPOSIT_PERCENT,
-  MILESTONE_FINAL_PERCENT,
-  MILESTONE_MID_PERCENT,
   NON_REFUNDABLE_PERCENT,
   PROJECT_SETUP_FEE,
   buildProjectQuote,
@@ -70,7 +73,7 @@ const emptyDraft: Draft = {
   quoteTotal: '',
   setupFee: PROJECT_SETUP_FEE,
   quoteLineItems: [],
-  estimatedTimeline: '2–3 weeks',
+  estimatedTimeline: '2–4 weeks',
   carePlanId: DEFAULT_CARE_PLAN_ID,
   signedFullName: '',
   signatureDataUrl: '',
@@ -107,8 +110,7 @@ const inputClass =
 function AgreementSections({
   quoteTotal,
   deposit,
-  milestoneMid,
-  milestoneFinal,
+  balanceDue,
   serviceType,
   setupFee,
   quoteLineItems,
@@ -117,8 +119,7 @@ function AgreementSections({
 }: {
   quoteTotal: number
   deposit: number
-  milestoneMid: number
-  milestoneFinal: number
+  balanceDue: number
   serviceType: string
   setupFee: number
   quoteLineItems: QuoteLineItem[]
@@ -128,6 +129,10 @@ function AgreementSections({
   const nonRefundable = Math.round(quoteTotal * NON_REFUNDABLE_PERCENT * 100) / 100
   const carePlan = getCarePlan(carePlanId)
   const scopeNotes = scopeNotesForLineItems(quoteLineItems)
+  const includedScope =
+    serviceType && serviceTypes.includes(serviceType as ServiceType)
+      ? scopeNotesForIncludedFeatures(serviceType as ServiceType)
+      : []
 
   return (
     <div className="space-y-4 text-left text-sm leading-7">
@@ -146,9 +151,9 @@ function AgreementSections({
         responsive web application (marketing pages, contact, and core flows),
         hosted on <strong className="text-black">Vercel</strong> with{' '}
         <strong className="text-black">Supabase</strong> or a headless CMS when
-        appropriate. Typical timeline for this quote:{' '}
-        <strong className="text-black">{estimatedTimeline}</strong> depending on
-        feedback and add-on complexity.
+        appropriate.         Typical timeline for this quote:{' '}
+        <strong className="text-black">{estimatedTimeline}</strong> with good
+        consistent client communication.
       </p>
       {quoteLineItems.length > 0 ? (
         <div>
@@ -162,9 +167,24 @@ function AgreementSections({
           </ul>
           {scopeNotes.length > 0 ? (
             <>
-              <p className="mt-3 font-semibold text-black">Scope notes</p>
+              <p className="mt-3 font-semibold text-black">Package scope</p>
               <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6">
                 {scopeNotes.map((note) => (
+                  <li key={note.id}>
+                    <strong className="text-black">{note.label}:</strong>{' '}
+                    {note.scope}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          {includedScope.length > 0 ? (
+            <>
+              <p className="mt-3 font-semibold text-black">
+                Included for this business type
+              </p>
+              <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6">
+                {includedScope.map((note) => (
                   <li key={note.id}>
                     <strong className="text-black">{note.label}:</strong>{' '}
                     {note.scope}
@@ -205,33 +225,27 @@ function AgreementSections({
             {Math.round(DEPOSIT_PERCENT * 100)}% deposit
           </strong>{' '}
           to begin work
-          {deposit > 0 ? ` ($${deposit.toLocaleString()})` : ''}, plus the
-          agreed one-time setup fee included in your quote. Work does not start
-          until the deposit is received.
+          {deposit > 0 ? ` ($${deposit.toLocaleString()})` : ''}. The setup fee
+          is included in your quote total. Work does not start until the
+          deposit is received.
         </li>
         <li>
+          The{' '}
           <strong className="text-black">
-            {Math.round(NON_REFUNDABLE_PERCENT * 100)}% of the total quote
-          </strong>{' '}
+            entire {Math.round(DEPOSIT_PERCENT * 100)}% deposit
+          </strong>
           {quoteTotal > 0
-            ? `($${nonRefundable.toLocaleString()}) `
-            : ''}
+            ? ` ($${nonRefundable.toLocaleString()}) `
+            : ' '}
           is <strong className="text-black">non-refundable</strong> once the
           project has started.
         </li>
         <li>
           <strong className="text-black">
-            {Math.round(MILESTONE_MID_PERCENT * 100)}% midway payment
+            {Math.round(BALANCE_PERCENT * 100)}% balance
           </strong>{' '}
-          at the agreed check-in milestone
-          {milestoneMid > 0 ? ` ($${milestoneMid.toLocaleString()})` : ''}.
-        </li>
-        <li>
-          <strong className="text-black">
-            {Math.round(MILESTONE_FINAL_PERCENT * 100)}% final payment
-          </strong>{' '}
-          at client handover upon completion
-          {milestoneFinal > 0 ? ` ($${milestoneFinal.toLocaleString()})` : ''}.
+          due at client handover upon completion
+          {balanceDue > 0 ? ` ($${balanceDue.toLocaleString()})` : ''}.
         </li>
       </ul>
 
@@ -246,10 +260,15 @@ function AgreementSections({
         update content easily.
       </p>
       <p>
-        For <strong className="text-black">e-commerce</strong> needs,{' '}
-        <strong className="text-black">Shopify</strong> may be used to meet
-        development and operations requirements.
+        For <strong className="text-black">e-commerce</strong>, the studio uses
+        a <strong className="text-black">custom React storefront with Stripe</strong>{' '}
+        and a client admin dashboard for smaller catalogs, or{' '}
+        <strong className="text-black">Shopify</strong> when inventory and store
+        operations exceed the standard shop scope.
       </p>
+      {serviceType === 'Shops' ? (
+        <p>{shopsAgreementCommerceSection()}</p>
+      ) : null}
 
       <h3 className="font-heading text-lg text-black">
         Hosting, accounts &amp; care plan
@@ -442,10 +461,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
     })
 
     const deposit = Math.round(quoteTotal * DEPOSIT_PERCENT * 100) / 100
-    const milestoneMid =
-      Math.round(quoteTotal * MILESTONE_MID_PERCENT * 100) / 100
-    const milestoneFinal =
-      Math.round(quoteTotal * MILESTONE_FINAL_PERCENT * 100) / 100
+    const balanceDue = Math.round(quoteTotal * BALANCE_PERCENT * 100) / 100
     setSubmitting(false)
     setOpen(false)
     setStep(0)
@@ -477,8 +493,8 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
         carePlanName: getCarePlan(draft.carePlanId).name,
         carePlanMonthly: getCarePlan(draft.carePlanId).monthlyPrice,
         depositDue: deposit,
-        milestoneMid,
-        milestoneFinal,
+        milestoneMid: 0,
+        milestoneFinal: balanceDue,
         signedFullName: record.signedFullName,
         signatureDataUrl: record.signatureDataUrl,
       },
@@ -591,7 +607,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                             onClick={() => {
                               patch({ serviceType: service })
                               if (quoteNumber <= 0) {
-                                const quote = buildProjectQuote(service, [])
+                                const quote = buildProjectQuote(service)
                                 patch({
                                   quoteTotal: String(quote.total),
                                   setupFee: quote.setupFee,
@@ -647,7 +663,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                       <input
                         type="text"
                         inputMode="decimal"
-                        placeholder="e.g. 4999"
+                        placeholder="e.g. 3498"
                         className={cn(inputClass, 'mt-2')}
                         value={draft.quoteTotal}
                         onChange={(e) =>
@@ -685,8 +701,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                       <AgreementSections
                         quoteTotal={quoteNumber}
                         deposit={quoteNumber * DEPOSIT_PERCENT}
-                        milestoneMid={quoteNumber * MILESTONE_MID_PERCENT}
-                        milestoneFinal={quoteNumber * MILESTONE_FINAL_PERCENT}
+                        balanceDue={quoteNumber * BALANCE_PERCENT}
                         serviceType={draft.serviceType}
                         setupFee={draft.setupFee}
                         quoteLineItems={draft.quoteLineItems}

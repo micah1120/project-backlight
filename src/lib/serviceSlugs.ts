@@ -47,7 +47,7 @@ export const serviceSearchTerms: Record<ServiceType, string> = {
   Freelancer: 'freelance independent consultant personal portfolio',
   'Skill & Trade': 'contractor plumber electrician trade local service',
   'Business Professional': 'law firm accountant agency consultancy practice',
-  Shops: 'retail ecommerce store products',
+  Shops: 'retail ecommerce store products shopify stripe catalog 15 products',
   Food: 'restaurant café cafe bakery catering menu reservations',
   'Health & Wellness': 'clinic yoga therapy wellness spa medical',
   Organizations: 'nonprofit non-profit association club church mission charity',

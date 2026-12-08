@@ -76,9 +76,14 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
                 }
               />
             ) : null}
-            <Row label="Deposit (30%)" value={money(data.depositDue)} />
-            <Row label="Midway (35%)" value={money(data.milestoneMid)} />
-            <Row label="Final (35%)" value={money(data.milestoneFinal)} />
+            <Row
+              label="Deposit (50%, non-refundable)"
+              value={money(data.depositDue)}
+            />
+            <Row
+              label="Balance at handover (50%)"
+              value={money(data.milestoneFinal)}
+            />
             <Row label="Signed by" value={data.signedFullName} />
           </>
         ) : data.kind === 'community-agreement' ? (

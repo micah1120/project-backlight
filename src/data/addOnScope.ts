@@ -1,5 +1,10 @@
 /** Delivery scope per quoted line item (shown on agreement + stored on sign). */
+import type { ServiceType } from '@/data/serviceKinds'
+import { getIncludedAddOns } from '@/data/projectPricing'
+
 export const ADD_ON_SCOPE_BY_ID: Record<string, string> = {
+  'website-package':
+    'Up to five designed views/routes in React, responsive layout, CMS or client portal, contact/lead capture, launch on Vercel, and the features listed below for your business type.',
   'base-package':
     'Up to five designed views/routes in React, responsive layout, contact/lead capture, launch on Vercel, and handoff documentation.',
   'setup-fee':
@@ -41,11 +46,11 @@ export const ADD_ON_SCOPE_BY_ID: Record<string, string> = {
   'team-directory':
     'Team bios and optional per-member booking links.',
   'shipping-integrations':
-    'Carrier rate/label integration (e.g. Shippo) for small catalogs; not warehouse management.',
+    'Carrier rate/label integration (e.g. Shippo) for small catalogs (typically ≤15 SKUs on the custom stack); not warehouse management.',
   'inventory-sync':
     'Light inventory/catalog sync hooks; not multi-channel WMS.',
   'product-catalog-plus':
-    'Categories, variants, and expanded product detail beyond base shop views.',
+    'Categories, variants, and product detail for up to 15 active SKUs at launch, plus a client admin dashboard to create, update, and hide products without redeploying. Larger catalogs use Shopify per studio shop policy.',
   'gift-cards':
     'Gift card purchase/redeem at checkout within agreed rules.',
   'pickup-locations':
@@ -86,4 +91,14 @@ export function scopeNotesForLineItems(
         ADD_ON_SCOPE_BY_ID[line.id] ??
         'Delivered per written kickoff notes for this line item.',
     }))
+}
+
+export function scopeNotesForIncludedFeatures(service: ServiceType) {
+  return getIncludedAddOns(service).map((addon) => ({
+    id: addon.id,
+    label: addon.label,
+    scope:
+      ADD_ON_SCOPE_BY_ID[addon.id] ??
+      'Delivered per written kickoff notes for this feature.',
+  }))
 }

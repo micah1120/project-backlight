@@ -1,15 +1,15 @@
-import { Check, Sparkles } from 'lucide-react'
+import { Check } from 'lucide-react'
 
 import {
-  BASE_PACKAGE_PRICE,
+  BALANCE_PERCENT,
   buildProjectQuote,
-  bundleAddOnTotal,
   DEPOSIT_PERCENT,
   formatUsd,
+  getIncludedAddOns,
   getRecommendedBundle,
   NON_REFUNDABLE_PERCENT,
   PROJECT_SETUP_FEE,
-  type ProjectAddOn,
+  WEBSITE_PACKAGE_PRICE,
 } from '@/data/projectPricing'
 import {
   carePlans,
@@ -20,123 +20,75 @@ import {
 import type { ServiceType } from '@/data/serviceKinds'
 import { cn } from '@/lib/utils'
 
-export function ProjectAddOnStep({
-  service,
-  addOns,
-  selectedIds,
-  onToggle,
-  onApplyBundle,
-}: {
-  service: ServiceType
-  addOns: ProjectAddOn[]
-  selectedIds: string[]
-  onToggle: (id: string) => void
-  onApplyBundle: (addOnIds: string[]) => void
-}) {
+import { ShopCommerceGuide } from '@/components/project/ShopCommerceGuide'
+
+export function ProjectIncludedStep({ service }: { service: ServiceType }) {
   const bundle = getRecommendedBundle(service)
-  const bundleTotal = bundleAddOnTotal(service, bundle.addOnIds)
-  const bundleMatches =
-    bundle.addOnIds.length === selectedIds.length &&
-    bundle.addOnIds.every((id) => selectedIds.includes(id))
+  const included = getIncludedAddOns(service)
 
   return (
     <div className="mt-8">
       <p className="mx-auto max-w-2xl text-center text-sm leading-7 text-[#555]">
-        <span className="font-semibold text-black">{service}</span> build — start
-        with the bundle, then adjust if you need one more feature. Base from{' '}
-        {formatUsd(BASE_PACKAGE_PRICE)} + {formatUsd(PROJECT_SETUP_FEE)} setup.
+        <span className="font-semibold text-black">{service}</span> sites are{' '}
+        <span className="font-semibold text-black">
+          {formatUsd(WEBSITE_PACKAGE_PRICE)}
+        </span>{' '}
+        +{' '}
+        <span className="font-semibold text-black">
+          {formatUsd(PROJECT_SETUP_FEE)}
+        </span>{' '}
+        one-time setup. No à la carte add-ons — everything below is included for
+        your category.
       </p>
 
       <div className="mx-auto mt-6 max-w-2xl rounded-xl border border-black bg-[#fafafa] p-4 sm:p-5">
-        <div className="flex flex-wrap items-start gap-3">
-          <Sparkles
-            className="size-6 shrink-0 text-black"
-            strokeWidth={1.5}
-            aria-hidden
-          />
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
-              Recommended bundle
-            </p>
-            <p className="font-display text-lg font-bold text-black">
-              {bundle.name}
-            </p>
-            <p className="mt-1 text-sm leading-6">{bundle.tagline}</p>
-            <p className="mt-2 text-sm text-[#555]">
-              Adds {formatUsd(bundleTotal)} on top of core ·{' '}
-              {bundle.addOnIds.length} features
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onApplyBundle(bundle.addOnIds)}
-            disabled={bundleMatches}
-            className="shrink-0 bg-black px-4 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-white uppercase hover:bg-[#7a7a7a] disabled:cursor-default disabled:opacity-50"
-          >
-            {bundleMatches ? 'Bundle applied' : 'Apply bundle'}
-          </button>
-        </div>
+        <p className="text-[11px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+          Included for {service}
+        </p>
+        <p className="font-display mt-1 text-lg font-bold text-black">
+          {bundle.name}
+        </p>
+        <p className="mt-1 text-sm leading-6">{bundle.tagline}</p>
       </div>
 
-      <p className="mx-auto mt-8 max-w-2xl text-center text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
-        Adjust the bundle
-      </p>
-      <ul className="mx-auto mt-4 grid max-w-2xl grid-cols-1 gap-2">
-        {addOns.map((addon) => {
-          const selected = selectedIds.includes(addon.id)
+      <ul className="mx-auto mt-6 grid max-w-2xl grid-cols-1 gap-2">
+        {included.map((addon) => {
           const Icon = addon.icon
-          const inBundle = bundle.addOnIds.includes(addon.id)
           return (
-            <li key={addon.id}>
-              <button
-                type="button"
-                aria-pressed={selected}
-                onClick={() => onToggle(addon.id)}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left transition-colors',
-                  selected
-                    ? 'border-black bg-[#fafafa]'
-                    : 'border-[#eee] bg-white hover:border-black',
-                )}
-              >
-                <Icon
-                  className="size-5 shrink-0 text-black"
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-semibold text-black">
-                      {addon.label}
-                      {inBundle ? (
-                        <span className="ml-2 text-[10px] font-medium tracking-[0.1em] text-[#999] uppercase">
-                          In bundle
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="shrink-0 text-sm font-semibold text-black">
-                      +{formatUsd(addon.price)}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block text-xs leading-5 text-[#666]">
-                    {addon.description}
-                  </span>
-                </span>
-                {selected ? (
+            <li
+              key={addon.id}
+              className="flex w-full items-center gap-3 rounded-lg border border-[#eee] bg-white px-3 py-3 text-left"
+            >
+              <Icon
+                className="size-5 shrink-0 text-black"
+                strokeWidth={1.5}
+                aria-hidden
+              />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2 text-sm font-semibold text-black">
+                  {addon.label}
                   <Check
                     className="size-4 shrink-0 text-black"
                     strokeWidth={2}
                     aria-hidden
                   />
-                ) : null}
-              </button>
+                </span>
+                <span className="mt-0.5 block text-xs leading-5 text-[#666]">
+                  {addon.description}
+                </span>
+              </span>
             </li>
           )
         })}
       </ul>
+      {service === 'Shops' ? (
+        <div className="mx-auto mt-6 max-w-2xl">
+          <ShopCommerceGuide />
+        </div>
+      ) : null}
       <p className="mx-auto mt-4 max-w-2xl text-center text-xs leading-5 text-[#999]">
-        Need something else? Note it on the next step or on your call — we
-        scope custom features separately.
+        Need something outside this package? Note it on the next steps or on your
+        call — custom scope is quoted separately.
       </p>
     </div>
   )
@@ -144,14 +96,13 @@ export function ProjectAddOnStep({
 
 export function ProjectQuoteSummary({
   service,
-  selectedIds,
   compact = false,
 }: {
   service: ServiceType
-  selectedIds: string[]
   compact?: boolean
 }) {
-  const quote = buildProjectQuote(service, selectedIds)
+  const quote = buildProjectQuote(service)
+  const bundle = getRecommendedBundle(service)
 
   return (
     <div
@@ -161,14 +112,14 @@ export function ProjectQuoteSummary({
       )}
     >
       <p className="text-center text-[11px] font-semibold tracking-[0.18em] text-[#7a7a7a] uppercase">
-        Your estimate
+        Your quote
       </p>
       <p className="font-heading mt-2 text-center text-3xl text-black sm:text-4xl">
         {formatUsd(quote.total)}
       </p>
       <p className="mt-2 text-center text-sm leading-6">
-        Includes core 5-view React app, selected add-ons, and{' '}
-        {formatUsd(quote.setupFee)} setup.
+        {bundle.name} for {service} · includes {formatUsd(quote.setupFee)}{' '}
+        setup.
       </p>
 
       <ul className="mt-6 space-y-2 border-t border-[#e5e5e5] pt-5 text-sm">
@@ -188,19 +139,29 @@ export function ProjectQuoteSummary({
       <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-[#e5e5e5] pt-5 text-sm sm:grid-cols-2">
         <div className="rounded-lg bg-white px-4 py-3">
           <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#999] uppercase">
-            To start work
+            To start work ({Math.round(DEPOSIT_PERCENT * 100)}%)
           </dt>
           <dd className="mt-1 font-semibold text-black">
-            {Math.round(DEPOSIT_PERCENT * 100)}% deposit ·{' '}
             {formatUsd(quote.depositDue)}
+          </dd>
+          <dd className="mt-1 text-xs leading-5 text-[#666]">
+            Non-refundable once the project starts.
           </dd>
         </div>
         <div className="rounded-lg bg-white px-4 py-3">
           <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#999] uppercase">
-            Non-refundable
+            At handover ({Math.round(BALANCE_PERCENT * 100)}%)
           </dt>
           <dd className="mt-1 font-semibold text-black">
-            {Math.round(NON_REFUNDABLE_PERCENT * 100)}% of quote ·{' '}
+            {formatUsd(quote.balanceDue)}
+          </dd>
+        </div>
+        <div className="rounded-lg bg-white px-4 py-3 sm:col-span-2">
+          <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#999] uppercase">
+            Non-refundable (deposit)
+          </dt>
+          <dd className="mt-1 font-semibold text-black">
+            {Math.round(NON_REFUNDABLE_PERCENT * 100)}% of total ·{' '}
             {formatUsd(quote.nonRefundableAmount)}
           </dd>
         </div>
@@ -209,7 +170,7 @@ export function ProjectQuoteSummary({
             Typical timeline
           </dt>
           <dd className="mt-1 font-semibold text-black">
-            {quote.timelineLabel} (varies with scope and feedback speed)
+            {quote.timelineLabel} with good consistent client communication
           </dd>
         </div>
       </dl>
@@ -217,8 +178,8 @@ export function ProjectQuoteSummary({
       {!compact ? (
         <p className="mt-5 text-center text-xs leading-5 text-[#999]">
           Project total is one-time. Hosting (Vercel, Supabase) is billed to your
-          accounts unless you choose a care plan below. Pay the deposit via Stripe
-          after signing to reserve your start date.
+          accounts unless you choose a care plan below. Pay the 50% deposit via
+          Stripe after signing to reserve your start date.
         </p>
       ) : null}
     </div>

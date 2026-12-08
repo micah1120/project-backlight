@@ -108,7 +108,8 @@ export function ProjectInquiryReviewPage() {
       <p className="mt-4 text-center text-sm leading-7">
         Review your one-time estimate and after-launch plan. You&apos;ll own
         Vercel and Supabase on handoff unless you chose a care plan. Sign the
-        agreement and pay the 30% deposit to reserve your start date.
+        agreement and pay the 50% deposit (non-refundable) to reserve your
+        start date.
       </p>
 
       <h2 className="mt-10 text-center text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
@@ -132,8 +133,9 @@ export function ProjectInquiryReviewPage() {
           ))}
         </ul>
         <p className="mt-5 text-center text-sm">
-          <span className="font-semibold text-black">30% deposit to start:</span>{' '}
-          {formatUsd(data.depositDue)} · Typical build: {data.estimatedTimeline}
+          <span className="font-semibold text-black">50% deposit to start:</span>{' '}
+          {formatUsd(data.depositDue)} · 50% at handover · Typical build:{' '}
+          {data.estimatedTimeline}
         </p>
       </div>
 

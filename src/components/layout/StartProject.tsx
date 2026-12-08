@@ -14,13 +14,10 @@ import { useNavigate } from 'react-router-dom'
 import { DEFAULT_CARE_PLAN_ID } from '@/data/carePlans'
 import {
   CarePlanPicker,
-  ProjectAddOnStep,
+  ProjectIncludedStep,
   ProjectQuoteSummary,
 } from '@/components/project/ProjectQuotePanels'
-import {
-  buildProjectQuote,
-  getAddOnsForService,
-} from '@/data/projectPricing'
+import { buildProjectQuote } from '@/data/projectPricing'
 import {
   serviceKinds,
   type ServiceType,
@@ -176,10 +173,11 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
 
   const openProject = (options?: { service?: ServiceType }) => {
     if (options?.service) {
-      const quote = buildProjectQuote(options.service, [])
+      const quote = buildProjectQuote(options.service)
       setDraft({
         ...emptyDraft,
         service: options.service,
+        selectedAddOnIds: quote.selectedAddOnIds,
         quoteLineItems: quote.lineItems,
         quoteTotal: quote.total,
         depositDue: quote.depositDue,
@@ -212,40 +210,16 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
     }
   }, [open])
 
-  const syncQuoteToDraft = (partial?: Partial<Draft>) => {
-    const next = { ...draft, ...partial }
-    const quote = buildProjectQuote(next.service, next.selectedAddOnIds)
-    patch({
-      ...partial,
-      quoteLineItems: quote.lineItems,
-      quoteTotal: quote.total,
-      depositDue: quote.depositDue,
-      setupFee: quote.setupFee,
-      estimatedTimeline: quote.timelineLabel,
-    })
-  }
-
-  const toggleAddOn = (id: string) => {
-    const selectedAddOnIds = draft.selectedAddOnIds.includes(id)
-      ? draft.selectedAddOnIds.filter((item) => item !== id)
-      : [...draft.selectedAddOnIds, id]
-    syncQuoteToDraft({ selectedAddOnIds })
-  }
-
-  const applyBundle = (addOnIds: string[]) => {
-    syncQuoteToDraft({ selectedAddOnIds: [...addOnIds] })
-  }
-
   const validateStep = (current: number): boolean => {
     const nextErrors: string[] = []
-    if (current === 3) {
+    if (current === 2) {
       if (!draft.name.trim()) nextErrors.push('Name is required.')
       if (!draft.phone.trim()) nextErrors.push('Phone is required.')
       if (!draft.email.trim() || !draft.email.includes('@')) {
         nextErrors.push('A valid email is required.')
       }
     }
-    if (current === 5) {
+    if (current === 4) {
       if (!draft.callDate) nextErrors.push('Choose a day for your call.')
       if (!draft.callTime) nextErrors.push('Choose a time for your call.')
     }
@@ -255,10 +229,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
 
   const goNext = () => {
     if (!validateStep(step)) return
-    if (step === 1) {
-      syncQuoteToDraft()
-    }
-    setStep((s) => Math.min(s + 1, 5))
+    setStep((s) => Math.min(s + 1, 4))
   }
 
   const goBack = () => {
@@ -267,10 +238,10 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   }
 
   const pickService = (service: ServiceType) => {
-    const quote = buildProjectQuote(service, [])
+    const quote = buildProjectQuote(service)
     patch({
       service,
-      selectedAddOnIds: [],
+      selectedAddOnIds: quote.selectedAddOnIds,
       quoteLineItems: quote.lineItems,
       quoteTotal: quote.total,
       depositDue: quote.depositDue,
@@ -282,8 +253,8 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   }
 
   const submit = async () => {
-    if (!validateStep(5)) return
-    const quote = buildProjectQuote(draft.service, draft.selectedAddOnIds)
+    if (!validateStep(4)) return
+    const quote = buildProjectQuote(draft.service)
     const payload: ProjectInquirySubmission = {
       ...draft,
       quoteLineItems: quote.lineItems,
@@ -302,17 +273,11 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
 
   const stepTitles = [
     'What are we building?',
-    'Add-ons for your site',
-    'Your quote',
+    "What's included",
     'About you',
     'Website readiness',
     'Schedule your call',
   ]
-
-  const serviceAddOns = useMemo(
-    () => getAddOnsForService(draft.service),
-    [draft.service],
-  )
 
   return (
     <StartProjectContext.Provider value={{ openProject, isOpen: open }}>
@@ -343,7 +308,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 </button>
 
                 <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-                  Start a project · Step {step + 1} of 6
+                  Start a project · Step {step + 1} of 5
                 </p>
                 <h2
                   id={titleId}
@@ -388,21 +353,11 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 ) : null}
 
                 {step === 1 ? (
-                  <ProjectAddOnStep
-                    service={draft.service}
-                    addOns={serviceAddOns}
-                    selectedIds={draft.selectedAddOnIds}
-                    onToggle={toggleAddOn}
-                    onApplyBundle={applyBundle}
-                  />
-                ) : null}
-
-                {step === 2 ? (
                   <div className="mx-auto mt-8 max-w-3xl">
-                    <ProjectQuoteSummary
-                      service={draft.service}
-                      selectedIds={draft.selectedAddOnIds}
-                    />
+                    <ProjectIncludedStep service={draft.service} />
+                    <div className="mt-10">
+                      <ProjectQuoteSummary service={draft.service} />
+                    </div>
                     <CarePlanPicker
                       value={draft.carePlanId}
                       onChange={(carePlanId) => patch({ carePlanId })}
@@ -410,7 +365,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                   </div>
                 ) : null}
 
-                {step === 3 ? (
+                {step === 2 ? (
                   <div className="mx-auto mt-8 max-w-xl space-y-5">
                     <p className="text-center text-sm">
                       Selected service:{' '}
@@ -427,7 +382,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                   </div>
                 ) : null}
 
-                {step === 4 ? (
+                {step === 3 ? (
                   <div className="mx-auto mt-8 max-w-2xl space-y-5">
                     <ChoiceRow
                       legend="When do you need the site live?"
@@ -466,13 +421,13 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                   </div>
                 ) : null}
 
-                {step === 5 ? (
+                {step === 4 ? (
                   <div className="mx-auto mt-8 max-w-2xl space-y-5">
                     <p className="text-center text-sm leading-7">
                       Pick a time for a 30-minute project call. Your quote
                       estimate ({draft.quoteTotal > 0
                         ? `$${draft.quoteTotal.toLocaleString()}`
-                        : 'from step 2'}
+                        : 'from step 1'}
                       ) rides along so we can review scope on the call. Next
                       screen is your full summary.
                     </p>
@@ -543,7 +498,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                     >
                       Back
                     </button>
-                    {step < 5 ? (
+                    {step < 4 ? (
                       <button
                         type="button"
                         onClick={goNext}

@@ -24,20 +24,9 @@ export type ScheduleCallPayload = {
 export function buildScheduleQuestionFromQuote(
   quote: ScheduleCallQuoteSnapshot,
 ): string {
-  const addOns = quote.lineItems
-    .filter(
-      (line) =>
-        line.id !== 'base-package' &&
-        line.id !== 'setup-fee',
-    )
-    .map((line) => line.label)
-
-  const addOnText =
-    addOns.length > 0 ? addOns.join(', ') : 'core package only'
-
   return [
     `I'd like to walk through my ${quote.service} project estimate (${formatUsd(quote.quoteTotal)} total, ${formatUsd(quote.depositDue)} deposit).`,
-    `Add-ons: ${addOnText}.`,
+    `Package includes the standard features for ${quote.service} (no separate add-ons).`,
     `Estimated build: ${quote.estimatedTimeline}.`,
     'Happy to confirm scope and next steps on the call.',
   ].join(' ')

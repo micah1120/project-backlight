@@ -21,12 +21,18 @@ import {
 
 import type { ServiceType } from '@/data/serviceKinds'
 
-export const BASE_PACKAGE_PRICE = 1499
+/** Flat commercial website package (all service types). */
+export const WEBSITE_PACKAGE_PRICE = 2999
+/** @deprecated Use WEBSITE_PACKAGE_PRICE */
+export const BASE_PACKAGE_PRICE = WEBSITE_PACKAGE_PRICE
 export const PROJECT_SETUP_FEE = 499
-export const DEPOSIT_PERCENT = 0.3
-export const NON_REFUNDABLE_PERCENT = 0.25
-export const MILESTONE_MID_PERCENT = 0.35
-export const MILESTONE_FINAL_PERCENT = 0.35
+export const DEPOSIT_PERCENT = 0.5
+export const BALANCE_PERCENT = 0.5
+export const NON_REFUNDABLE_PERCENT = 0.5
+/** @deprecated Mid-milestone billing removed; use BALANCE_PERCENT at handover. */
+export const MILESTONE_MID_PERCENT = 0
+/** @deprecated Use BALANCE_PERCENT */
+export const MILESTONE_FINAL_PERCENT = BALANCE_PERCENT
 
 export type ProjectAddOn = {
   id: string
@@ -50,9 +56,14 @@ export type ProjectQuote = {
   total: number
   depositDue: number
   nonRefundableAmount: number
+  /** Remaining balance due at client handover (50% of total). */
+  balanceDue: number
+  /** @deprecated Always 0; kept for older receipt payloads. */
   milestoneMid: number
+  /** @deprecated Alias for balanceDue. */
   milestoneFinal: number
   timelineLabel: string
+  /** Features included for this service type (not priced separately). */
   selectedAddOnIds: string[]
 }
 
@@ -162,15 +173,16 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
     shared.stripePayments,
     {
       id: 'product-catalog-plus',
-      label: 'Product catalog',
-      description: 'Categories, variants, and product detail.',
+      label: 'Product catalog & admin',
+      description:
+        'Up to 15 SKUs, variants, and a dashboard you use to manage products.',
       price: 800,
       icon: ShoppingBag,
     },
     {
       id: 'shipping-integrations',
       label: 'Shipping',
-      description: 'Carrier rates and labels (e.g. Shippo).',
+      description: 'Rates and labels for small-catalog orders (e.g. Shippo).',
       price: 1200,
       icon: Truck,
     },
@@ -297,7 +309,7 @@ export type ServiceBundle = {
   addOnIds: string[]
 }
 
-/** Curated picks per site type — one tap on the add-ons step. */
+/** Included capabilities per site type (bundled into WEBSITE_PACKAGE_PRICE). */
 export const recommendedBundles: Record<ServiceType, ServiceBundle> = {
   Freelancer: {
     id: 'freelancer-hire',
@@ -363,45 +375,32 @@ export function getRecommendedBundle(service: ServiceType): ServiceBundle {
   return recommendedBundles[service]
 }
 
-export function bundleAddOnTotal(
-  service: ServiceType,
-  addOnIds: string[],
-): number {
+export function getIncludedAddOns(service: ServiceType): ProjectAddOn[] {
   const catalog = getAddOnsForService(service)
-  return addOnIds.reduce((sum, id) => {
-    const item = catalog.find((addon) => addon.id === id)
-    return sum + (item?.price ?? 0)
-  }, 0)
+  const { addOnIds } = getRecommendedBundle(service)
+  return addOnIds
+    .map((id) => catalog.find((item) => item.id === id))
+    .filter((item): item is ProjectAddOn => item != null)
 }
 
 function roundMoney(value: number) {
   return Math.round(value * 100) / 100
 }
 
-function estimateTimeline(addOnCount: number): string {
-  if (addOnCount === 0) return '2–3 weeks'
-  if (addOnCount <= 2) return '3–4 weeks'
-  return '4–6 weeks'
+function estimateTimeline(): string {
+  return '2–4 weeks'
 }
 
-export function buildProjectQuote(
-  service: ServiceType,
-  selectedAddOnIds: string[],
-): ProjectQuote {
-  const catalog = getAddOnsForService(service)
-  const selected = catalog.filter((item) => selectedAddOnIds.includes(item.id))
+export function buildProjectQuote(service: ServiceType): ProjectQuote {
+  const bundle = getRecommendedBundle(service)
+  const selectedAddOnIds = [...bundle.addOnIds]
 
   const lineItems: QuoteLineItem[] = [
     {
-      id: 'base-package',
-      label: 'Core package — 5-view React responsive web app',
-      price: BASE_PACKAGE_PRICE,
+      id: 'website-package',
+      label: `${service} website package — React app + included features`,
+      price: WEBSITE_PACKAGE_PRICE,
     },
-    ...selected.map((addon) => ({
-      id: addon.id,
-      label: addon.label,
-      price: addon.price,
-    })),
     {
       id: 'setup-fee',
       label: 'One-time project setup (database & hosting config)',
@@ -409,15 +408,12 @@ export function buildProjectQuote(
     },
   ]
 
-  const projectSubtotal =
-    BASE_PACKAGE_PRICE +
-    selected.reduce((sum, item) => sum + item.price, 0)
+  const projectSubtotal = WEBSITE_PACKAGE_PRICE
   const total = projectSubtotal + PROJECT_SETUP_FEE
 
   const depositDue = roundMoney(total * DEPOSIT_PERCENT)
   const nonRefundableAmount = roundMoney(total * NON_REFUNDABLE_PERCENT)
-  const milestoneMid = roundMoney(total * MILESTONE_MID_PERCENT)
-  const milestoneFinal = roundMoney(total * MILESTONE_FINAL_PERCENT)
+  const balanceDue = roundMoney(total * BALANCE_PERCENT)
 
   return {
     service,
@@ -427,9 +423,10 @@ export function buildProjectQuote(
     total,
     depositDue,
     nonRefundableAmount,
-    milestoneMid,
-    milestoneFinal,
-    timelineLabel: estimateTimeline(selected.length),
+    balanceDue,
+    milestoneMid: 0,
+    milestoneFinal: balanceDue,
+    timelineLabel: estimateTimeline(),
     selectedAddOnIds,
   }
 }

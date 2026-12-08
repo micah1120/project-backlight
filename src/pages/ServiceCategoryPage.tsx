@@ -3,11 +3,14 @@ import { Link, useParams } from 'react-router-dom'
 import { PageBanner } from '@/components/layout/PageBanner'
 import { useStartProject } from '@/components/layout/StartProject'
 import {
-  BASE_PACKAGE_PRICE,
-  bundleAddOnTotal,
+  buildProjectQuote,
   formatUsd,
+  getIncludedAddOns,
   getRecommendedBundle,
+  WEBSITE_PACKAGE_PRICE,
+  PROJECT_SETUP_FEE,
 } from '@/data/projectPricing'
+import { ShopCommerceGuide } from '@/components/project/ShopCommerceGuide'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { getServiceKindBySlug, serviceSlugToType } from '@/lib/serviceSlugs'
 
@@ -35,8 +38,8 @@ export function ServiceCategoryPage() {
 
   const type = serviceSlugToType(slug)!
   const bundle = getRecommendedBundle(type)
-  const bundleTotal =
-    BASE_PACKAGE_PRICE + bundleAddOnTotal(type, bundle.addOnIds)
+  const included = getIncludedAddOns(type)
+  const quote = buildProjectQuote(type)
 
   const Icon = kind.icon
 
@@ -53,20 +56,47 @@ export function ServiceCategoryPage() {
 
         <div className="mt-10 rounded-xl border border-[#eee] bg-[#fafafa] px-5 py-5">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
-            Popular starting point
+            Flat package · {kind.title}
           </p>
           <h2 className="font-display mt-2 text-xl font-bold text-black">
             {bundle.name}
           </h2>
           <p className="mt-2 text-sm leading-7 text-[#555]">{bundle.tagline}</p>
           <p className="mt-4 text-sm text-[#666]">
-            From about{' '}
             <span className="font-semibold text-black">
-              {formatUsd(bundleTotal)}
+              {formatUsd(WEBSITE_PACKAGE_PRICE)}
             </span>{' '}
-            with our recommended bundle (custom quote in Start a project).
+            website +{' '}
+            <span className="font-semibold text-black">
+              {formatUsd(PROJECT_SETUP_FEE)}
+            </span>{' '}
+            setup ·{' '}
+            <span className="font-semibold text-black">
+              {formatUsd(quote.total)}
+            </span>{' '}
+            total.
           </p>
+          <ul className="mt-4 space-y-2 text-sm text-[#444]">
+            {included.map((item) => (
+              <li key={item.id} className="flex gap-2">
+                <span className="text-black" aria-hidden>
+                  ·
+                </span>
+                <span>
+                  <span className="font-medium text-black">{item.label}</span>
+                  {' — '}
+                  {item.description}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
+
+        {type === 'Shops' ? (
+          <div className="mt-8">
+            <ShopCommerceGuide />
+          </div>
+        ) : null}
 
         <div className="mt-10 flex flex-wrap gap-3">
           <button

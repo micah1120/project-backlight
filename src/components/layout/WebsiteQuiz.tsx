@@ -173,7 +173,7 @@ const fitNotes: Record<Fit, string> = {
   'Business Professional':
     'A practice site fits. Credibility, the services, and a direct way to start a conversation.',
   Shops:
-    'A shop fits. Product pages, a clear story, and a checkout that can take an order.',
+    'A shop fits. Up to 15 products: our stack with Stripe and a simple admin. Larger catalogs: Shopify with your branding.',
   Food: 'A food site fits. Lead with the menu, the story, the hours, and a clear way to book or order.',
   'Health & Wellness':
     'A wellness site fits. Services, team, policies, and scheduling clients can complete without phone tag.',

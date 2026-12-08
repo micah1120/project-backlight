@@ -12,6 +12,7 @@ npm run dev
 | Command           | Description              |
 | ----------------- | ------------------------ |
 | `npm run dev`     | Dev server               |
+| `npm run dev:api` | Vite + `/api` (Stripe) via Vercel CLI |
 | `npm run build`   | Production build         |
 | `npm run lint`    | oxlint                   |
 | `npm run test`    | Vitest (watch)           |
@@ -37,6 +38,13 @@ Copy `.env.example` → `.env.local`:
 | `VITE_SUPABASE_ANON_KEY` | Pair | Supabase anon key |
 
 On **Vercel**, add the same `VITE_*` variables for Production (and Preview if needed). Never commit `.env.local`.
+
+### Stripe payments
+
+1. Create keys in the [Stripe Dashboard](https://dashboard.stripe.com/test/apikeys) (use test mode while building).
+2. In **Vercel → Environment Variables**, set `STRIPE_SECRET_KEY` and optionally `STUDIO_SITE_URL` for previews.
+3. Add a webhook endpoint **POST** `https://your-domain/api/stripe-webhook` for `checkout.session.completed`, and set `STRIPE_WEBHOOK_SECRET` (use `stripe listen --forward-to localhost:3000/api/stripe-webhook` locally).
+4. Local dev with payments: `npm run dev:api` (not plain `vite` alone — that has no `/api` routes).
 
 ### Enable Supabase Auth
 
