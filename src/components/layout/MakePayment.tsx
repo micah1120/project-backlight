@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { X } from 'lucide-react'
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -14,7 +15,8 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
-import { LookUpMyProjectButton } from '@/components/layout/LookUpMyProject'
+import { useClientProjectSearch } from '@/components/layout/ClientProjectSearch'
+import { clientProjectToPaymentPreset } from '@/lib/clientProjectPayment'
 import { createReceiptId } from '@/lib/receipts'
 import {
   StripeCheckoutError,
@@ -51,7 +53,9 @@ export type PaymentPreset = Partial<PaymentValues> & {
 }
 
 type MakePaymentContextValue = {
+  /** Opens project search first, unless a full preset is passed (e.g. after signing). */
   openPayment: (preset?: PaymentPreset) => void
+  openPaymentLookup: () => void
   isOpen: boolean
 }
 
@@ -68,7 +72,19 @@ export function useMakePayment() {
 const fieldClass =
   'w-full border-0 border-b border-[#ddd] bg-transparent py-2.5 text-sm text-black outline-none placeholder:text-[#999] focus:border-black'
 
+function paymentPresetReady(preset?: PaymentPreset) {
+  if (!preset) return false
+  return Boolean(
+    preset.name?.trim() &&
+      preset.phone?.trim() &&
+      preset.email?.trim() &&
+      preset.projectTitle?.trim() &&
+      preset.amount?.trim(),
+  )
+}
+
 export function MakePaymentProvider({ children }: { children: ReactNode }) {
+  const { openClientProjectSearch } = useClientProjectSearch()
   const [open, setOpen] = useState(false)
   const paymentLabelRef = useRef('Project payment')
   const titleId = useId()
@@ -77,12 +93,32 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
     defaultValues: emptyValues,
   })
 
-  const openPayment = (preset?: PaymentPreset) => {
+  const openPaymentForm = useCallback((preset?: PaymentPreset) => {
     const { paymentLabel, ...fields } = preset ?? {}
     paymentLabelRef.current = paymentLabel?.trim() || 'Project payment'
     form.reset({ ...emptyValues, ...fields })
     setOpen(true)
-  }
+  }, [form])
+
+  const openPaymentLookup = useCallback(() => {
+    openClientProjectSearch({
+      intent: 'payment',
+      onSelect: (project) => {
+        openPaymentForm(clientProjectToPaymentPreset(project))
+      },
+    })
+  }, [openClientProjectSearch, openPaymentForm])
+
+  const openPayment = useCallback(
+    (preset?: PaymentPreset) => {
+      if (paymentPresetReady(preset)) {
+        openPaymentForm(preset)
+        return
+      }
+      openPaymentLookup()
+    },
+    [openPaymentForm, openPaymentLookup],
+  )
 
   useEffect(() => {
     if (!open) return
@@ -142,7 +178,9 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <MakePaymentContext.Provider value={{ openPayment, isOpen: open }}>
+    <MakePaymentContext.Provider
+      value={{ openPayment, openPaymentLookup, isOpen: open }}
+    >
       {children}
       {open
         ? createPortal(
@@ -176,8 +214,9 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
                   Make a payment
                 </h2>
                 <p className="mt-3 text-center text-sm leading-7">
-                  Milestone or balance due on your project. You&apos;ll continue
-                  to Stripe for card payment, then return here for your receipt.
+                  Confirm your project and amount due, then continue to Stripe
+                  for card payment. You can adjust the amount for a milestone or
+                  balance if needed.
                 </p>
 
                 <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -239,28 +278,16 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
                   </label>
 
                   <div className="flex flex-col items-center gap-2 border-t border-[#eee] pt-4">
-                    <p className="text-center text-xs leading-5 text-[#999]">
-                      On file with the studio? Enter your email and project
-                      title, then look up.
-                    </p>
-                    <LookUpMyProjectButton
-                      email={form.watch('email')}
-                      projectTitle={form.watch('projectTitle')}
-                      onFound={(project) => {
-                        form.setValue('name', project.name, {
-                          shouldValidate: true,
-                        })
-                        form.setValue('phone', project.phone, {
-                          shouldValidate: true,
-                        })
-                        form.setValue('email', project.email, {
-                          shouldValidate: true,
-                        })
-                        form.setValue('projectTitle', project.projectTitle, {
-                          shouldValidate: true,
-                        })
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false)
+                        openPaymentLookup()
                       }}
-                    />
+                      className="text-xs font-semibold tracking-wide text-[#7a7a7a] uppercase underline underline-offset-4"
+                    >
+                      Look up a different project
+                    </button>
                   </div>
 
                   <JumboAmountInput

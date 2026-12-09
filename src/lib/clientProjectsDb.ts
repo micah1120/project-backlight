@@ -13,6 +13,7 @@ export type ClientProject = {
   phone: string
   businessName?: string
   serviceType?: ServiceType
+  depositDue?: number
   updatedAt?: string
 }
 

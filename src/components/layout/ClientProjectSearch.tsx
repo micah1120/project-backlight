@@ -122,7 +122,7 @@ export function ClientProjectSearchProvider({ children }: { children: ReactNode 
         ? {
             eyebrow: 'Make a payment',
             title: 'Find your project',
-            lead: 'Search studio records, then pay against the project on file.',
+            lead: 'Search by email, name, business, or project title. Select your record to open checkout with your quote on file.',
           }
         : {
             eyebrow: 'Client projects',

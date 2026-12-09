@@ -209,7 +209,14 @@ export function HeroSlider() {
               style={{ backgroundImage: `url("${slide.image}")` }}
               aria-hidden={!active}
             >
-              <span className="absolute inset-0 bg-gradient-to-t from-black/52 via-black/18 to-transparent" />
+              <span
+                className={cn(
+                  'absolute inset-0 bg-gradient-to-t',
+                  slide.tone === 'bright'
+                    ? 'from-black/36 via-black/10 to-white/25'
+                    : 'from-black/52 via-black/18 to-transparent',
+                )}
+              />
               {active ? (
                 <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-14 text-left text-white sm:px-10 sm:pb-16 md:px-14">
                   <div className="max-w-md sm:max-w-lg">

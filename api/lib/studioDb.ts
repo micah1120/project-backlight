@@ -192,6 +192,8 @@ export function rowToClientProject(row: ClientProjectRow) {
     phone: row.phone ?? '',
     businessName: row.business_name ?? undefined,
     serviceType: row.service_type ?? undefined,
+    depositDue:
+      row.deposit_due != null ? Number(row.deposit_due) : undefined,
     updatedAt: row.updated_at?.slice(0, 10),
   }
 }

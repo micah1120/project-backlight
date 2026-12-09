@@ -25,8 +25,8 @@ export function CommunityPage() {
           public good.
         </p>
         <p className="rounded-lg border border-[#eee] bg-[#fafafa] px-5 py-4 text-sm leading-7 text-[#555]">
-          <span className="font-semibold text-black">5% give-back:</span> On paid
-          commercial work, five percent of each project is donated to a charity
+          <span className="font-semibold text-black">2% give-back:</span> On paid
+          commercial work, two percent of each project is donated to a charity
           or cause you choose — in addition to this free nonprofit offering.
         </p>
         <div>
