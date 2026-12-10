@@ -99,7 +99,7 @@ export function PortfolioMasonry({ query = '' }: PortfolioMasonryProps) {
           Nothing in this set yet.
         </p>
       ) : (
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-6 sm:gap-8">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
           {visible.map((project) => (
             <article key={project.slug} className="group min-w-0">
               <Link
