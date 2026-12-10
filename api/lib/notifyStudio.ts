@@ -7,7 +7,7 @@ type NotifyOptions = {
 export async function notifyStudio(options: NotifyOptions) {
   const apiKey = process.env.RESEND_API_KEY?.trim()
   const to =
-    process.env.STUDIO_NOTIFY_EMAIL?.trim() || 'hello@projectbacklight.com'
+    process.env.STUDIO_NOTIFY_EMAIL?.trim() || 'micah@projectbacklight.com'
   const from =
     process.env.STUDIO_EMAIL_FROM?.trim() ||
     'Project Backlight <onboarding@resend.dev>'

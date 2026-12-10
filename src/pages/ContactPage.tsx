@@ -12,7 +12,7 @@ import {
 const details = [
   {
     title: 'Contact Directly',
-    lines: [studioContact.email, studioContact.phone],
+    lines: ['Developer Micah', studioContact.email, studioContact.phone],
   },
   {
     title: 'Visit the studio',

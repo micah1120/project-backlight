@@ -16,6 +16,9 @@ dist-ssr
 !.env.example
 .vercel
 
+# Downloaded for scripts/export-brand-png.py (PNGs are committed)
+public/brand/JosefinSans-wght.ttf
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

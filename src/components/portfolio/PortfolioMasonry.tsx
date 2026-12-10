@@ -1,30 +1,24 @@
-import {
-  Briefcase,
-  HandHeart,
-  LayoutGrid,
-  Smartphone,
-  Store,
-  User,
-  UtensilsCrossed,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react'
+import { LayoutGrid, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { filters, projects, type FilterId, type Frame } from '@/data/studio'
+import { serviceKinds } from '@/data/serviceKinds'
+import {
+  filters,
+  portfolioComingSoon,
+  projects,
+  type FilterId,
+  type Frame,
+} from '@/data/studio'
+import { serviceTypeToSlug } from '@/lib/serviceSlugs'
 import { cn } from '@/lib/utils'
 
-const filterIcons: Record<FilterId, LucideIcon> = {
+const filterIcons = {
   all: LayoutGrid,
-  freelancer: User,
-  'skill-trade': Wrench,
-  food: UtensilsCrossed,
-  organization: HandHeart,
-  'business-professional': Briefcase,
-  shops: Store,
-  apps: Smartphone,
-}
+  ...Object.fromEntries(
+    serviceKinds.map((kind) => [serviceTypeToSlug(kind.title), kind.icon]),
+  ),
+} as Record<FilterId, LucideIcon>
 
 const frames: Record<Frame, string> = {
   square: 'aspect-square',
@@ -137,6 +131,24 @@ export function PortfolioMasonry({ query = '' }: PortfolioMasonryProps) {
         </div>
       )}
 
+      <aside
+        className="mx-auto mt-10 max-w-6xl rounded-2xl bg-[#f4f4f4] px-8 py-12 text-center sm:mt-12 sm:px-12 sm:py-14"
+        aria-label={portfolioComingSoon.title}
+      >
+        <p className="font-display text-xs font-bold tracking-[0.22em] text-[#7a7a7a] uppercase">
+          {portfolioComingSoon.eyebrow}
+        </p>
+        <span
+          className="mx-auto mt-5 block h-px w-10 bg-[#111]"
+          aria-hidden
+        />
+        <h2 className="font-heading mt-5 text-2xl text-black md:text-3xl">
+          {portfolioComingSoon.title}
+        </h2>
+        <p className="mx-auto mt-4 max-w-md text-base leading-7 text-[#444]">
+          {portfolioComingSoon.body}
+        </p>
+      </aside>
     </section>
   )
 }

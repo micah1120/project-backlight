@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project Backlight — Brand downloads</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500&family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        font-family: Poppins, system-ui, sans-serif;
+        background: #f4f4f4;
+        color: #555;
+        line-height: 1.6;
+      }
+      main {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 48px 24px 64px;
+      }
+      h1 {
+        font-family: 'Josefin Sans', sans-serif;
+        font-size: 1.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #111;
+      }
+      .card {
+        margin-top: 24px;
+        padding: 24px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      }
+      .preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100px;
+        padding: 24px;
+        background: repeating-conic-gradient(#e8e8e8 0 25%, #fff 0 50%) 50% / 16px 16px;
+        border-radius: 8px;
+      }
+      .preview--dark {
+        background: #1a1a1a;
+      }
+      .preview img {
+        max-width: 100%;
+        height: auto;
+      }
+      .preview mark-only img {
+        max-height: 72px;
+      }
+      h2 {
+        margin: 20px 0 8px;
+        font-size: 1rem;
+        color: #111;
+      }
+      p {
+        margin: 0 0 12px;
+        font-size: 0.9rem;
+      }
+      a.dl {
+        display: inline-block;
+        margin-top: 8px;
+        margin-right: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #111;
+      }
+      a.dl:hover {
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Brand downloads</h1>
+      <p>Transparent PNGs and SVGs matching the site header wordmark.</p>
+
+      <section class="card">
+        <h2>Header wordmark</h2>
+        <p>PROJECT · phone · BACKLIGHT — use on light backgrounds.</p>
+        <div class="preview">
+          <img
+            src="./project-backlight-wordmark.png"
+            width="840"
+            height="96"
+            alt="Project Backlight wordmark"
+          />
+        </div>
+        <a class="dl" href="./project-backlight-wordmark.png" download
+          >Download PNG</a
+        >
+        <a class="dl" href="./wordmark.svg" download>Download SVG</a>
+      </section>
+
+      <section class="card">
+        <h2>PB mark only</h2>
+        <p>Monogram without the rounded square background.</p>
+        <div class="preview preview--dark">
+          <img
+            class="mark-only"
+            src="./project-backlight-logo-mark.png"
+            width="128"
+            height="128"
+            alt="Project Backlight PB mark"
+          />
+        </div>
+        <div class="preview mark-only" style="margin-top: 12px">
+          <img
+            src="./project-backlight-logo-mark.png"
+            width="128"
+            height="128"
+            alt=""
+          />
+        </div>
+        <a class="dl" href="./project-backlight-logo-mark.png" download
+          >Download PNG</a
+        >
+        <a class="dl" href="./logo-mark.svg" download>Download SVG</a>
+      </section>
+
+      <p style="margin-top: 24px; font-size: 0.8rem; color: #999">
+        Regenerate PNGs:
+        <code>python3 scripts/export-brand-png.py</code>
+      </p>
+    </main>
+  </body>
+</html>

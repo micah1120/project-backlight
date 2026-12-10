@@ -206,7 +206,10 @@ export function HeroSlider() {
                 'absolute inset-0 bg-cover bg-center transition-opacity duration-700',
                 active ? 'opacity-100' : 'pointer-events-none opacity-0',
               )}
-              style={{ backgroundImage: `url("${slide.image}")` }}
+              style={{
+                backgroundImage: `url("${slide.image}")`,
+                backgroundPosition: slide.backgroundPosition ?? 'center',
+              }}
               aria-hidden={!active}
             >
               <span

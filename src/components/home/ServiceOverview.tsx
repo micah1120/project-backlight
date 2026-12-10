@@ -28,9 +28,9 @@ export function ServiceOverview() {
           Design, build, hand off
         </p>
         <p className="mt-6 text-base leading-8 text-[#444]">
-          We tailor the structure to your business, then give you straightforward
-          tools to edit pages, forms, and content after launch — without a rebuild
-          every time copy changes.
+          Project Backlight shapes the site around your business, then leaves
+          you tools to update pages, forms, and content after launch. A copy
+          change does not mean a rebuild.
         </p>
       </div>
 

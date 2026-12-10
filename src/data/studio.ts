@@ -10,6 +10,8 @@ export type HeroSlide = {
   highlight?: string
   /** Lighter gradient so dark photos keep readable copy without a heavy wash. */
   tone?: 'bright'
+  /** Optional `background-position` for bg-cover (e.g. dim studio heroes). */
+  backgroundPosition?: string
 }
 
 export const slides: HeroSlide[] = [
@@ -18,9 +20,9 @@ export const slides: HeroSlide[] = [
     eyebrow: '',
     title: '',
     description:
-      'React sites that run like software: fast on every device, with checkout, booking, and room to grow — not a template you replace in a year.',
-    image: '/hero/studio.jpg?v=5',
-    tone: 'bright',
+      'Built with up-to-date web technologies and best coding practices for speed, reliability, and longevity—not a template you replace in a year.',
+    image: '/hero/studio-hero.jpg?v=18',
+    backgroundPosition: 'center center',
     cta: { label: 'Start a project', href: '/contact' },
   },
   {
@@ -28,7 +30,8 @@ export const slides: HeroSlide[] = [
     title: 'A CMS you can run yourself',
     description:
       'We hand you a clear dashboard to edit pages, swap photos, and publish updates. No developer on speed dial for every small change.',
-    image: '/hero/cms.jpg?v=3',
+    image: '/hero/office.jpg?v=10',
+    backgroundPosition: 'center 45%',
     cta: { label: 'Start a conversation', href: '/contact' },
   },
   {
@@ -42,9 +45,15 @@ export const slides: HeroSlide[] = [
 ] as const
 
 export const studioStatementSection = {
-  eyebrow: 'Sonoma County · North Bay & SF Bay · Community impact',
+  eyebrow: 'Based in Sonoma County · Community impact',
   body:
-    'Project Backlight builds custom sites and web apps from Sonoma County for clients across the North Bay and SF Bay Area — with a CMS or client portal your team can run without us on every edit. Two percent of each paid project goes to a charity you choose; qualifying nonprofits can get a site at no cost.',
+    'Project Backlight crafts custom web apps for clients nearby and well beyond. As a community-backed and based project, 2% of every paid project goes to a charity of your choice. Qualifying nonprofits get a site at no cost.',
+} as const
+
+export const portfolioComingSoon = {
+  eyebrow: 'More work on the way',
+  title: 'Check back soon',
+  body: 'More client case studies are being assembled.',
 } as const
 
 /** Indexed for site search; keep in sync with `studioStatementSection.body`. */
@@ -59,7 +68,7 @@ export const givingPledge = {
 } as const
 
 export const studioContact = {
-  email: 'hello@projectbacklight.com',
+  email: 'micah@projectbacklight.com',
   careersEmail: 'careers@projectbacklight.com',
   phone: '(707) 790-6968',
   phoneHref: 'tel:+17077906968',
@@ -71,11 +80,13 @@ export const filters = [
   { id: 'all', label: 'All' },
   { id: 'freelancer', label: 'Freelancer' },
   { id: 'skill-trade', label: 'Skill & Trade' },
-  { id: 'food', label: 'Food Services' },
-  { id: 'organization', label: 'Organization' },
   { id: 'business-professional', label: 'Business Professional' },
   { id: 'shops', label: 'Shops' },
-  { id: 'apps', label: 'Apps' },
+  { id: 'food', label: 'Food' },
+  { id: 'health-wellness', label: 'Health & Wellness' },
+  { id: 'organizations', label: 'Organizations' },
+  { id: 'real-estate', label: 'Real Estate' },
+  { id: 'hospitality-venues', label: 'Hospitality & Venues' },
 ] as const
 
 export type FilterId = (typeof filters)[number]['id']
@@ -104,7 +115,7 @@ export const projects: Project[] = [
     discipline: 'Organization website',
     image: '/portfolio/acf-sf/mockup.jpg',
     alt: 'MacBook and iPhone showing the ACF San Francisco chapter website on desktop and mobile',
-    categories: ['organization', 'food'],
+    categories: ['organizations', 'food'],
     frame: 'wide',
     client: 'American Culinary Federation — SF Chapter',
     date: '2025',
@@ -179,7 +190,7 @@ export const projects: Project[] = [
     discipline: 'Mobile app',
     image: photo('photo-1510557880182-3d4d3cba35a5'),
     alt: 'A phone held in a hand, showing an app interface',
-    categories: ['apps'],
+    categories: ['business-professional'],
     frame: 'tall',
     client: 'Harbor',
     date: 'November 2024',
@@ -224,7 +235,7 @@ export const projects: Project[] = [
     discipline: 'Web application',
     image: photo('photo-1581291518857-4d0766d0c0e3'),
     alt: 'A designer reviewing an interface on a laptop',
-    categories: ['apps', 'skill-trade'],
+    categories: ['skill-trade'],
     frame: 'tall',
     client: 'Fieldnote',
     date: 'August 2025',
@@ -269,7 +280,7 @@ export const projects: Project[] = [
     discipline: 'iOS product',
     image: photo('photo-1551650975-87deedd944c3'),
     alt: 'Mobile app screens laid out on a desk',
-    categories: ['apps'],
+    categories: ['business-professional'],
     frame: 'square',
     client: 'Range',
     date: 'May 2025',
@@ -284,7 +295,7 @@ export const projects: Project[] = [
     discipline: 'Design system',
     image: photo('photo-1531403009284-440f080d1e12'),
     alt: 'Interface sketches and wireframes pinned on a wall',
-    categories: ['business-professional', 'apps'],
+    categories: ['business-professional'],
     frame: 'wide',
     client: 'Sable',
     date: 'April 2025',

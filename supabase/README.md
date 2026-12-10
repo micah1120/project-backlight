@@ -15,7 +15,7 @@
 | `SUPABASE_URL` | Server API (same URL as above) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server API only — never `VITE_` |
 | `RESEND_API_KEY` | Optional — studio email alerts |
-| `STUDIO_NOTIFY_EMAIL` | Inbox for leads (default: hello@projectbacklight.com) |
+| `STUDIO_NOTIFY_EMAIL` | Inbox for leads (default: micah@projectbacklight.com) |
 | `STUDIO_EMAIL_FROM` | Resend verified sender |
 
 Without Supabase keys, the site still works; `/api/*` submit routes return **503** and data stays in sessionStorage only.
