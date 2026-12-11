@@ -9,7 +9,7 @@ export function loadLocalEnvFiles() {
   for (const file of ['.env.local', '.env']) {
     const filePath = path.join(root, file)
     if (!existsSync(filePath)) continue
-  parseEnvFile(readFileSync(filePath, 'utf8'))
+    parseEnvFile(readFileSync(filePath, 'utf8'))
   }
 }
 
