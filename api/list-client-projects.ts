@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-import { isStudioBackendConfigured } from './lib/supabaseAdmin'
-import { listClientProjects, rowToClientProject } from './lib/studioDb'
+import { isStudioBackendConfigured } from './supabaseAdmin'
+import { listClientProjects, rowToClientProject } from './studioDb'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') {
