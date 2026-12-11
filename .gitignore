@@ -29,3 +29,4 @@ public/brand/JosefinSans-wght.ttf
 *.njsproj
 *.sln
 *.sw?
+.env*
