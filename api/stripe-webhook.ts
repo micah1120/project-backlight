@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import Stripe from 'stripe'
 
-import { getStripe } from './stripeClient'
+import { getStripe } from '../server/stripe'
 import { notifyStudio } from './notifyStudio'
 import { recordStripePayment } from './studioDb'
 

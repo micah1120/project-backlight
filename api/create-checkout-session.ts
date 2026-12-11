@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-import { getSiteUrl, getStripe } from './stripeClient'
+import { getSiteUrl, getStripe } from '../server/stripe'
 
 type CheckoutBody = {
   name: string
