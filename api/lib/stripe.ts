@@ -1,15 +1,6 @@
 import Stripe from 'stripe'
 
-import { loadLocalEnvFiles } from './loadLocalEnv'
-
-export function ensureLocalEnv() {
-  loadLocalEnvFiles()
-}
-
 export function getStripe() {
-  if (!process.env.VERCEL) {
-    loadLocalEnvFiles()
-  }
   const key = process.env.STRIPE_SECRET_KEY?.trim()
   if (!key) {
     throw new Error('STRIPE_SECRET_KEY is not configured')
