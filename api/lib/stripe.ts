@@ -1,16 +1,11 @@
 import Stripe from 'stripe'
 
 export function getStripe() {
-  const key = process.env.STRIPE_SECRET_KEY?.trim()
+  const key = process.env.STRIPE_SECRET_KEY
   if (!key) {
     throw new Error('STRIPE_SECRET_KEY is not configured')
   }
-  const bare =
-    (key.startsWith('"') && key.endsWith('"')) ||
-    (key.startsWith("'") && key.endsWith("'"))
-      ? key.slice(1, -1)
-      : key
-  return new Stripe(bare)
+  return new Stripe(key)
 }
 
 export function getSiteUrl(fallback?: string) {

@@ -25,7 +25,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method not allowed' })
   }
 
-  const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim()
+  const secret = process.env.STRIPE_WEBHOOK_SECRET
   if (!secret) {
     return res.status(503).json({ error: 'Webhook not configured' })
   }
