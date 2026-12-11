@@ -1,6 +1,18 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import Stripe from 'stripe'
 
-import { getStripe } from '../server/stripe'
+function getStripe() {
+  const key = process.env.STRIPE_SECRET_KEY?.trim()
+  if (!key) {
+    throw new Error('STRIPE_SECRET_KEY is not configured')
+  }
+  const bare =
+    (key.startsWith('"') && key.endsWith('"')) ||
+    (key.startsWith("'") && key.endsWith("'"))
+      ? key.slice(1, -1)
+      : key
+  return new Stripe(bare)
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
@@ -28,9 +40,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const amount =
-      typeof session.amount_total === 'number'
-        ? session.amount_total / 100
-        : 0
+      typeof session.amount_total === 'number' ? session.amount_total / 100 : 0
 
     return res.status(200).json({
       paid: true,
