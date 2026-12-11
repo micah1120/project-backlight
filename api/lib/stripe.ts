@@ -6,25 +6,20 @@ export function ensureLocalEnv() {
   loadLocalEnvFiles()
 }
 
-function stripeSecretKey() {
-  ensureLocalEnv()
-  const raw = process.env.STRIPE_SECRET_KEY?.trim() ?? ''
-  if (!raw) return ''
-  if (
-    (raw.startsWith('"') && raw.endsWith('"')) ||
-    (raw.startsWith("'") && raw.endsWith("'"))
-  ) {
-    return raw.slice(1, -1)
-  }
-  return raw
-}
-
 export function getStripe() {
-  const key = stripeSecretKey()
+  if (!process.env.VERCEL) {
+    loadLocalEnvFiles()
+  }
+  const key = process.env.STRIPE_SECRET_KEY?.trim()
   if (!key) {
     throw new Error('STRIPE_SECRET_KEY is not configured')
   }
-  return new Stripe(key)
+  const bare =
+    (key.startsWith('"') && key.endsWith('"')) ||
+    (key.startsWith("'") && key.endsWith("'"))
+      ? key.slice(1, -1)
+      : key
+  return new Stripe(bare)
 }
 
 export function getSiteUrl(fallback?: string) {
