@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import Stripe from 'stripe'
 
-import { getStripe } from './lib/stripe'
+import { ensureLocalEnv, getStripe } from './lib/stripe'
 import { notifyStudio } from './lib/notifyStudio'
 import { recordStripePayment } from './lib/studioDb'
 
@@ -25,7 +25,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method not allowed' })
   }
 
-  const secret = process.env.STRIPE_WEBHOOK_SECRET
+  ensureLocalEnv()
+  const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim()
   if (!secret) {
     return res.status(503).json({ error: 'Webhook not configured' })
   }

@@ -44,7 +44,6 @@
     "@vercel/node": "^34.0.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^5.1.1",
-    "dotenv": "^18.0.10",
     "jsdom": "^29.1.1",
     "oxlint": "^1.90.0",
     "tailwindcss": "^4.3.5",

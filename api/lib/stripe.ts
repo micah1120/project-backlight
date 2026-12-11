@@ -1,17 +1,9 @@
-import path from 'node:path'
-
-import { config as loadEnv } from 'dotenv'
 import Stripe from 'stripe'
 
-function projectRoot() {
-  return process.cwd()
-}
+import { loadLocalEnvFiles } from './loadLocalEnv'
 
-function ensureLocalEnv() {
-  if (process.env.STRIPE_SECRET_KEY?.trim()) return
-  const root = projectRoot()
-  loadEnv({ path: path.join(root, '.env.local') })
-  loadEnv({ path: path.join(root, '.env') })
+export function ensureLocalEnv() {
+  loadLocalEnvFiles()
 }
 
 function stripeSecretKey() {
