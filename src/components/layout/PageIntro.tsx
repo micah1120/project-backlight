@@ -33,45 +33,38 @@ function lastCharDelay(line: string) {
   return Math.max(0, index - 1) * CHAR_STEP_MS
 }
 
-function IntroLine({ lines }: { lines: string[] }) {
-  let index = 0
-  return lines.map((line, lineIndex) => (
-    <span key={line} className={lineIndex > 0 ? 'mt-1 block' : 'block'}>
-      {line.split(' ').map((word, wordIndex) => {
-        const chars = [...word].map((char) => {
-          const delay = index * CHAR_STEP_MS
-          index += 1
-          return (
-            <span
-              key={`${lineIndex}-${wordIndex}-${delay}`}
-              className="intro-char"
-              style={{ animationDelay: `${delay}ms` }}
-              aria-hidden
-            >
-              {char}
-            </span>
-          )
-        })
-        index += 1
-        return (
-          <span key={word}>
-            {wordIndex > 0 ? ' ' : null}
-            <span className="title-word">{chars}</span>
-          </span>
-        )
-      })}
-    </span>
-  ))
+function animatedWordChars(word: string, startIndex: number) {
+  let index = startIndex
+  const chars = [...word].map((char) => {
+    const delay = index * CHAR_STEP_MS
+    index += 1
+    return (
+      <span
+        key={`${word}-${delay}`}
+        className="intro-char"
+        style={{ animationDelay: `${delay}ms` }}
+        aria-hidden
+      >
+        {char}
+      </span>
+    )
+  })
+  return { chars, nextIndex: index }
 }
 
 function IntroOverlay({ onDone }: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false)
+  const { lead, accent } = siteConfig.wordmark
+  const wordmarkLine = `${lead} ${accent}`
+  const leadChars = animatedWordChars(lead, 0)
+  const accentChars = animatedWordChars(accent, leadChars.nextIndex + 1)
+  const iconDelayMs = Math.round(lastCharDelay(lead) * 0.55)
 
   useEffect(() => {
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const hold = reduce ? 700 : lastCharDelay(siteConfig.slogan) + CHAR_FADE_MS + HOLD_MS
+    const hold = reduce ? 700 : lastCharDelay(wordmarkLine) + CHAR_FADE_MS + HOLD_MS
     const fade = reduce ? 240 : FADE_OUT_MS
     const leaveTimer = window.setTimeout(() => setLeaving(true), hold)
     const doneTimer = window.setTimeout(onDone, hold + fade)
@@ -89,26 +82,19 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
         leaving && 'is-leaving',
       )}
     >
-      <div className="flex max-w-[calc(100vw-2rem)] flex-col items-center gap-8 sm:max-w-[calc(100vw-3rem)]">
-        <p
-          aria-label={siteConfig.name}
-          className="font-logo inline-flex items-center gap-x-2.5 text-[22px] leading-none font-medium tracking-[0.12em] text-white uppercase sm:gap-x-3 sm:text-[26px]"
-        >
-          <span>{siteConfig.wordmark.lead}</span>
-          <Smartphone
-            className="size-[1.5em] shrink-0 -translate-y-[0.16em]"
-            strokeWidth={1.5}
-            aria-hidden
-          />
-          <span>{siteConfig.wordmark.accent}</span>
-        </p>
-        <p
-          aria-label={siteConfig.slogan}
-          className="page-intro-line text-center text-[clamp(10px,3.15vw,1.375rem)] leading-relaxed whitespace-nowrap text-white uppercase"
-        >
-          <IntroLine lines={[siteConfig.slogan]} />
-        </p>
-      </div>
+      <p
+        aria-label={siteConfig.name}
+        className="font-logo inline-flex max-w-[calc(100vw-2rem)] items-center gap-x-2.5 text-[22px] leading-none font-medium tracking-[0.12em] text-white uppercase sm:max-w-[calc(100vw-3rem)] sm:gap-x-3 sm:text-[26px]"
+      >
+        <span className="title-word">{leadChars.chars}</span>
+        <Smartphone
+          className="intro-mark size-[1.5em] shrink-0 -translate-y-[0.16em]"
+          strokeWidth={1.5}
+          style={{ animationDelay: `${iconDelayMs}ms` }}
+          aria-hidden
+        />
+        <span className="title-word">{accentChars.chars}</span>
+      </p>
     </div>
   )
 }
