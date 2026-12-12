@@ -12,6 +12,7 @@ import {
 import { createPortal } from 'react-dom'
 
 import { ReceiptView } from '@/components/receipt/ReceiptView'
+import { toast } from 'sonner'
 import {
   downloadReceiptPdf,
   printReceiptHtml,
@@ -136,7 +137,14 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                 <div className="mt-6 flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
                   <button
                     type="button"
-                    onClick={() => printReceiptHtml(data)}
+                    onClick={() => {
+                      const opened = printReceiptHtml(data)
+                      if (!opened) {
+                        toast.error(
+                          'Allow pop-ups to view and print this receipt.',
+                        )
+                      }
+                    }}
                     className={actionClass('secondary')}
                   >
                     <Printer className="size-4" aria-hidden />

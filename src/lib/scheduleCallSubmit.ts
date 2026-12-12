@@ -25,7 +25,7 @@ export function buildScheduleQuestionFromQuote(
   quote: ScheduleCallQuoteSnapshot,
 ): string {
   return [
-    `I'd like to walk through my ${quote.service} project estimate (${formatUsd(quote.quoteTotal)} total, ${formatUsd(quote.depositDue)} deposit).`,
+    `I'd like to walk through my ${quote.service} project estimate (${formatUsd(quote.quoteTotal)} total, ${formatUsd(quote.depositDue)} project retainer).`,
     `Package includes the standard features for ${quote.service} (no separate add-ons).`,
     `Estimated build: ${quote.estimatedTimeline}.`,
     'Happy to confirm scope and next steps on the call.',

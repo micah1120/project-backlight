@@ -8,6 +8,7 @@ export function clientProjectToAgreementPreset(project: ClientProject) {
     email: project.email,
     businessName: project.businessName ?? '',
     projectTitle: project.projectTitle,
+    projectId: project.id,
     quoteTotal: String(project.quoteTotal),
     ...(project.serviceType ? { serviceType: project.serviceType } : {}),
   }

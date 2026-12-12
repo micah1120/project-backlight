@@ -1,28 +1,35 @@
 import type { ServiceType } from '@/data/serviceKinds'
+import { normalizeClientProjectId } from '@/lib/clientProjectId'
+import type { SignedAgreement } from '@/lib/signedAgreement'
 
 /**
- * Client Projects table shape (Supabase `client_projects` later).
- * Swap `searchClientProjects` / `listClientProjects` for real queries when wired.
+ * Client Projects table shape (Supabase `client_projects`).
+ * Public lookup is by project ID only, so one client cannot browse another.
  */
 export type ClientProject = {
   id: string
   email: string
   projectTitle: string
   quoteTotal: number
+  /** Dollars already received toward `quoteTotal`. */
+  amountPaid?: number
   name: string
   phone: string
   businessName?: string
   serviceType?: ServiceType
   depositDue?: number
+  /** Present once this client has signed the commercial agreement. */
+  signedAgreement?: SignedAgreement
   updatedAt?: string
 }
 
 const seed: ClientProject[] = [
   {
-    id: 'proj_demo_studio_refresh',
+    id: 'PB-4K2M9Q7R',
     email: 'hello@projectbacklight.com',
     projectTitle: 'Studio refresh',
     quoteTotal: 4999,
+    amountPaid: 0,
     name: 'Demo Client',
     phone: '(707) 790-6968',
     businessName: 'Project Backlight',
@@ -30,10 +37,11 @@ const seed: ClientProject[] = [
     updatedAt: '2026-11-01',
   },
   {
-    id: 'proj_acme_landing',
+    id: 'PB-7Q9RH3NP',
     email: 'owner@acmebuilders.com',
     projectTitle: 'Acme Builders site',
     quoteTotal: 3499,
+    amountPaid: 1749,
     name: 'Jordan Lee',
     phone: '(707) 555-0142',
     businessName: 'Acme Builders',
@@ -41,62 +49,155 @@ const seed: ClientProject[] = [
     updatedAt: '2026-10-18',
   },
   {
-    id: 'proj_marina_shop',
+    id: 'PB-3H8PK6WT',
     email: 'hi@marinabooks.com',
     projectTitle: 'Marina Books storefront',
     quoteTotal: 7200,
+    amountPaid: 5000,
     name: 'Sam Rivera',
     phone: '(707) 555-0198',
     businessName: 'Marina Books',
     serviceType: 'Shops',
     updatedAt: '2026-09-22',
   },
+  {
+    id: 'PB-6N4HK8QW',
+    email: 'hello@cedarlake.co',
+    projectTitle: 'Cedar Lake site',
+    quoteTotal: 2800,
+    amountPaid: 2800,
+    name: 'Riley Chen',
+    phone: '(707) 555-0117',
+    businessName: 'Cedar Lake',
+    serviceType: 'Business Professional',
+    signedAgreement: {
+      signedAt: '2026-08-04T17:30:00.000Z',
+      signedFullName: 'Riley Chen',
+      receiptId: 'AGR-20260804-CLKE',
+      setupFee: 499,
+      estimatedTimeline: '2–4 weeks',
+      quoteLineItems: [
+        {
+          id: 'website',
+          label: 'Business Professional website',
+          price: 2301,
+        },
+      ],
+      carePlanName: 'Client-owned handoff',
+      carePlanMonthly: 0,
+    },
+    updatedAt: '2026-08-04',
+  },
 ]
 
-function normalizeSearch(text: string) {
-  return text.trim().toLowerCase()
+const REMEMBERED_KEY = 'projectbacklight-client-projects'
+
+function loadRemembered(): ClientProject[] {
+  if (typeof sessionStorage === 'undefined') return []
+  const raw = sessionStorage.getItem(REMEMBERED_KEY)
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw) as ClientProject[]
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
 }
 
-function projectHaystack(project: ClientProject) {
-  return [
-    project.name,
-    project.email,
-    project.phone,
-    project.businessName ?? '',
-    project.projectTitle,
-    project.serviceType ?? '',
-    String(project.quoteTotal),
-  ]
-    .join(' ')
-    .toLowerCase()
+/** Keep a project this browser just created so ID lookup works before the API is live. */
+export function rememberClientProject(project: ClientProject) {
+  const next = [
+    project,
+    ...loadRemembered().filter((row) => row.id !== project.id),
+  ].slice(0, 20)
+  sessionStorage.setItem(REMEMBERED_KEY, JSON.stringify(next))
+}
+
+function localProjectById(id: string) {
+  const normalized = normalizeClientProjectId(id)
+  if (!normalized) return null
+  return (
+    [...loadRemembered(), ...seed].find(
+      (row) => normalizeClientProjectId(row.id) === normalized,
+    ) ?? null
+  )
+}
+
+/** Keep a signature or a newer payment from this browser when the API row is behind. */
+function withRememberedAccount(project: ClientProject): ClientProject {
+  const remembered = localProjectById(project.id)
+  if (!remembered) return project
+  const amountPaid = Math.max(project.amountPaid ?? 0, remembered.amountPaid ?? 0)
+  const signedAgreement = project.signedAgreement ?? remembered.signedAgreement
+  if (
+    amountPaid === (project.amountPaid ?? 0) &&
+    signedAgreement === project.signedAgreement
+  ) {
+    return project
+  }
+  return { ...project, amountPaid, signedAgreement }
+}
+
+/** Add a payment onto the project saved in this browser. */
+export function rememberProjectPayment(projectId: string, amount: number) {
+  const existing = localProjectById(projectId)
+  if (!existing || !Number.isFinite(amount) || amount <= 0) return
+  const amountPaid =
+    Math.round(((existing.amountPaid ?? 0) + amount) * 100) / 100
+  rememberClientProject({ ...existing, amountPaid })
 }
 
 async function simulateDbLatency() {
   await new Promise((resolve) => setTimeout(resolve, 180))
 }
 
-/** Future: `supabase.from('client_projects').select('*')` */
+/** Public callers must use findClientProjectById. This does not return the catalog. */
 export async function listClientProjects(): Promise<ClientProject[]> {
-  await simulateDbLatency()
-  return [...seed]
+  return []
 }
 
-/** Future: Supabase ilike / full-text on client_projects */
+/**
+ * Exact project-ID lookup. Returns that client's record, or nothing.
+ * Never returns a directory of other clients.
+ */
+export async function findClientProjectById(
+  id: string,
+): Promise<ClientProject | null> {
+  const normalized = normalizeClientProjectId(id)
+  if (!/^PB-[A-Z2-9]{8}$/.test(normalized)) return null
+
+  await simulateDbLatency()
+
+  try {
+    const response = await fetch('/api/lookup-client-project', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: normalized }),
+    })
+    if (response.ok) {
+      const body = (await response.json()) as { project?: ClientProject | null }
+      if (body.project?.id) return withRememberedAccount(body.project)
+    }
+  } catch {
+    /* local records cover demo data and this session */
+  }
+
+  const local = localProjectById(normalized)
+  return local ? withRememberedAccount(local) : null
+}
+
+/** @deprecated Use findClientProjectById. Kept so older imports cannot list the catalog. */
 export async function searchClientProjects(
   query: string,
 ): Promise<ClientProject[]> {
-  await simulateDbLatency()
-  const needle = normalizeSearch(query)
-  if (!needle) return [...seed]
-
-  return seed.filter((row) => projectHaystack(row).includes(needle))
+  const match = await findClientProjectById(query)
+  return match ? [match] : []
 }
 
 export async function getClientProjectById(
   id: string,
 ): Promise<ClientProject | null> {
-  await simulateDbLatency()
-  return seed.find((row) => row.id === id) ?? null
+  return findClientProjectById(id)
 }
 
 export function lookupClientProject(

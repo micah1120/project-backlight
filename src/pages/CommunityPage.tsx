@@ -1,11 +1,11 @@
+import { useCommunityInquiry } from '@/components/layout/CommunityInquiry'
 import { PageBanner } from '@/components/layout/PageBanner'
-import { useCommunityAgreement } from '@/components/layout/CommunityAgreement'
 import { studioContact } from '@/data/studio'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function CommunityPage() {
   usePageTitle('Community')
-  const { openCommunityAgreement } = useCommunityAgreement()
+  const { openCommunityInquiry } = useCommunityInquiry()
 
   return (
     <>
@@ -61,17 +61,23 @@ export function CommunityPage() {
             How to ask
           </h2>
           <p className="mt-3">
-            Write to {studioContact.email} or use the contact form. Tell us the
-            organization, the cause, and what the site needs to do. We review
-            each note and reply with whether we can take it on.
+            Request a discovery call. Tell us the organization, the cause, and
+            what the site needs to do, then pick a time. That conversation is
+            how we confirm the organization is a real nonprofit or community
+            group.
+          </p>
+          <p className="mt-3">
+            If it qualifies, we email the agreement to review and sign. That
+            link is not posted here — we send it after the call. You can also
+            write {studioContact.email}.
           </p>
         </div>
         <button
           type="button"
-          onClick={openCommunityAgreement}
+          onClick={openCommunityInquiry}
           className="inline-block bg-black px-8 py-3 text-xs font-semibold tracking-[0.22em] text-white uppercase transition-colors hover:bg-[#7a7a7a]"
         >
-          I am ready to begin
+          Request a discovery call
         </button>
       </section>
     </>

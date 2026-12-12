@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { useClientAgreement } from '@/components/layout/ClientAgreement'
 import { useMakePayment } from '@/components/layout/MakePayment'
 import { useTransactionReceipt } from '@/components/layout/TransactionReceipt'
+import { rememberProjectPayment } from '@/lib/clientProjectsDb'
 import { createReceiptId } from '@/lib/receipts'
 import {
   StripeCheckoutError,
@@ -86,6 +87,12 @@ export function PaymentPage() {
         try {
           const verified = await verifyStripeCheckoutSession(sessionId)
           const pending = loadPendingPayment()
+          if (pending?.projectId) {
+            rememberProjectPayment(
+              pending.projectId,
+              verified.amount || pending.amount || 0,
+            )
+          }
           showReceipt({
             data: {
               kind: 'payment',

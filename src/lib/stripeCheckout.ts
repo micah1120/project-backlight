@@ -8,6 +8,7 @@ export type PendingPayment = {
   projectTitle: string
   amount: number
   paymentLabel?: string
+  projectId?: string
 }
 
 export function savePendingPayment(pending: PendingPayment) {

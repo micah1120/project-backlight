@@ -32,6 +32,8 @@ export type ProjectInquirySubmission = {
   callDate: string
   callTime: string
   submittedAt: string
+  /** Private project key. Required to look the record up later. */
+  clientProjectId: string
 }
 
 export function saveProjectInquiry(data: ProjectInquirySubmission) {

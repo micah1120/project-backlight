@@ -7,8 +7,8 @@ import {
   formatUsd,
   getIncludedAddOns,
   getRecommendedBundle,
-  NON_REFUNDABLE_PERCENT,
   PROJECT_SETUP_FEE,
+  retainerPolicySummary,
   WEBSITE_PACKAGE_PRICE,
 } from '@/data/projectPricing'
 import {
@@ -139,13 +139,13 @@ export function ProjectQuoteSummary({
       <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-[#e5e5e5] pt-5 text-sm sm:grid-cols-2">
         <div className="rounded-lg bg-white px-4 py-3">
           <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#999] uppercase">
-            To start work ({Math.round(DEPOSIT_PERCENT * 100)}%)
+            Project retainer ({Math.round(DEPOSIT_PERCENT * 100)}%)
           </dt>
           <dd className="mt-1 font-semibold text-black">
             {formatUsd(quote.depositDue)}
           </dd>
           <dd className="mt-1 text-xs leading-5 text-[#666]">
-            Non-refundable once the project starts.
+            Part of the total. Holds your start date.
           </dd>
         </div>
         <div className="rounded-lg bg-white px-4 py-3">
@@ -154,15 +154,6 @@ export function ProjectQuoteSummary({
           </dt>
           <dd className="mt-1 font-semibold text-black">
             {formatUsd(quote.balanceDue)}
-          </dd>
-        </div>
-        <div className="rounded-lg bg-white px-4 py-3 sm:col-span-2">
-          <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#999] uppercase">
-            Non-refundable (deposit)
-          </dt>
-          <dd className="mt-1 font-semibold text-black">
-            {Math.round(NON_REFUNDABLE_PERCENT * 100)}% of total ·{' '}
-            {formatUsd(quote.nonRefundableAmount)}
           </dd>
         </div>
         <div className="rounded-lg bg-white px-4 py-3 sm:col-span-2">
@@ -178,8 +169,8 @@ export function ProjectQuoteSummary({
       {!compact ? (
         <p className="mt-5 text-center text-xs leading-5 text-[#999]">
           Project total is one-time. Hosting (Vercel, Supabase) is billed to your
-          accounts unless you choose a care plan below. Pay the 50% deposit via
-          Stripe after signing to reserve your start date.
+          accounts unless you choose a care plan below. {retainerPolicySummary}{' '}
+          Pay the project retainer via Stripe after signing.
         </p>
       ) : null}
     </div>

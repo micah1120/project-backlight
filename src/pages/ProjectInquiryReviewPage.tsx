@@ -22,6 +22,7 @@ const labels: Record<string, string> = {
   hasWebsite: 'Has a website today',
   estimatedTimeline: 'Build estimate',
   carePlanId: 'After launch',
+  clientProjectId: 'Project ID',
   callDate: 'Call date',
   callTime: 'Call time',
   submittedAt: 'Submitted',
@@ -89,6 +90,7 @@ export function ProjectInquiryReviewPage() {
       businessName: data.businessName,
       serviceType: data.service,
       projectTitle,
+      projectId: data.clientProjectId,
       quoteTotal: String(data.quoteTotal),
       setupFee: data.setupFee,
       quoteLineItems: data.quoteLineItems,
@@ -108,9 +110,28 @@ export function ProjectInquiryReviewPage() {
       <p className="mt-4 text-center text-sm leading-7">
         Review your one-time estimate and after-launch plan. You&apos;ll own
         Vercel and Supabase on handoff unless you chose a care plan. Sign the
-        agreement and pay the 50% deposit (non-refundable) to reserve your
-        start date.
+        agreement and pay the project retainer to reserve your start date.
+        The retainer is part of the total. It holds the calendar and
+        compensates the studio for other work set aside. Once the project has
+        started, none of it is refunded. Up to 25% may be refunded depending
+        on the milestone.
       </p>
+
+      {data.clientProjectId ? (
+        <div className="mx-auto mt-8 max-w-md rounded-2xl border border-black bg-white px-6 py-6 text-center">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
+            Your project ID
+          </p>
+          <p className="font-display mt-2 text-3xl font-bold tracking-[0.12em] text-black">
+            {data.clientProjectId}
+          </p>
+          <p className="mt-3 text-sm leading-6 text-[#666]">
+            Save this ID. It is the only way to find your project later, so
+            other clients&apos; records stay private. When your inquiry is
+            delivered, a copy is emailed to you as well.
+          </p>
+        </div>
+      ) : null}
 
       <h2 className="mt-10 text-center text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
         Quote summary
@@ -133,7 +154,7 @@ export function ProjectInquiryReviewPage() {
           ))}
         </ul>
         <p className="mt-5 text-center text-sm">
-          <span className="font-semibold text-black">50% deposit to start:</span>{' '}
+          <span className="font-semibold text-black">50% project retainer to start:</span>{' '}
           {formatUsd(data.depositDue)} · 50% at handover · Typical build:{' '}
           {data.estimatedTimeline}
         </p>
@@ -161,7 +182,7 @@ export function ProjectInquiryReviewPage() {
           onClick={startAgreement}
           className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
         >
-          Sign agreement &amp; pay deposit
+          Sign agreement &amp; pay retainer
         </button>
         <button
           type="button"

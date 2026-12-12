@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header'
 import { ReadyCta } from '@/components/layout/ReadyCta'
 import { ClientAgreementProvider } from '@/components/layout/ClientAgreement'
 import { CommunityAgreementProvider } from '@/components/layout/CommunityAgreement'
+import { CommunityInquiryProvider } from '@/components/layout/CommunityInquiry'
 import { ClientProjectSearchProvider } from '@/components/layout/ClientProjectSearch'
 import { MakePaymentProvider } from '@/components/layout/MakePayment'
 import { TransactionReceiptProvider } from '@/components/layout/TransactionReceipt'
@@ -30,6 +31,7 @@ export function SiteLayout() {
           <TransactionReceiptProvider>
             <MakePaymentProvider>
               <ClientAgreementProvider>
+                <CommunityInquiryProvider>
                 <CommunityAgreementProvider>
                 <div className="flex min-h-svh flex-col bg-white text-[#666]">
                   <Header />
@@ -40,6 +42,7 @@ export function SiteLayout() {
                   <ScrollTop />
                 </div>
                 </CommunityAgreementProvider>
+                </CommunityInquiryProvider>
               </ClientAgreementProvider>
             </MakePaymentProvider>
           </TransactionReceiptProvider>

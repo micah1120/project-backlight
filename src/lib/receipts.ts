@@ -28,6 +28,7 @@ export type AgreementReceiptData = {
   businessName: string
   serviceType: string
   projectTitle: string
+  projectId?: string
   quoteTotal: number
   setupFee: number
   estimatedTimeline?: string
@@ -148,6 +149,9 @@ export function downloadReceiptPdf(data: ReceiptData) {
 
   y = addPdfSection(doc, y, 'Project', [
     data.projectTitle,
+    ...(data.kind === 'agreement' && data.projectId
+      ? [`Project ID: ${data.projectId}`]
+      : []),
     ...(data.kind === 'agreement'
       ? [`Type: ${data.serviceType}`]
       : []),
@@ -173,7 +177,9 @@ export function downloadReceiptPdf(data: ReceiptData) {
             `After launch: ${data.carePlanName}${data.carePlanMonthly && data.carePlanMonthly > 0 ? ` ($${data.carePlanMonthly}/mo)` : ''}`,
           ]
         : []),
-      `Deposit (${Math.round(DEPOSIT_PERCENT * 100)}%, non-refundable): $${data.depositDue.toLocaleString()}`,
+      `Project retainer (${Math.round(DEPOSIT_PERCENT * 100)}%): $${data.depositDue.toLocaleString()}`,
+      'Retainer holds the start date and covers other work set aside.',
+      'Not refunded once work starts. Up to 25% may be refunded by milestone.',
       `Balance at handover (${Math.round(BALANCE_PERCENT * 100)}%): $${data.milestoneFinal.toLocaleString()}`,
       `Signed by: ${data.signedFullName}`,
     ])
@@ -215,17 +221,19 @@ export function downloadReceiptPdf(data: ReceiptData) {
 }
 
 export function printReceiptHtml(data: ReceiptData) {
-  const win = window.open('', '_blank', 'noopener,noreferrer')
-  if (!win) return
+  const win = window.open('', '_blank')
+  if (!win) return false
 
   const body = renderReceiptPrintDocument(data)
   win.document.open()
   win.document.write(body)
   win.document.close()
+  win.opener = null
   win.focus()
-  requestAnimationFrame(() => {
+  window.setTimeout(() => {
     win.print()
-  })
+  }, 200)
+  return true
 }
 
 function money(amount: number) {
@@ -252,12 +260,14 @@ function renderReceiptPrintDocument(data: ReceiptData): string {
   const agreementExtra =
     data.kind === 'agreement'
       ? `
+        ${data.projectId ? `<tr><td>Project ID</td><td>${escapeHtml(data.projectId)}</td></tr>` : ''}
         <tr><td>Business</td><td>${escapeHtml(data.businessName || '—')}</td></tr>
         <tr><td>Project type</td><td>${escapeHtml(data.serviceType)}</td></tr>
         <tr><td>Project quote</td><td>${money(data.quoteTotal)}</td></tr>
         <tr><td>Setup fee (included)</td><td>${money(data.setupFee)}</td></tr>
         ${data.estimatedTimeline ? `<tr><td>Timeline</td><td>${escapeHtml(data.estimatedTimeline)}</td></tr>` : ''}
-        <tr><td>Deposit (${Math.round(DEPOSIT_PERCENT * 100)}%, non-refundable)</td><td>${money(data.depositDue)}</td></tr>
+        <tr><td>Project retainer (${Math.round(DEPOSIT_PERCENT * 100)}%)</td><td>${money(data.depositDue)}</td></tr>
+        <tr><td>Retainer terms</td><td>Holds the start date and covers other work set aside. Not refunded once work has started. Up to 25% may be refunded depending on the milestone.</td></tr>
         <tr><td>Balance at handover (${Math.round(BALANCE_PERCENT * 100)}%)</td><td>${money(data.milestoneFinal)}</td></tr>
         <tr><td>Signed by</td><td>${escapeHtml(data.signedFullName)}</td></tr>
       `

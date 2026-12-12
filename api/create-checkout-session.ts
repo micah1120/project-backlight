@@ -29,6 +29,7 @@ type CheckoutBody = {
   amount: number
   receiptId: string
   paymentLabel?: string
+  projectId?: string
 }
 
 function parseBody(body: unknown): CheckoutBody | null {
@@ -57,6 +58,10 @@ function parseBody(body: unknown): CheckoutBody | null {
       typeof data.paymentLabel === 'string'
         ? data.paymentLabel.trim()
         : 'Project payment',
+    projectId:
+      typeof data.projectId === 'string' && data.projectId.trim()
+        ? data.projectId.trim()
+        : undefined,
   }
 }
 
@@ -88,6 +93,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         clientPhone: payload.phone,
         projectTitle: payload.projectTitle,
         paymentLabel: payload.paymentLabel ?? 'Project payment',
+        ...(payload.projectId ? { projectId: payload.projectId } : {}),
       },
       line_items: [
         {

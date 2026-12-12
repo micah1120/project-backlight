@@ -4,16 +4,40 @@ type NotifyOptions = {
   html?: string
 }
 
+export function publicSiteUrl() {
+  const configured = process.env.SITE_URL?.trim().replace(/\/$/, '')
+  if (configured) return configured
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  if (production) {
+    const host = production.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    return `https://${host}`
+  }
+  return 'https://projectbacklight.com'
+}
+
 export async function notifyStudio(options: NotifyOptions) {
-  const apiKey = process.env.RESEND_API_KEY?.trim()
   const to =
     process.env.STUDIO_NOTIFY_EMAIL?.trim() || 'micah@projectbacklight.com'
+  return sendEmail({ ...options, to })
+}
+
+/** Email the client directly. Used for the project ID they need to come back. */
+export async function sendClientEmail(to: string, options: NotifyOptions) {
+  const address = to.trim()
+  if (!address.includes('@')) {
+    return { sent: false as const, reason: 'invalid_email' as const }
+  }
+  return sendEmail({ ...options, to: address })
+}
+
+async function sendEmail(options: NotifyOptions & { to: string }) {
+  const apiKey = process.env.RESEND_API_KEY?.trim()
   const from =
     process.env.STUDIO_EMAIL_FROM?.trim() ||
     'Project Backlight <onboarding@resend.dev>'
 
   if (!apiKey) {
-    console.info('[studio-notify]', options.subject, options.text)
+    console.info('[studio-email]', options.to, options.subject, options.text)
     return { sent: false as const, reason: 'no_resend_key' as const }
   }
 
@@ -25,7 +49,7 @@ export async function notifyStudio(options: NotifyOptions) {
     },
     body: JSON.stringify({
       from,
-      to: [to],
+      to: [options.to],
       subject: options.subject,
       text: options.text,
       html: options.html ?? `<pre style="font-family:system-ui;font-size:14px;white-space:pre-wrap">${escapeHtml(options.text)}</pre>`,
@@ -34,7 +58,7 @@ export async function notifyStudio(options: NotifyOptions) {
 
   if (!response.ok) {
     const body = await response.text()
-    console.error('[studio-notify] resend error', response.status, body)
+    console.error('[studio-email] resend error', response.status, body)
     return { sent: false as const, reason: 'resend_error' as const }
   }
 

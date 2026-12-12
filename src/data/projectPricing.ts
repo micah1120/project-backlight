@@ -28,7 +28,13 @@ export const BASE_PACKAGE_PRICE = WEBSITE_PACKAGE_PRICE
 export const PROJECT_SETUP_FEE = 499
 export const DEPOSIT_PERCENT = 0.5
 export const BALANCE_PERCENT = 0.5
+/** @deprecated The retainer policy replaced a flat non-refundable percent. */
 export const NON_REFUNDABLE_PERCENT = 0.5
+/** Most the studio may return of the retainer after work has started. */
+export const RETAINER_REFUND_CAP_PERCENT = 0.25
+
+export const retainerPolicySummary =
+  'The project retainer is part of the total. It holds your start date and compensates the studio for other work set aside. Once the project has started, none of it is refunded. Up to 25% may be refunded depending on the milestone. If you cancel before any work has started, the retainer is refunded, less time already spent preparing the project.'
 /** @deprecated Mid-milestone billing removed; use BALANCE_PERCENT at handover. */
 export const MILESTONE_MID_PERCENT = 0
 /** @deprecated Use BALANCE_PERCENT */

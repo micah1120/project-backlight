@@ -1,24 +1,22 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 import { backendUnavailable, requirePost } from './http'
-import { lookupClientProject, rowToClientProject } from './studioDb'
+import { getClientProjectById, rowToClientProject } from './studioDb'
 import { isStudioBackendConfigured } from './supabaseAdmin'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requirePost(req, res)) return
   if (!isStudioBackendConfigured()) return backendUnavailable(res)
 
-  const body = req.body as { email?: string; projectTitle?: string }
-  const email = typeof body?.email === 'string' ? body.email.trim() : ''
-  const projectTitle =
-    typeof body?.projectTitle === 'string' ? body.projectTitle.trim() : ''
+  const body = req.body as { id?: string }
+  const id = typeof body?.id === 'string' ? body.id.trim() : ''
 
-  if (!email) {
-    return res.status(400).json({ error: 'Email is required' })
+  if (!/^PB-[A-Z2-9]{8}$/i.test(id)) {
+    return res.status(400).json({ error: 'Project ID is required' })
   }
 
   try {
-    const row = await lookupClientProject(email, projectTitle)
+    const row = await getClientProjectById(id)
     if (!row) {
       return res.status(200).json({ project: null })
     }

@@ -50,6 +50,16 @@ const emptyValues: PaymentValues = {
 
 export type PaymentPreset = Partial<PaymentValues> & {
   paymentLabel?: string
+  quoteTotal?: number
+  amountPaid?: number
+  projectId?: string
+  /** `retainer` collects the amount due to start. `balance` collects what is still owed. */
+  amountKind?: 'balance' | 'retainer'
+}
+
+type AccountBalance = {
+  quoteTotal: number
+  amountPaid: number
 }
 
 type MakePaymentContextValue = {
@@ -86,7 +96,10 @@ function paymentPresetReady(preset?: PaymentPreset) {
 export function MakePaymentProvider({ children }: { children: ReactNode }) {
   const { openClientProjectSearch } = useClientProjectSearch()
   const [open, setOpen] = useState(false)
+  const [balance, setBalance] = useState<AccountBalance | null>(null)
+  const [amountKind, setAmountKind] = useState<'balance' | 'retainer'>('balance')
   const paymentLabelRef = useRef('Project payment')
+  const projectIdRef = useRef('')
   const titleId = useId()
   const form = useForm<PaymentValues>({
     resolver: zodResolver(paymentSchema),
@@ -94,8 +107,22 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
   })
 
   const openPaymentForm = useCallback((preset?: PaymentPreset) => {
-    const { paymentLabel, ...fields } = preset ?? {}
+    const {
+      paymentLabel,
+      quoteTotal,
+      amountPaid,
+      projectId,
+      amountKind: kind,
+      ...fields
+    } = preset ?? {}
     paymentLabelRef.current = paymentLabel?.trim() || 'Project payment'
+    projectIdRef.current = projectId?.trim() || ''
+    setAmountKind(kind === 'retainer' ? 'retainer' : 'balance')
+    setBalance(
+      typeof quoteTotal === 'number'
+        ? { quoteTotal, amountPaid: amountPaid ?? 0 }
+        : null,
+    )
     form.reset({ ...emptyValues, ...fields })
     setOpen(true)
   }, [form])
@@ -145,6 +172,7 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
       projectTitle: values.projectTitle.trim(),
       amount,
       paymentLabel: paymentLabelRef.current,
+      projectId: projectIdRef.current || undefined,
     }
 
     try {
@@ -214,9 +242,9 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
                   Make a payment
                 </h2>
                 <p className="mt-3 text-center text-sm leading-7">
-                  Confirm your project and amount due, then continue to Stripe
-                  for card payment. You can adjust the amount for a milestone or
-                  balance if needed.
+                  Confirm your project and amount, then continue to Stripe. You
+                  can change the amount if you are paying the project retainer
+                  or a later balance.
                 </p>
 
                 <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -290,7 +318,46 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
                     </button>
                   </div>
 
+                  {balance ? (
+                    <div className="mt-6 space-y-1 text-center text-sm text-[#666]">
+                      <p>
+                        Total{' '}
+                        <span className="font-semibold text-black">
+                          {formatUsd(balance.quoteTotal)}
+                        </span>
+                      </p>
+                      <p>
+                        Paid{' '}
+                        <span className="font-semibold text-black">
+                          {formatUsd(balance.amountPaid)}
+                        </span>
+                      </p>
+                      {isPaidUp(balance) ? (
+                        <p className="pt-3 font-display text-2xl font-bold text-black">
+                          Paid up!
+                        </p>
+                      ) : amountKind === 'retainer' ? (
+                        <p>
+                          Owed{' '}
+                          <span className="font-semibold text-black">
+                            {formatUsd(balanceOwed(balance))}
+                          </span>
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+
                   <JumboAmountInput
+                    label={
+                      balance && isPaidUp(balance)
+                        ? 'Amount'
+                        : amountKind === 'retainer'
+                          ? 'Retainer'
+                          : balance
+                            ? 'Owed'
+                            : 'Amount'
+                    }
+                    hideLabel={Boolean(balance && isPaidUp(balance))}
                     value={amount}
                     onChange={onAmountChange}
                     error={form.formState.errors.amount?.message}
@@ -328,19 +395,49 @@ function formatAmountDisplay(value: string) {
   return fraction !== undefined ? `${withCommas}.${fraction}` : withCommas
 }
 
+function balanceOwed(balance: AccountBalance) {
+  return Math.max(
+    0,
+    Math.round((balance.quoteTotal - balance.amountPaid) * 100) / 100,
+  )
+}
+
+function isPaidUp(balance: AccountBalance) {
+  return balanceOwed(balance) <= 0
+}
+
+function formatUsd(amount: number) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}
+
 function JumboAmountInput({
+  label,
+  hideLabel = false,
   value,
   onChange,
   error,
 }: {
+  label: string
+  hideLabel?: boolean
   value: string
   onChange: (raw: string) => void
   error?: string
 }) {
   return (
-    <h3 className="mt-6">
-      <span className="block text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
-        Amount
+    <h3 className={label === 'Amount' && !hideLabel ? 'mt-6' : 'mt-4'}>
+      <span
+        className={
+          hideLabel
+            ? 'sr-only'
+            : 'block text-[11px] font-semibold tracking-[0.16em] text-black uppercase'
+        }
+      >
+        {label}
       </span>
       <div className="relative mt-3 border-b-4 border-black pb-1">
         <span

@@ -55,6 +55,9 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
         <Row label="Email" value={data.email} />
         <Row label="Phone" value={data.phone} />
         <Row label="Project" value={data.projectTitle} />
+        {data.kind === 'agreement' && data.projectId ? (
+          <Row label="Project ID" value={data.projectId} />
+        ) : null}
         {data.kind === 'agreement' ? (
           <>
             {data.businessName ? (
@@ -77,7 +80,7 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
               />
             ) : null}
             <Row
-              label="Deposit (50%, non-refundable)"
+              label="Project retainer (50%)"
               value={money(data.depositDue)}
             />
             <Row

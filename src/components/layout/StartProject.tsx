@@ -22,6 +22,8 @@ import {
   serviceKinds,
   type ServiceType,
 } from '@/data/serviceKinds'
+import { createClientProjectId } from '@/lib/clientProjectId'
+import { rememberClientProject } from '@/lib/clientProjectsDb'
 import {
   deliverProjectInquiry,
   type ProjectInquirySubmission,
@@ -63,6 +65,7 @@ const emptyDraft: Draft = {
   hasWebsite: 'No',
   callDate: '',
   callTime: '',
+  clientProjectId: '',
 }
 
 type StartProjectContextValue = {
@@ -255,8 +258,15 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   const submit = async () => {
     if (!validateStep(4)) return
     const quote = buildProjectQuote(draft.service)
+    const clientProjectId = createClientProjectId()
+    const projectTitle =
+      draft.businessName.trim() ||
+      (draft.name.trim()
+        ? `${draft.name.trim()} — ${draft.service}`
+        : draft.service)
     const payload: ProjectInquirySubmission = {
       ...draft,
+      clientProjectId,
       quoteLineItems: quote.lineItems,
       quoteTotal: quote.total,
       depositDue: quote.depositDue,
@@ -264,6 +274,17 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
       estimatedTimeline: quote.timelineLabel,
       submittedAt: new Date().toISOString(),
     }
+    rememberClientProject({
+      id: clientProjectId,
+      email: draft.email.trim(),
+      projectTitle,
+      quoteTotal: quote.total,
+      name: draft.name.trim(),
+      phone: draft.phone.trim(),
+      businessName: draft.businessName.trim() || undefined,
+      serviceType: draft.service,
+      depositDue: quote.depositDue,
+    })
     await deliverProjectInquiry(payload)
     setOpen(false)
     setStep(0)

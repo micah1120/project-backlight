@@ -123,7 +123,8 @@ function buildIndex(): SiteSearchResult[] {
     title: 'Giving back to our community',
     href: '/community',
     group: 'Community',
-    snippet: 'A free 3–5 page site: home, about, events or news, contact, optional donations',
+    snippet:
+      'Request a discovery call for a free nonprofit site. The studio sends the agreement after confirming the organization.',
     haystack: buildHaystack([
       'community',
       'mission',
@@ -132,6 +133,8 @@ function buildIndex(): SiteSearchResult[] {
       'nonprofit',
       'non-profit',
       'free website',
+      'discovery call',
+      'inquiry',
       'home',
       'about',
       'events',

@@ -6,6 +6,7 @@ import { SiteLayout } from '@/components/layout/SiteLayout'
 import { AboutPage } from '@/pages/AboutPage'
 import { BlogPage } from '@/pages/BlogPage'
 import { CommunityPage } from '@/pages/CommunityPage'
+import { CommunityAgreementPage } from '@/pages/CommunityAgreementPage'
 import { BlogPostPage } from '@/pages/BlogPostPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -38,6 +39,10 @@ function App() {
             <Route path="about" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="community" element={<CommunityPage />} />
+            <Route
+              path="community/agreement"
+              element={<CommunityAgreementPage />}
+            />
             <Route path="quiz" element={<QuizPage />} />
             <Route path="services" element={<ServicesIndexPage />} />
             <Route path="services/:slug" element={<ServiceCategoryPage />} />

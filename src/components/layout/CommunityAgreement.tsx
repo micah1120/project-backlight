@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -140,12 +141,12 @@ export function CommunityAgreementProvider({ children }: { children: ReactNode }
   const [errors, setErrors] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
 
-  const openCommunityAgreement = () => {
+  const openCommunityAgreement = useCallback(() => {
     setDraft(emptyDraft)
     setStep(0)
     setErrors([])
     setOpen(true)
-  }
+  }, [])
 
   const patch = (partial: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...partial }))

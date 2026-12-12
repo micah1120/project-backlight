@@ -1,3 +1,5 @@
+import { createClientProjectId } from '../src/lib/clientProjectId'
+import type { SignedAgreement } from '../src/lib/signedAgreement'
 import { getSupabaseAdmin } from './supabaseAdmin'
 
 export type ClientProjectRow = {
@@ -13,16 +15,13 @@ export type ClientProjectRow = {
   deposit_due: number | null
   estimated_timeline: string | null
   quote_line_items: unknown
+  amount_paid: number | null
+  signed_agreement: unknown
   updated_at: string
 }
 
-function slugId(email: string, projectTitle: string) {
-  const base = `${email}-${projectTitle}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 48)
-  return `proj_${base || 'untitled'}`
+function normalizeProjectId(value: string) {
+  return value.trim().toUpperCase().replace(/\s+/g, '')
 }
 
 export async function insertSubmission(input: {
@@ -51,7 +50,25 @@ export async function insertSubmission(input: {
   return { stored: true as const }
 }
 
+export async function getClientProjectById(id: string) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return null
+
+  const normalized = normalizeProjectId(id)
+  if (!normalized) return null
+
+  const { data, error } = await supabase
+    .from('client_projects')
+    .select('*')
+    .eq('id', normalized)
+    .maybeSingle()
+
+  if (error || !data) return null
+  return data as ClientProjectRow
+}
+
 export async function upsertClientProject(input: {
+  id?: string
   email: string
   projectTitle: string
   quoteTotal: number
@@ -63,29 +80,43 @@ export async function upsertClientProject(input: {
   depositDue?: number
   estimatedTimeline?: string
   quoteLineItems?: unknown[]
+  signedAgreement?: SignedAgreement
 }) {
   const supabase = getSupabaseAdmin()
   if (!supabase) return { stored: false as const }
 
-  const id = slugId(input.email, input.projectTitle)
-  const { error } = await supabase.from('client_projects').upsert(
-    {
-      id,
-      email: input.email.trim(),
-      project_title: input.projectTitle.trim(),
-      quote_total: input.quoteTotal,
-      name: input.name ?? null,
-      phone: input.phone ?? null,
-      business_name: input.businessName ?? null,
-      service_type: input.serviceType ?? null,
-      setup_fee: input.setupFee ?? null,
-      deposit_due: input.depositDue ?? null,
-      estimated_timeline: input.estimatedTimeline ?? null,
-      quote_line_items: input.quoteLineItems ?? [],
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'id' },
-  )
+  const requestedId = input.id ? normalizeProjectId(input.id) : ''
+  const existingById = requestedId
+    ? await getClientProjectById(requestedId)
+    : null
+  const existingByTitle = existingById
+    ? null
+    : await lookupClientProject(input.email, input.projectTitle)
+  const id =
+    existingById?.id ??
+    existingByTitle?.id ??
+    (requestedId || createClientProjectId())
+
+  const row: Record<string, unknown> = {
+    id,
+    email: input.email.trim(),
+    project_title: input.projectTitle.trim(),
+    quote_total: input.quoteTotal,
+    name: input.name ?? null,
+    phone: input.phone ?? null,
+    business_name: input.businessName ?? null,
+    service_type: input.serviceType ?? null,
+    setup_fee: input.setupFee ?? null,
+    deposit_due: input.depositDue ?? null,
+    estimated_timeline: input.estimatedTimeline ?? null,
+    quote_line_items: input.quoteLineItems ?? [],
+    updated_at: new Date().toISOString(),
+  }
+  if (input.signedAgreement) row.signed_agreement = input.signedAgreement
+
+  const { error } = await supabase.from('client_projects').upsert(row, {
+    onConflict: 'id',
+  })
 
   if (error) {
     console.error('[studio-db] upsert client_projects', error)
@@ -126,6 +157,66 @@ export async function recordStripePayment(input: {
   }
 
   return { stored: true as const }
+}
+
+/**
+ * Record a Stripe payment once, then add it to the project's amount paid.
+ * A repeated webhook for the same session does not add the amount again.
+ */
+export async function applyStripePayment(input: {
+  stripeSessionId: string
+  receiptId?: string | null
+  amountCents?: number | null
+  currency?: string
+  clientEmail?: string | null
+  projectTitle?: string | null
+  projectId?: string | null
+  metadata?: Record<string, unknown>
+}) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return { stored: false as const, applied: false as const }
+
+  const { error } = await supabase.from('studio_payments').insert({
+    stripe_session_id: input.stripeSessionId,
+    receipt_id: input.receiptId ?? null,
+    amount_cents: input.amountCents ?? null,
+    currency: input.currency ?? 'usd',
+    client_email: input.clientEmail ?? null,
+    project_title: input.projectTitle ?? null,
+    metadata: input.metadata ?? {},
+  })
+
+  if (error) {
+    if (error.code === '23505') {
+      return { stored: true as const, applied: false as const }
+    }
+    console.error('[studio-db] record payment', error)
+    throw error
+  }
+
+  const projectId = input.projectId?.trim()
+  const amountCents = input.amountCents ?? 0
+  if (projectId && amountCents > 0) {
+    const row = await getClientProjectById(projectId)
+    if (row) {
+      const next =
+        Math.round((Number(row.amount_paid ?? 0) + amountCents / 100) * 100) /
+        100
+      const { error: paidError } = await supabase
+        .from('client_projects')
+        .update({
+          amount_paid: next,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', row.id)
+      if (paidError) {
+        console.error('[studio-db] add amount paid', paidError)
+        throw paidError
+      }
+    }
+  }
+
+  return { stored: true as const, applied: true as const }
 }
 
 export async function listClientProjects(limit = 100) {
@@ -194,6 +285,26 @@ export function rowToClientProject(row: ClientProjectRow) {
     serviceType: row.service_type ?? undefined,
     depositDue:
       row.deposit_due != null ? Number(row.deposit_due) : undefined,
+    amountPaid:
+      row.amount_paid != null ? Number(row.amount_paid) : 0,
+    signedAgreement: signedAgreementFromRow(row.signed_agreement),
     updatedAt: row.updated_at?.slice(0, 10),
+  }
+}
+
+function signedAgreementFromRow(value: unknown): SignedAgreement | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const row = value as Partial<SignedAgreement>
+  if (!row.signedAt || !row.signedFullName || !row.receiptId) return undefined
+  return {
+    signedAt: row.signedAt,
+    signedFullName: row.signedFullName,
+    receiptId: row.receiptId,
+    signatureDataUrl: row.signatureDataUrl,
+    setupFee: Number(row.setupFee) || 0,
+    estimatedTimeline: row.estimatedTimeline || '',
+    quoteLineItems: Array.isArray(row.quoteLineItems) ? row.quoteLineItems : [],
+    carePlanName: row.carePlanName || '',
+    carePlanMonthly: Number(row.carePlanMonthly) || 0,
   }
 }
