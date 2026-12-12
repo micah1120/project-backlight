@@ -1,5 +1,8 @@
+import { ExternalLink } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 
+import { PageBanner } from '@/components/layout/PageBanner'
+import { CaseStudyStack } from '@/components/portfolio/CaseStudyStack'
 import { projects } from '@/data/studio'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -30,13 +33,32 @@ export function PortfolioDetailsPage() {
   ]
 
   return (
-    <article className="mx-auto max-w-6xl px-6 py-12 md:py-16">
-      <p className="font-display text-sm font-bold tracking-[0.2em] text-black uppercase">
-        {project.discipline}
-      </p>
-      <h1 className="font-heading mt-3 text-4xl text-black md:text-5xl">
-        {project.title}
-      </h1>
+    <>
+      <PageBanner eyebrow={project.discipline} title={project.title} />
+      <article className="mx-auto max-w-6xl px-6 py-10 md:py-14">
+      {project.websiteUrl ? (
+        <a
+          href={project.websiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold tracking-[0.14em] text-black uppercase underline underline-offset-4 transition-colors hover:text-[#7a7a7a]"
+        >
+          Visit site
+          <ExternalLink className="size-3.5" strokeWidth={1.75} aria-hidden />
+        </a>
+      ) : null}
+      {project.stack?.length ? (
+        <div className="mt-8">
+          <p className="font-display text-xs font-bold tracking-[0.2em] text-black uppercase">
+            Built with
+          </p>
+          <CaseStudyStack
+            align="start"
+            className="mt-3"
+            pillClassName="border-black font-semibold text-black"
+          />
+        </div>
+      ) : null}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-16">
         <dl className="space-y-6">
@@ -77,6 +99,7 @@ export function PortfolioDetailsPage() {
           </Link>
         </p>
       </div>
-    </article>
+      </article>
+    </>
   )
 }

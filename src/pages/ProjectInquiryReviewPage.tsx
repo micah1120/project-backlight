@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 
+import { PageBanner } from '@/components/layout/PageBanner'
 import { useClientAgreement } from '@/components/layout/ClientAgreement'
 import { useScheduleCall } from '@/components/layout/ScheduleCall'
 import { getCarePlan } from '@/data/carePlans'
@@ -100,14 +101,10 @@ export function ProjectInquiryReviewPage() {
   }
 
   return (
-    <section className="mx-auto max-w-3xl px-6 py-16 md:py-24">
-      <p className="text-center text-sm font-semibold tracking-[0.18em] text-[#7a7a7a] uppercase">
-        Build your quote
-      </p>
-      <h1 className="font-heading mt-3 text-center text-4xl text-black md:text-5xl">
-        Project inquiry
-      </h1>
-      <p className="mt-4 text-center text-sm leading-7">
+    <>
+      <PageBanner eyebrow="Build your quote" title="Project inquiry" />
+      <section className="mx-auto max-w-3xl px-6 pt-10 pb-16 md:pt-14 md:pb-24">
+      <p className="text-center text-sm leading-7">
         Review your one-time estimate and after-launch plan. You&apos;ll own
         Vercel and Supabase on handoff unless you chose a care plan. Sign the
         agreement and pay the project retainer to reserve your start date.
@@ -198,6 +195,7 @@ export function ProjectInquiryReviewPage() {
           Back home
         </Link>
       </div>
-    </section>
+      </section>
+    </>
   )
 }

@@ -1,6 +1,7 @@
 import type { ServiceType } from '@/data/serviceKinds'
 import { formatUsd } from '@/data/projectPricing'
 import type { QuoteLineItem } from '@/data/projectPricing'
+import type { WebsiteQuizSnapshot } from '@/lib/websiteQuiz'
 
 export type ScheduleCallQuoteSnapshot = {
   service: ServiceType
@@ -19,6 +20,7 @@ export type ScheduleCallPayload = {
   time: string
   question: string
   quote?: ScheduleCallQuoteSnapshot
+  quiz?: WebsiteQuizSnapshot
 }
 
 export function buildScheduleQuestionFromQuote(
@@ -34,10 +36,25 @@ export function buildScheduleQuestionFromQuote(
 
 export async function submitScheduleCallRequest(
   payload: ScheduleCallPayload,
-): Promise<{ ok: true; pendingDelivery: true }> {
-  if (import.meta.env.DEV) {
-    console.info('[schedule-call] delivery pending integration', payload)
+): Promise<{ ok: true; stored: boolean }> {
+  try {
+    const response = await fetch('/api/submit-schedule-call', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    if (response.status === 503) {
+      if (import.meta.env.DEV) {
+        console.info('[schedule-call] backend not configured', payload)
+      }
+      return { ok: true, stored: false }
+    }
+    if (!response.ok) throw new Error('Could not save call request')
+    return { ok: true, stored: true }
+  } catch (error) {
+    if (import.meta.env.DEV) {
+      console.warn('[schedule-call] submit failed', error, payload)
+    }
+    return { ok: true, stored: false }
   }
-  await new Promise((resolve) => setTimeout(resolve, 200))
-  return { ok: true, pendingDelivery: true }
 }

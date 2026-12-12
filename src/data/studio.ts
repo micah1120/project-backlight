@@ -6,13 +6,16 @@ export type HeroSlide = {
   title: string
   description: string
   image: string
-  cta: { label: string; href: string }
+  cta: { label: string; href?: string; action?: 'statement' | 'how-it-works' }
   highlight?: string
   /** Lighter gradient so dark photos keep readable copy without a heavy wash. */
   tone?: 'bright'
   /** Optional `background-position` for bg-cover (e.g. dim studio heroes). */
   backgroundPosition?: string
 }
+
+const communityGivebackBlurb =
+  'As a community-backed and based project, 2% of every paid project goes to a charity of your choice. Qualifying nonprofits get a site at no cost.'
 
 export const slides: HeroSlide[] = [
   {
@@ -23,7 +26,7 @@ export const slides: HeroSlide[] = [
       'Built with up-to-date web technologies and best coding practices for speed, reliability, and longevity—not a template you replace in a year.',
     image: '/hero/studio-hero.jpg?v=18',
     backgroundPosition: 'center center',
-    cta: { label: 'Start a project', href: '/contact' },
+    cta: { label: 'Learn more', action: 'statement' },
   },
   {
     eyebrow: 'easy to manage',
@@ -32,22 +35,22 @@ export const slides: HeroSlide[] = [
       'We hand you a clear dashboard to edit pages, swap photos, and publish updates. No developer on speed dial for every small change.',
     image: '/hero/office.jpg?v=10',
     backgroundPosition: 'center 45%',
-    cta: { label: 'Start a conversation', href: '/contact' },
+    cta: { label: 'How it works', action: 'how-it-works' },
   },
   {
     eyebrow: 'our mission',
     title: 'Giving back to our community',
-    description:
-      'Every paying website client sends 2% of their project to a charity or cause they choose. Qualifying nonprofits can also get a free 3–5 page site — home, about, events or news, contact, and donations if you need them.',
+    description: communityGivebackBlurb,
     image: '/hero/community.jpg?v=2',
     cta: { label: 'Learn more', href: '/community' },
   },
 ] as const
 
 export const studioStatementSection = {
-  eyebrow: 'Based in Sonoma County · Community impact',
+  eyebrow: 'Based in Sonoma County · Positive community impact',
   body:
-    'Project Backlight crafts custom web apps for clients nearby and well beyond. As a community-backed and based project, 2% of every paid project goes to a charity of your choice. Qualifying nonprofits get a site at no cost.',
+    'Project Backlight crafts custom web apps for clients nearby and well beyond. A website publishes pages. A web app does the work those pages need: editing content, taking bookings, and collecting payment without a developer on every change. It stays fast, stays in your hands, and lasts longer than a template you replace.',
+  community: communityGivebackBlurb,
 } as const
 
 export const portfolioComingSoon = {
@@ -56,8 +59,8 @@ export const portfolioComingSoon = {
   body: 'More client case studies are being assembled.',
 } as const
 
-/** Indexed for site search; keep in sync with `studioStatementSection.body`. */
-export const studioStatement = studioStatementSection.body
+/** Indexed for site search; keep in sync with `studioStatementSection`. */
+export const studioStatement = `${studioStatementSection.body} ${studioStatementSection.community}`
 
 /** Home give-back popup; clients pick the cause we contribute to. */
 export const givingPledge = {
@@ -106,7 +109,21 @@ export type Project = {
   team: string
   services: string
   summary: string
+  /** Live client site, when published. */
+  websiteUrl?: string
+  /** Development stack shown on live case studies. */
+  stack?: string[]
 }
+
+export const caseStudyStackLayers = {
+  Frontend: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
+  Backend: ['Supabase', 'Vercel'],
+} as const
+
+const caseStudyStack = [
+  ...caseStudyStackLayers.Frontend,
+  ...caseStudyStackLayers.Backend,
+]
 
 export const projects: Project[] = [
   {
@@ -121,6 +138,8 @@ export const projects: Project[] = [
     date: '2025',
     team: 'Micah — Design & development',
     services: 'Organization site, Member flows, Responsive design',
+    websiteUrl: 'https://acfchefsofsanfrancisco.org/',
+    stack: caseStudyStack,
     summary:
       'A chapter site for chefs in San Francisco: membership, events, and chapter contact on a hero that grounds the brand in the city.',
   },
@@ -136,6 +155,8 @@ export const projects: Project[] = [
     date: '2025',
     team: 'Micah — Design & development',
     services: 'Brand site, Booking, Mobile-first layout',
+    websiteUrl: 'https://www.chefabbie.com/',
+    stack: caseStudyStack,
     summary:
       'A personal chef brand with a bold portrait-led home, clear booking path, and a sidebar navigation pattern that works on phone and desktop.',
   },
@@ -151,6 +172,8 @@ export const projects: Project[] = [
     date: '2025',
     team: 'Micah — Design & development',
     services: 'Service site, Quote form, Local SEO structure',
+    websiteUrl: 'https://www.sandkwindowcleaning.com/',
+    stack: caseStudyStack,
     summary:
       'A Sonoma County cleaning company site with quote capture, service picker, and a mobile layout built for calls and bookings in the field.',
   },
@@ -166,6 +189,8 @@ export const projects: Project[] = [
     date: '2025',
     team: 'Micah — Design & development',
     services: 'Service site, Booking, Local pages',
+    websiteUrl: 'https://www.sonomawindowcleaning.com/',
+    stack: caseStudyStack,
     summary:
       'A Sonoma County window and gutter site with a clear booking path, service chips, and a homepage built around the work itself.',
   },

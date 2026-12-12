@@ -9,10 +9,10 @@ import {
   Landmark,
   LineChart,
   MapPin,
+  MessageSquare,
   Receipt,
   ShoppingBag,
   ShoppingCart,
-  Store,
   Truck,
   UtensilsCrossed,
   Users,
@@ -108,67 +108,57 @@ const shared = {
     id: 'stripe-payments',
     label: 'Payment integration',
     description: 'Stripe checkout for deposits, invoices, or simple product sales.',
-    price: 950,
+    price: 795,
     icon: CreditCard,
   },
   booking: {
     id: 'online-booking',
     label: 'Online booking',
     description: 'Clients pick a time; confirmations by email.',
-    price: 1150,
+    price: 950,
     icon: CalendarClock,
   },
   quoteTool: {
     id: 'quote-estimate',
     label: 'Quote & estimate tool',
     description: 'Structured request forms with totals and email routing.',
-    price: 850,
+    price: 695,
     icon: FileSpreadsheet,
   },
   cmsBlog: {
     id: 'blog-cms',
-    label: 'Blog & CMS',
-    description: 'Post updates and edit key pages without calling the studio.',
-    price: 700,
+    label: 'Blog & news',
+    description:
+      'A dedicated news/blog section beyond the pages and CMS already in your package.',
+    price: 595,
     icon: Globe,
   },
   seo: {
     id: 'seo-advanced',
     label: 'Advanced SEO package',
     description: 'Metadata, sitemap, indexing, and on-page SEO pass.',
-    price: 600,
+    price: 495,
     icon: LineChart,
   },
   analytics: {
     id: 'analytics',
     label: 'Analytics dashboard',
     description: 'Simple traffic and conversion reporting after launch.',
-    price: 500,
+    price: 425,
     icon: LineChart,
   },
   extraPages: {
     id: 'extra-pages',
     label: 'Extra page views (2)',
     description: 'Two additional designed routes beyond the five-view base.',
-    price: 400,
+    price: 350,
     icon: Globe,
   },
 } satisfies Record<string, ProjectAddOn>
 
 /** Up to four focused add-ons per vertical — extras available on the call. */
 export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
-  Freelancer: [
-    shared.booking,
-    shared.stripePayments,
-    shared.quoteTool,
-    {
-      id: 'portfolio-gallery',
-      label: 'Portfolio gallery',
-      description: 'Work samples with categories and lightbox.',
-      price: 650,
-      icon: Store,
-    },
-  ],
+  Freelancer: [shared.booking, shared.stripePayments, shared.quoteTool],
   'Skill & Trade': [
     shared.booking,
     shared.quoteTool,
@@ -177,7 +167,7 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'service-area-map',
       label: 'Service area map',
       description: 'Show where you work — map or ZIP check.',
-      price: 500,
+      price: 425,
       icon: MapPin,
     },
   ],
@@ -186,14 +176,14 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'appointment-scheduling',
       label: 'Appointments',
       description: 'Calendars, buffers, and reschedule links.',
-      price: 1400,
+      price: 1150,
       icon: CalendarClock,
     },
     {
       id: 'intake-forms',
       label: 'Client intake',
       description: 'Questionnaires before the first meeting.',
-      price: 700,
+      price: 595,
       icon: Receipt,
     },
     shared.stripePayments,
@@ -201,7 +191,7 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'team-directory',
       label: 'Team directory',
       description: 'Bios and booking links per person.',
-      price: 500,
+      price: 425,
       icon: Users,
     },
   ],
@@ -212,14 +202,14 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       label: 'Product catalog & admin',
       description:
         'Up to 15 SKUs, variants, and a dashboard you use to manage products.',
-      price: 800,
+      price: 675,
       icon: ShoppingBag,
     },
     {
       id: 'shipping-integrations',
       label: 'Shipping',
       description: 'Rates and labels for small-catalog orders (e.g. Shippo).',
-      price: 1200,
+      price: 995,
       icon: Truck,
     },
     shared.analytics,
@@ -229,14 +219,14 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'online-ordering',
       label: 'Online ordering',
       description: 'Menu cart and kitchen handoff.',
-      price: 2200,
+      price: 1795,
       icon: ShoppingCart,
     },
     {
       id: 'table-reservations',
       label: 'Reservations',
       description: 'Party size, times, and confirmations.',
-      price: 1200,
+      price: 995,
       icon: UtensilsCrossed,
     },
     shared.stripePayments,
@@ -244,8 +234,32 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'menu-cms',
       label: 'Menu CMS',
       description: 'Update menus without redeploying.',
-      price: 600,
+      price: 495,
       icon: UtensilsCrossed,
+    },
+    {
+      id: 'pickup-locations',
+      label: 'Pickup & delivery zones',
+      description:
+        'Pickup vs. delivery at checkout, ZIP or radius fees, and minimums you control.',
+      price: 895,
+      icon: Truck,
+    },
+    {
+      id: 'sms-job-alerts',
+      label: 'SMS order alerts',
+      description:
+        'Texts when orders land (kitchen) and confirmations for guests. Client pays Twilio usage.',
+      price: 695,
+      icon: MessageSquare,
+    },
+    {
+      id: 'delivery-integration',
+      label: 'Third-party delivery handoff',
+      description:
+        'DoorDash Drive (or similar) when the merchant account is approved — not in-house drivers.',
+      price: 1495,
+      icon: Truck,
     },
   ],
   'Health & Wellness': [
@@ -253,14 +267,14 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'appointment-scheduling',
       label: 'Appointments',
       description: 'Sessions and classes with confirmations.',
-      price: 1400,
+      price: 1150,
       icon: CalendarClock,
     },
     {
       id: 'intake-forms',
       label: 'Client intake',
       description: 'Pre-visit forms and waivers.',
-      price: 700,
+      price: 595,
       icon: HeartPulse,
     },
     shared.stripePayments,
@@ -268,7 +282,7 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'team-directory',
       label: 'Provider directory',
       description: 'Practitioner bios and booking links.',
-      price: 500,
+      price: 425,
       icon: Users,
     },
   ],
@@ -277,14 +291,14 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'events-calendar',
       label: 'Events & news',
       description: 'Programs and announcements you can publish.',
-      price: 750,
+      price: 625,
       icon: Landmark,
     },
     {
       id: 'membership-donations',
       label: 'Dues & donations',
       description: 'Stripe for gifts and simple recurring support.',
-      price: 1100,
+      price: 895,
       icon: HandCoins,
     },
     shared.stripePayments,
@@ -292,7 +306,7 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'member-directory',
       label: 'Member directory',
       description: 'Searchable listings with agreed fields.',
-      price: 900,
+      price: 750,
       icon: Users,
     },
   ],
@@ -301,14 +315,14 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'property-listings',
       label: 'Listings CMS',
       description: 'Properties with photos and inquiry forms.',
-      price: 1200,
+      price: 995,
       icon: Home,
     },
     {
       id: 'lead-routing',
       label: 'Lead routing',
       description: 'Buyer/seller inquiries to the right inbox.',
-      price: 550,
+      price: 450,
       icon: Receipt,
     },
     shared.quoteTool,
@@ -320,7 +334,7 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'table-reservations',
       label: 'Reservations',
       description: 'Tastings, tables, or stays with email confirms.',
-      price: 1200,
+      price: 995,
       icon: CalendarClock,
     },
     shared.stripePayments,
@@ -328,7 +342,7 @@ export const serviceAddOns: Record<ServiceType, ProjectAddOn[]> = {
       id: 'private-events-quote',
       label: 'Private events',
       description: 'Tours, buyouts, and package inquiries.',
-      price: 1000,
+      price: 825,
       icon: FileSpreadsheet,
     },
   ],
@@ -419,6 +433,48 @@ export function getIncludedAddOns(service: ServiceType): ProjectAddOn[] {
     .filter((item): item is ProjectAddOn => item != null)
 }
 
+/** Cross-studio upgrades (base package already includes a page CMS — see website-package scope). */
+const commonOptionalAddOns: ProjectAddOn[] = [
+  shared.seo,
+  shared.analytics,
+  shared.extraPages,
+]
+
+/** Optional add-ons for marketing — vertical-specific first, then common studio upgrades. */
+export function getOptionalAddOnsForService(service: ServiceType): ProjectAddOn[] {
+  const includedIds = new Set(getRecommendedBundle(service).addOnIds)
+  const seen = new Set<string>()
+  const result: ProjectAddOn[] = []
+
+  const push = (addon: ProjectAddOn) => {
+    if (includedIds.has(addon.id) || seen.has(addon.id)) return
+    seen.add(addon.id)
+    result.push(addon)
+  }
+
+  for (const addon of getAddOnsForService(service)) push(addon)
+  for (const addon of commonOptionalAddOns) push(addon)
+
+  return result.slice(0, 7)
+}
+
+const addOnCatalogById = (() => {
+  const map = new Map<string, ProjectAddOn>()
+  const register = (addon: ProjectAddOn) => {
+    if (!map.has(addon.id)) map.set(addon.id, addon)
+  }
+  for (const list of Object.values(serviceAddOns)) {
+    for (const addon of list) register(addon)
+  }
+  for (const addon of commonOptionalAddOns) register(addon)
+  for (const addon of Object.values(shared)) register(addon)
+  return map
+})()
+
+export function findAddOnById(id: string): ProjectAddOn | undefined {
+  return addOnCatalogById.get(id)
+}
+
 function roundMoney(value: number) {
   return Math.round(value * 100) / 100
 }
@@ -429,10 +485,22 @@ function estimateTimeline(tier: PriceTier): string {
   return '2–3 weeks'
 }
 
-export function buildProjectQuote(service: ServiceType): ProjectQuote {
+export type BuildProjectQuoteOptions = {
+  /** Optional upgrades selected on the service page (not part of the base bundle). */
+  optionalAddOnIds?: string[]
+}
+
+export function buildProjectQuote(
+  service: ServiceType,
+  options?: BuildProjectQuoteOptions,
+): ProjectQuote {
   const bundle = getRecommendedBundle(service)
   const packagePrice = packagePriceFor(service)
-  const selectedAddOnIds = [...bundle.addOnIds]
+  const bundleIdSet = new Set(bundle.addOnIds)
+  const optionalAddOnIds = (options?.optionalAddOnIds ?? []).filter(
+    (id) => !bundleIdSet.has(id),
+  )
+  const selectedAddOnIds = [...bundle.addOnIds, ...optionalAddOnIds]
 
   const lineItems: QuoteLineItem[] = [
     {
@@ -447,7 +515,19 @@ export function buildProjectQuote(service: ServiceType): ProjectQuote {
     },
   ]
 
-  const projectSubtotal = packagePrice
+  let optionalSubtotal = 0
+  for (const id of optionalAddOnIds) {
+    const addon = findAddOnById(id)
+    if (!addon) continue
+    optionalSubtotal += addon.price
+    lineItems.push({
+      id: addon.id,
+      label: `Add-on — ${addon.label}`,
+      price: addon.price,
+    })
+  }
+
+  const projectSubtotal = packagePrice + optionalSubtotal
   const total = projectSubtotal + PROJECT_SETUP_FEE
 
   const depositDue = roundMoney(total * DEPOSIT_PERCENT)
@@ -468,6 +548,14 @@ export function buildProjectQuote(service: ServiceType): ProjectQuote {
     timelineLabel: estimateTimeline(getServiceTier(service)),
     selectedAddOnIds,
   }
+}
+
+export function optionalAddOnIdsFromSelection(
+  service: ServiceType,
+  selectedAddOnIds: string[],
+): string[] {
+  const bundleIdSet = new Set(getRecommendedBundle(service).addOnIds)
+  return selectedAddOnIds.filter((id) => !bundleIdSet.has(id))
 }
 
 export function formatUsd(amount: number) {

@@ -30,7 +30,6 @@ export function CommunityAgreementPage() {
       <PageBanner
         eyebrow="Community program"
         title="Community website agreement"
-        variant="inverse"
       />
       <section className="mx-auto max-w-3xl space-y-6 px-6 py-16 text-base leading-8 md:py-20">
         <p>

@@ -11,6 +11,8 @@ import { BlogPostPage } from '@/pages/BlogPostPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { HomePage } from '@/pages/HomePage'
+import { CmsDemoPage } from '@/pages/CmsDemoPage'
+import { CmsPortalPage } from '@/pages/CmsPortalPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PortfolioDetailsPage } from '@/pages/PortfolioDetailsPage'
@@ -32,7 +34,9 @@ function App() {
     <ErrorBoundary>
       <BrowserRouter>
         <Routes>
+          <Route path="portal" element={<CmsPortalPage />} />
           <Route element={<SiteLayout />}>
+            <Route path="cms-demo" element={<CmsDemoPage />} />
             <Route index element={<HomePage />} />
             <Route path="portfolio" element={<PortfolioPage />} />
             <Route path="portfolio/:slug" element={<PortfolioDetailsPage />} />

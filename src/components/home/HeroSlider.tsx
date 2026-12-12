@@ -6,6 +6,8 @@ import {
 } from 'react'
 import { Link } from 'react-router-dom'
 
+import { HowItWorksModal } from '@/components/home/HowItWorksModal'
+import { StudioStatementModal } from '@/components/home/StudioStatementModal'
 import { slides } from '@/data/studio'
 import { cn } from '@/lib/utils'
 
@@ -14,9 +16,15 @@ const WHEEL_STEP_COOLDOWN_MS = 450
 const WHEEL_GESTURE_END_MS = 140
 const WHEEL_DELTA_COMMIT = 36
 const AUTOPLAY_MS = 5500
+const HERO_EYEBROW_DELAY_MS = 0
+const HERO_TITLE_DELAY_MS = 90
+const HERO_CTA_DELAY_MS = 200
+const HERO_SUBTEXT_DELAY_MS = 360
 
 export function HeroSlider() {
   const [index, setIndex] = useState(0)
+  const [statementOpen, setStatementOpen] = useState(false)
+  const [howOpen, setHowOpen] = useState(false)
   const carouselRef = useRef<HTMLDivElement>(null)
   const userTookOver = useRef(false)
   const blockedLinkClick = useRef(false)
@@ -28,6 +36,9 @@ export function HeroSlider() {
   const wheelAccumX = useRef(0)
   const wheelGestureTimer = useRef<number | null>(null)
   const wheelLocked = useRef(false)
+
+  const closeStatement = useCallback(() => setStatementOpen(false), [])
+  const closeHow = useCallback(() => setHowOpen(false), [])
 
   const step = useCallback((direction: 1 | -1, fromUser: boolean) => {
     if (fromUser) {
@@ -213,50 +224,70 @@ export function HeroSlider() {
               aria-hidden={!active}
             >
               <span
-                className={cn(
-                  'absolute inset-0 bg-gradient-to-t',
-                  slide.tone === 'bright'
-                    ? 'from-black/36 via-black/10 to-white/25'
-                    : 'from-black/52 via-black/18 to-transparent',
-                )}
+                aria-hidden
+                className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_top,rgba(0,0,0,0.7)_0%,rgba(0,0,0,0.62)_36%,rgba(0,0,0,0.48)_50%,rgba(0,0,0,0.16)_66%,transparent_78%)]"
               />
               {active ? (
                 <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-14 text-left text-white sm:px-10 sm:pb-16 md:px-14">
-                  <div className="max-w-md sm:max-w-lg">
+                  <div key={slideIndex} className="max-w-md sm:max-w-lg">
                     {slide.highlight ? (
-                      <h2 className="hero-slide-title font-heading text-[28px] leading-[1.12] text-balance sm:text-4xl md:text-[42px]">
+                      <h2
+                        className="hero-slide-title font-heading text-[28px] leading-[1.12] text-balance sm:text-4xl md:text-[42px]"
+                        style={{ animationDelay: `${HERO_TITLE_DELAY_MS}ms` }}
+                      >
                         {slide.highlight}
                       </h2>
                     ) : (
                       <>
                         {slide.eyebrow ? (
-                          <p className="hero-slide-title mb-3 text-sm tracking-[8px] uppercase sm:mb-4 sm:text-base sm:tracking-[12px]">
+                          <p
+                            className="hero-slide-title mb-3 text-sm tracking-[8px] uppercase sm:mb-4 sm:text-base sm:tracking-[12px]"
+                            style={{ animationDelay: `${HERO_EYEBROW_DELAY_MS}ms` }}
+                          >
                             {slide.eyebrow}
                           </p>
                         ) : null}
-                        <h2 className="hero-slide-title font-heading text-[26px] leading-[1.15] sm:text-4xl md:text-[40px] lg:text-5xl">
+                        <h2
+                          className="hero-slide-title font-heading text-[26px] leading-[1.15] sm:text-4xl md:text-[40px] lg:text-5xl"
+                          style={{ animationDelay: `${HERO_TITLE_DELAY_MS}ms` }}
+                        >
                           {slide.title}
                         </h2>
                       </>
                     )}
                     <p
                       className="hero-slide-rise mt-3 text-sm leading-relaxed text-white/88 sm:mt-4"
-                      style={{ animationDelay: '160ms' }}
+                      style={{ animationDelay: `${HERO_SUBTEXT_DELAY_MS}ms` }}
                     >
                       {slide.description}
                     </p>
-                    <Link
-                      to={slide.cta.href}
-                      onClick={(event) => {
-                        if (blockedLinkClick.current) {
-                          event.preventDefault()
-                        }
-                      }}
-                      className="hero-slide-rise mt-5 inline-block text-sm font-semibold tracking-[0.12em] uppercase underline underline-offset-4 sm:text-base"
-                      style={{ animationDelay: '320ms' }}
-                    >
-                      {slide.cta.label}
-                    </Link>
+                    {slide.cta.action ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (blockedLinkClick.current) return
+                          if (slide.cta.action === 'statement') setStatementOpen(true)
+                          if (slide.cta.action === 'how-it-works') setHowOpen(true)
+                        }}
+                        className="hero-slide-rise mt-5 inline-block cursor-pointer bg-transparent p-0 text-sm font-semibold tracking-[0.12em] text-white uppercase underline underline-offset-4 sm:text-base"
+                        style={{ animationDelay: `${HERO_CTA_DELAY_MS}ms` }}
+                      >
+                        {slide.cta.label}
+                      </button>
+                    ) : (
+                      <Link
+                        to={slide.cta.href ?? '/contact'}
+                        onClick={(event) => {
+                          if (blockedLinkClick.current) {
+                            event.preventDefault()
+                          }
+                        }}
+                        className="hero-slide-rise mt-5 inline-block text-sm font-semibold tracking-[0.12em] uppercase underline underline-offset-4 sm:text-base"
+                        style={{ animationDelay: `${HERO_CTA_DELAY_MS}ms` }}
+                      >
+                        {slide.cta.label}
+                      </Link>
+                    )}
                   </div>
                 </div>
               ) : null}
@@ -290,6 +321,8 @@ export function HeroSlider() {
           })}
         </div>
       </div>
+      <StudioStatementModal open={statementOpen} onClose={closeStatement} />
+      <HowItWorksModal open={howOpen} onClose={closeHow} />
     </section>
   )
 }

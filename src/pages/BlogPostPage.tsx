@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 
+import { PageBanner } from '@/components/layout/PageBanner'
 import { posts } from '@/data/studio'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -20,23 +21,11 @@ export function BlogPostPage() {
   }
 
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12 md:py-16">
+    <>
+      <PageBanner eyebrow="Journal" title={post.title} />
+      <article className="mx-auto max-w-3xl px-6 py-10 md:py-14">
       <img src={post.image} alt="" className="aspect-[16/9] w-full object-cover" />
-      <p className="mt-8 text-xs tracking-wide text-[#999] uppercase">
-        <Link to="/" className="hover:text-black">
-          Home
-        </Link>
-        {' > '}
-        <Link to="/blog" className="hover:text-black">
-          Journal
-        </Link>
-        {' > '}
-        {post.title}
-      </p>
-      <h1 className="font-heading mt-4 text-4xl leading-tight text-black md:text-5xl">
-        {post.title}
-      </h1>
-      <p className="mt-4 text-sm text-[#999]">
+      <p className="mt-8 text-sm text-[#999]">
         {post.date} | {post.author} | {post.category}
       </p>
       <div className="mt-8 space-y-5 text-base leading-8 text-[#444]">
@@ -48,6 +37,7 @@ export function BlogPostPage() {
         Tags:{' '}
         <span className="text-[#666]">{post.tags}</span>
       </p>
-    </article>
+      </article>
+    </>
   )
 }

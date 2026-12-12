@@ -4,6 +4,43 @@ import { Link, useNavigate } from 'react-router-dom'
 import { searchSite } from '@/lib/siteSearch'
 import { cn } from '@/lib/utils'
 
+const PLACEHOLDER = 'Search the site'
+const CHAR_STEP_MS = 55
+
+function SearchPlaceholder() {
+  let index = 0
+  return PLACEHOLDER.split(' ').map((word, wordIndex) => {
+    const chars = [...word].map((char) => {
+      const delay = index * CHAR_STEP_MS
+      index += 1
+      return (
+        <span
+          key={`${wordIndex}-${delay}`}
+          className="title-char"
+          style={{ animationDelay: `${delay}ms` }}
+          aria-hidden
+        >
+          {char}
+        </span>
+      )
+    })
+    index += 1
+    return (
+      <span key={word} className="title-word">
+        {chars}
+      </span>
+    )
+  })
+}
+
+function SearchPrompt() {
+  return (
+    <span className="inline-flex items-baseline gap-[0.28em]">
+      <SearchPlaceholder />
+    </span>
+  )
+}
+
 type SearchOverlayProps = {
   open: boolean
   onClose: () => void
@@ -98,17 +135,27 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
           goTo(`/portfolio?q=${encodeURIComponent(value)}`)
         }}
       >
-        <input
-          ref={inputRef}
-          type="search"
-          name="q"
-          placeholder="Search the site"
-          aria-label="Search the site"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          autoComplete="off"
-          className="w-full border-0 border-b-[5px] border-white bg-transparent py-2 text-center text-3xl text-white outline-none placeholder:text-white/50 sm:text-5xl md:text-6xl"
-        />
+        <div className="relative">
+          <input
+            ref={inputRef}
+            type="search"
+            name="q"
+            placeholder=""
+            aria-label="Search the site"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoComplete="off"
+            className="w-full border-0 border-b-[5px] border-white bg-transparent py-2 text-center text-3xl text-white outline-none sm:text-5xl md:text-6xl"
+          />
+          {open && query.length === 0 ? (
+            <span
+              aria-hidden
+              className="search-placeholder pointer-events-none absolute inset-0 flex items-center justify-center text-3xl text-white/50 sm:text-5xl md:text-6xl"
+            >
+              <SearchPrompt />
+            </span>
+          ) : null}
+        </div>
 
         <div className="mt-10 min-h-[120px]">
           {debounced.trim() && results.length === 0 ? (

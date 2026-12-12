@@ -169,7 +169,7 @@ function buildIndex(): SiteSearchResult[] {
 
   items.push({
     id: 'services-index',
-    title: 'Website categories',
+    title: 'Find Your Package',
     href: '/services',
     group: 'Service',
     snippet: 'Freelancer, shops, food, organizations, and more',
@@ -216,6 +216,7 @@ function buildIndex(): SiteSearchResult[] {
         project.discipline,
         project.services,
         project.summary,
+        ...(project.stack ?? []),
         project.team,
         ...project.categories,
       ]),

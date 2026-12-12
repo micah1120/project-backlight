@@ -4,7 +4,7 @@ import { getIncludedAddOns } from '@/data/projectPricing'
 
 export const ADD_ON_SCOPE_BY_ID: Record<string, string> = {
   'website-package':
-    'Up to five designed views/routes in React, responsive layout, CMS or client portal, contact/lead capture, launch on Vercel, and the features listed below for your business type.',
+    'Up to five designed views/routes in React, responsive layout, CMS or client portal, photo galleries with lightbox on agreed pages, contact/lead capture, launch on Vercel, and the features listed below for your business type.',
   'base-package':
     'Up to five designed views/routes in React, responsive layout, contact/lead capture, launch on Vercel, and handoff documentation.',
   'setup-fee':
@@ -16,7 +16,7 @@ export const ADD_ON_SCOPE_BY_ID: Record<string, string> = {
   'quote-estimate':
     'Structured estimate request forms with email routing and studio-configured field sets; not a full accounting/ERP system.',
   'blog-cms':
-    'CMS or Supabase-backed editing for posts and selected pages agreed at kickoff.',
+    'Dedicated blog/news publishing (posts, categories, agreed fields) in addition to the page CMS included in the website package.',
   'seo-advanced':
     'Metadata, sitemap, indexing setup, and an on-page SEO pass at launch; ongoing SEO retainers are separate.',
   'analytics':
@@ -28,13 +28,13 @@ export const ADD_ON_SCOPE_BY_ID: Record<string, string> = {
   'client-portal':
     'Authenticated area with agreed features (files, messages, or status); scope capped at kickoff.',
   'portfolio-gallery':
-    'Filterable portfolio with categories and lightbox; client supplies assets.',
+    'Included in the website package: photo galleries with lightbox on agreed pages; client supplies assets.',
   'scheduling-dispatch':
     'Job booking with service windows and status updates; SMS/email notifications as configured.',
   'service-area-map':
     'Map or ZIP/service-area check so visitors know coverage.',
   'sms-job-alerts':
-    'Twilio (or similar) SMS alerts for bookings/leads; client pays third-party fees.',
+    'Twilio (or similar) SMS for agreed order triggers — e.g. new order to kitchen, guest confirmation or ready-for-pickup. Templates and recipient numbers capped at kickoff; client owns the Twilio account and pays per-message fees.',
   'before-after-gallery':
     'Paired before/after gallery for completed work.',
   'appointment-scheduling':
@@ -54,7 +54,7 @@ export const ADD_ON_SCOPE_BY_ID: Record<string, string> = {
   'gift-cards':
     'Gift card purchase/redeem at checkout within agreed rules.',
   'pickup-locations':
-    'Pickup vs. delivery zone selection at checkout.',
+    'Pickup vs. delivery at checkout with agreed zones, minimum order rules, and delivery fees; admin-editable. Does not include hiring or dispatching drivers.',
   'online-ordering':
     'Menu cart and order handoff (kitchen email/dashboard or agreed integration); not a full POS replacement.',
   'table-reservations':

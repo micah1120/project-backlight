@@ -48,8 +48,7 @@ export function ReadyCta() {
             </h2>
           </div>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
-            Take a short quiz to see if you&apos;re ready to launch, and which
-            kind of site fits the work.
+            Take a short quiz to see if you&apos;re prepared to start.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <button

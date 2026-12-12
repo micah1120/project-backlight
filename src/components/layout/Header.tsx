@@ -51,8 +51,7 @@ export function Header() {
   const [logoShift, setLogoShift] = useState(0)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const logoSlotRef = useRef<HTMLDivElement>(null)
-  const inverseByRoute =
-    pathname === '/about' || pathname.startsWith('/blog')
+  const inverseByRoute = pathname !== '/'
   const inverseChrome = (stuck || inverseByRoute) && !menuOpen
 
   useEffect(() => {
@@ -74,7 +73,23 @@ export function Header() {
       if (!slot || !button) return
       const desktop = window.matchMedia('(min-width: 768px)').matches
       if (!desktop) {
-        setLogoShift((current) => (current === 0 ? current : 0))
+        if (!menuOpen) {
+          setLogoShift((current) => (current === 0 ? current : 0))
+          return
+        }
+        const grid = slot.parentElement
+        if (!grid) return
+        const shiftNow = new DOMMatrix(getComputedStyle(slot).transform).m41
+        const slotRect = slot.getBoundingClientRect()
+        const naturalLeft = slotRect.left - shiftNow
+        const naturalRight = slotRect.right - shiftNow
+        const pad = Number.parseFloat(getComputedStyle(grid).paddingRight) || 0
+        const targetRight = grid.getBoundingClientRect().right - pad
+        let next = Math.round(targetRight - naturalRight)
+        const icon = button.querySelector('span')
+        const minLeft = (icon ?? button).getBoundingClientRect().right + 16
+        if (naturalLeft + next < minLeft) next = Math.round(minLeft - naturalLeft)
+        setLogoShift((current) => (current === next ? current : next))
         return
       }
       if (menuOpen) {
@@ -178,7 +193,7 @@ export function Header() {
 
           <div
             ref={logoSlotRef}
-            className="justify-self-center transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none"
+            className="justify-self-center transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] max-md:duration-300 max-md:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
             style={{ transform: `translateX(${logoShift}px)` }}
           >
             <Wordmark

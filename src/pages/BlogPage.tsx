@@ -32,11 +32,7 @@ export function BlogPage() {
 
   return (
     <>
-      <PageBanner
-        eyebrow="Journal"
-        title="Notes on design and builds"
-        variant="inverse"
-      />
+      <PageBanner eyebrow="Journal" title="Notes on design and builds" />
       <section className="mx-auto flex min-h-[52vh] max-w-xl flex-col items-center justify-center px-6 pt-16 pb-32 text-center md:pt-20 md:pb-40">
         <div className="relative flex size-20 items-center justify-center motion-reduce:animate-none">
           <span

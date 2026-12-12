@@ -11,11 +11,7 @@ export function AboutPage() {
 
   return (
     <>
-      <PageBanner
-        eyebrow="About"
-        title="A studio for web and apps"
-        variant="inverse"
-      />
+      <PageBanner eyebrow="About" title="A studio for web apps" />
       <ThreeRolesSection />
       <MeetOwnerSection />
       <BeyondKeyboardSection />

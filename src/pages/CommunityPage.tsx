@@ -9,11 +9,7 @@ export function CommunityPage() {
 
   return (
     <>
-      <PageBanner
-        eyebrow="Our mission"
-        title="Giving back to our community"
-        variant="inverse"
-      />
+      <PageBanner eyebrow="Our mission" title="Giving back to our community" />
       <section className="mx-auto max-w-3xl space-y-8 px-6 py-16 text-base leading-8 md:py-20">
         <p className="font-heading text-2xl leading-snug text-black md:text-3xl">
           Giving back to the community is a goal and a mission of Project

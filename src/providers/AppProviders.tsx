@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react'
 
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider } from '@/contexts/AuthContext'
+import { InlineCmsChrome, InlineCmsProvider } from '@/lib/inline-cms'
+import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -22,7 +24,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light">
         <AuthProvider>
-          {children}
+          {isSupabaseConfigured && supabase ? (
+            <InlineCmsProvider
+              client={supabase}
+              config={{ storageBucket: 'site-media', loginPath: '/portal' }}
+            >
+              {children}
+              <InlineCmsChrome />
+            </InlineCmsProvider>
+          ) : (
+            children
+          )}
           <Toaster richColors closeButton position="top-right" />
         </AuthProvider>
       </ThemeProvider>

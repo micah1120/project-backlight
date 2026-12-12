@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 
-import { StudioStatement } from '@/components/home/StudioStatement'
+import { PortfolioIntro } from '@/components/portfolio/PortfolioIntro'
 import { PortfolioMasonry } from '@/components/portfolio/PortfolioMasonry'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -10,7 +10,7 @@ export function PortfolioPage() {
 
   return (
     <>
-      <StudioStatement />
+      <PortfolioIntro />
       <PortfolioMasonry query={params.get('q') ?? ''} />
     </>
   )

@@ -17,7 +17,10 @@ import {
   ProjectIncludedStep,
   ProjectQuoteSummary,
 } from '@/components/project/ProjectQuotePanels'
-import { buildProjectQuote } from '@/data/projectPricing'
+import {
+  buildProjectQuote,
+  optionalAddOnIdsFromSelection,
+} from '@/data/projectPricing'
 import {
   serviceKinds,
   type ServiceType,
@@ -69,7 +72,10 @@ const emptyDraft: Draft = {
 }
 
 type StartProjectContextValue = {
-  openProject: (options?: { service?: ServiceType }) => void
+  openProject: (options?: {
+    service?: ServiceType
+    optionalAddOnIds?: string[]
+  }) => void
   isOpen: boolean
 }
 
@@ -174,9 +180,14 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [errors, setErrors] = useState<string[]>([])
 
-  const openProject = (options?: { service?: ServiceType }) => {
+  const openProject = (options?: {
+    service?: ServiceType
+    optionalAddOnIds?: string[]
+  }) => {
     if (options?.service) {
-      const quote = buildProjectQuote(options.service)
+      const quote = buildProjectQuote(options.service, {
+        optionalAddOnIds: options.optionalAddOnIds,
+      })
       setDraft({
         ...emptyDraft,
         service: options.service,
@@ -190,7 +201,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
     } else {
       setDraft(emptyDraft)
     }
-    setStep(0)
+    setStep(options?.service ? 1 : 0)
     setErrors([])
     setOpen(true)
   }
@@ -257,7 +268,12 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
 
   const submit = async () => {
     if (!validateStep(4)) return
-    const quote = buildProjectQuote(draft.service)
+    const quote = buildProjectQuote(draft.service, {
+      optionalAddOnIds: optionalAddOnIdsFromSelection(
+        draft.service,
+        draft.selectedAddOnIds,
+      ),
+    })
     const clientProjectId = createClientProjectId()
     const projectTitle =
       draft.businessName.trim() ||
@@ -377,7 +393,13 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                   <div className="mx-auto mt-8 max-w-3xl">
                     <ProjectIncludedStep service={draft.service} />
                     <div className="mt-10">
-                      <ProjectQuoteSummary service={draft.service} />
+                      <ProjectQuoteSummary
+                        service={draft.service}
+                        optionalAddOnIds={optionalAddOnIdsFromSelection(
+                          draft.service,
+                          draft.selectedAddOnIds,
+                        )}
+                      />
                     </div>
                     <CarePlanPicker
                       value={draft.carePlanId}

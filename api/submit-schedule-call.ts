@@ -24,6 +24,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       : null
   const quoteTotal = quote ? Number(quote.quoteTotal) : undefined
 
+  const quiz =
+    payload.quiz &&
+    typeof payload.quiz === 'object' &&
+    !Array.isArray(payload.quiz)
+      ? (payload.quiz as Record<string, unknown>)
+      : null
+
   try {
     await insertSubmission({
       kind: 'schedule_call',
@@ -31,6 +38,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       clientEmail: email,
       quoteTotal: Number.isFinite(quoteTotal) ? quoteTotal : undefined,
     })
+
+    const quizAnswers = quiz && Array.isArray(quiz.answers) ? quiz.answers : []
+    const quizLines = quizAnswers
+      .map((item) => {
+        if (!item || typeof item !== 'object') return null
+        const row = item as Record<string, unknown>
+        const prompt = typeof row.prompt === 'string' ? row.prompt : ''
+        const answer = typeof row.answer === 'string' ? row.answer : ''
+        return prompt ? `• ${prompt} ${answer}` : null
+      })
+      .filter(Boolean)
 
     await notifyStudio({
       subject: `Schedule call — ${payload.service ?? 'site'} — ${email}`,
@@ -42,6 +60,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         quote
           ? `Quote attached: $${quote.quoteTotal ?? '—'} (${quote.estimatedTimeline ?? '—'})`
           : 'No quote attached',
+        quiz
+          ? `Quiz: ${quiz.readinessTitle ?? '—'} (score ${quiz.totalScore ?? '—'})`
+          : 'No quiz attached',
+        ...(quizLines.length ? ['', ...quizLines] : []),
         '',
         `Message: ${payload.question ?? '—'}`,
       ].join('\n'),

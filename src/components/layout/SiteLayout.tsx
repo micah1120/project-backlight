@@ -12,6 +12,7 @@ import { TransactionReceiptProvider } from '@/components/layout/TransactionRecei
 import { ScheduleCallProvider } from '@/components/layout/ScheduleCall'
 import { StartProjectProvider } from '@/components/layout/StartProject'
 import { QuizProvider } from '@/components/layout/WebsiteQuiz'
+import { PageIntro } from '@/components/layout/PageIntro'
 import { ScrollTop } from '@/components/layout/ScrollTop'
 
 export function SiteLayout() {
@@ -33,6 +34,7 @@ export function SiteLayout() {
               <ClientAgreementProvider>
                 <CommunityInquiryProvider>
                 <CommunityAgreementProvider>
+                <PageIntro>
                 <div className="flex min-h-svh flex-col bg-white text-[#666]">
                   <Header />
                   <main className="relative z-10 flex-1 bg-white">
@@ -41,6 +43,7 @@ export function SiteLayout() {
                   {hideCta ? null : <ReadyCta />}
                   <ScrollTop />
                 </div>
+                </PageIntro>
                 </CommunityAgreementProvider>
                 </CommunityInquiryProvider>
               </ClientAgreementProvider>

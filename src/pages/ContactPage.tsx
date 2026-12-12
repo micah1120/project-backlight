@@ -2,8 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { usePageTitle } from '@/hooks/usePageTitle'
+import { PageBanner } from '@/components/layout/PageBanner'
 import { studioContact } from '@/data/studio'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import {
   type ContactFormValues,
   contactSchema,
@@ -36,12 +37,13 @@ export function ContactPage() {
   })
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
-      <h1 className="font-heading mx-auto max-w-3xl text-center text-3xl leading-snug text-black md:text-5xl">
-        Share the website or app you would like to build
-      </h1>
-
-      <div className="mt-14 grid gap-12 lg:grid-cols-[1fr_1.1fr]">
+    <>
+      <PageBanner
+        eyebrow="Contact"
+        title="What's on your mind"
+      />
+      <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
+      <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
         <ul className="space-y-8">
           {details.map((item) => (
             <li key={item.title}>
@@ -113,6 +115,7 @@ export function ContactPage() {
           </button>
         </form>
       </div>
-    </section>
+      </section>
+    </>
   )
 }

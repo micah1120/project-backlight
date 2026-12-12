@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 /** Fade list items in one by one each time they enter the viewport. */
-export function useScrollSpyFade<T extends HTMLElement>(staggerMs = 140) {
+export function useScrollSpyFade<T extends HTMLElement>(staggerMs = 200) {
   const ref = useRef<T>(null)
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function useScrollSpyFade<T extends HTMLElement>(staggerMs = 140) {
           item.classList.remove('is-in')
         }
       },
-      { threshold: [0, 0.2] },
+      { rootMargin: '0px 0px -12% 0px', threshold: [0, 0.35] },
     )
 
     items.forEach((item) => observer.observe(item))

@@ -1,4 +1,5 @@
-import { Check } from 'lucide-react'
+import { Check, ChevronDown, Globe, Images, Plus } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
 
 import {
   BALANCE_PERCENT,
@@ -6,6 +7,7 @@ import {
   DEPOSIT_PERCENT,
   formatUsd,
   getIncludedAddOns,
+  getOptionalAddOnsForService,
   getRecommendedBundle,
   packagePriceFor,
   PROJECT_SETUP_FEE,
@@ -22,6 +24,23 @@ import { cn } from '@/lib/utils'
 
 import { ShopCommerceGuide } from '@/components/project/ShopCommerceGuide'
 
+const basePackageInclusions = [
+  {
+    id: 'base-cms',
+    label: 'Page CMS',
+    description:
+      'Edit copy, photos, and agreed pages from a simple admin after launch.',
+    icon: Globe,
+  },
+  {
+    id: 'base-gallery',
+    label: 'Photo gallery',
+    description:
+      'Showcase work, menu shots, or projects with a lightbox on agreed pages.',
+    icon: Images,
+  },
+] as const
+
 export function IncludedFeatures({
   service,
   variant = 'rows',
@@ -34,6 +53,22 @@ export function IncludedFeatures({
   if (variant === 'compact') {
     return (
       <ul className="space-y-1.5">
+        {basePackageInclusions.map((item) => {
+          const BaseIcon = item.icon
+          return (
+            <li
+              key={item.id}
+              className="flex items-center gap-2 text-xs leading-5 text-[#444]"
+            >
+              <BaseIcon
+                className="size-3.5 shrink-0 text-black"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              <span>{item.label}</span>
+            </li>
+          )
+        })}
         {included.map((addon) => {
           const Icon = addon.icon
           return (
@@ -56,6 +91,34 @@ export function IncludedFeatures({
 
   return (
     <ul className="grid grid-cols-1 gap-2">
+      {basePackageInclusions.map((item) => {
+        const BaseIcon = item.icon
+        return (
+          <li
+            key={item.id}
+            className="flex w-full items-center gap-3 rounded-lg border border-[#eee] bg-white px-3 py-3 text-left"
+          >
+            <BaseIcon
+              className="size-5 shrink-0 text-black"
+              strokeWidth={1.5}
+              aria-hidden
+            />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2 text-sm font-semibold text-black">
+                {item.label}
+                <Check
+                  className="size-4 shrink-0 text-black"
+                  strokeWidth={2}
+                  aria-hidden
+                />
+              </span>
+              <span className="mt-0.5 block text-xs leading-5 text-[#666]">
+                {item.description}
+              </span>
+            </span>
+          </li>
+        )
+      })}
       {included.map((addon) => {
         const Icon = addon.icon
         return (
@@ -85,6 +148,149 @@ export function IncludedFeatures({
         )
       })}
     </ul>
+  )
+}
+
+export function OptionalAddOns({
+  service,
+  selectedIds,
+  onSelectedIdsChange,
+}: {
+  service: ServiceType
+  selectedIds: string[]
+  onSelectedIdsChange: (ids: string[]) => void
+}) {
+  const optional = getOptionalAddOnsForService(service)
+  const panelId = useId()
+  const [open, setOpen] = useState(false)
+  const selectedCount = selectedIds.length
+
+  useEffect(() => {
+    if (selectedCount > 0) setOpen(true)
+  }, [selectedCount])
+
+  if (!optional.length) return null
+
+  const toggle = (id: string) => {
+    const selected = new Set(selectedIds)
+    if (selected.has(id)) selected.delete(id)
+    else selected.add(id)
+    onSelectedIdsChange([...selected])
+  }
+
+  return (
+    <div className="mt-10">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full items-start justify-between gap-4 rounded-xl border border-[#eee] bg-white px-4 py-4 text-left transition-colors hover:border-black/35 sm:px-5"
+      >
+        <span className="min-w-0">
+          <span className="font-heading text-xl text-black sm:text-2xl">
+            Later upgrades (optional)
+          </span>
+          <span className="mt-1 block text-sm leading-6 text-[#555]">
+            {open
+              ? 'Tap to add or remove from your quote.'
+              : `${optional.length} fixed-price upgrades — expand to browse.`}
+          </span>
+          {!open && selectedCount > 0 ? (
+            <span className="mt-2 inline-block rounded-full bg-black px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-white uppercase">
+              {selectedCount} in quote
+            </span>
+          ) : null}
+        </span>
+        <ChevronDown
+          className={cn(
+            'mt-1 size-5 shrink-0 text-black transition-transform duration-300',
+            open && 'rotate-180',
+          )}
+          strokeWidth={1.75}
+          aria-hidden
+        />
+      </button>
+
+      {open ? (
+        <div id={panelId} className="mt-3">
+          <p className="text-sm leading-7 text-[#555]">
+            Most launches stay on the package as-is. Nothing here is required to
+            start.
+          </p>
+          <ul className="mt-4 space-y-2">
+            {optional.map((addon) => {
+              const Icon = addon.icon
+              const isOn = selectedIds.includes(addon.id)
+              return (
+                <li key={addon.id}>
+                  <button
+                    type="button"
+                    aria-pressed={isOn}
+                    onClick={() => toggle(addon.id)}
+                    className={cn(
+                      'flex w-full items-start gap-3 rounded-lg border px-3 py-3 text-left transition-colors sm:px-4',
+                      isOn
+                        ? 'border-black bg-[#fafafa] shadow-[inset_0_0_0_1px_#000]'
+                        : 'border-[#eee] bg-white hover:border-black/40',
+                    )}
+                  >
+                    <Icon
+                      className="mt-0.5 size-5 shrink-0 text-black"
+                      strokeWidth={1.5}
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                        <span className="text-sm font-semibold text-black">
+                          {addon.label}
+                        </span>
+                        <span className="shrink-0 text-sm font-semibold text-black">
+                          +{formatUsd(addon.price)}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block text-xs leading-5 text-[#666]">
+                        {addon.description}
+                      </span>
+                      <span
+                        className={cn(
+                          'mt-2 inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.14em] uppercase',
+                          isOn ? 'text-black' : 'text-[#7a7a7a]',
+                        )}
+                      >
+                        {isOn ? (
+                          <>
+                            <Check
+                              className="size-3.5"
+                              strokeWidth={2}
+                              aria-hidden
+                            />
+                            Added to quote
+                          </>
+                        ) : (
+                          <>
+                            <Plus
+                              className="size-3.5"
+                              strokeWidth={2}
+                              aria-hidden
+                            />
+                            Add to quote
+                          </>
+                        )}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="mt-4 text-xs leading-5 text-[#999]">
+            We confirm any add-on in writing before it hits the agreement. Custom
+            work outside this list is quoted on your discovery call.
+          </p>
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -135,12 +341,14 @@ export function ProjectIncludedStep({ service }: { service: ServiceType }) {
 
 export function ProjectQuoteSummary({
   service,
+  optionalAddOnIds,
   compact = false,
 }: {
   service: ServiceType
+  optionalAddOnIds?: string[]
   compact?: boolean
 }) {
-  const quote = buildProjectQuote(service)
+  const quote = buildProjectQuote(service, { optionalAddOnIds })
   const bundle = getRecommendedBundle(service)
 
   return (

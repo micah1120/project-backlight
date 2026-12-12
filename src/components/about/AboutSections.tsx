@@ -75,7 +75,7 @@ export function ThreeRolesSection() {
 
 export function MeetOwnerSection() {
   return (
-    <section className="bg-white px-6 py-16 md:py-20">
+    <section className="bg-white px-6 pt-16 pb-8 md:pt-20 md:pb-10">
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:items-start md:gap-12 lg:gap-16">
         <div className="mx-auto w-full max-w-md md:mx-0 md:max-w-none">
           <img
@@ -102,7 +102,7 @@ export function MeetOwnerSection() {
 
 export function BeyondKeyboardSection() {
   return (
-    <section className="bg-white px-6 py-16 md:py-24">
+    <section className="bg-white px-6 pt-8 pb-16 md:pt-12 md:pb-24">
       <div className="mx-auto max-w-3xl text-center">
         <Eyebrow>Beyond the keyboard</Eyebrow>
         <h2 className="font-heading mt-4 text-4xl text-black sm:text-5xl md:text-[3.25rem] md:leading-tight">

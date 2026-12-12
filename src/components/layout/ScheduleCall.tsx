@@ -26,6 +26,10 @@ import {
   submitScheduleCallRequest,
   type ScheduleCallQuoteSnapshot,
 } from '@/lib/scheduleCallSubmit'
+import {
+  buildScheduleQuestionFromQuiz,
+  type WebsiteQuizSnapshot,
+} from '@/lib/websiteQuiz'
 import { cn } from '@/lib/utils'
 
 export type { ServiceType } from '@/data/serviceKinds'
@@ -51,6 +55,8 @@ type ScheduleValues = z.infer<typeof scheduleSchema>
 type OpenScheduleOptions = {
   /** Attach the saved Start a project quote when available. Default true. */
   attachQuote?: boolean
+  /** Prefill from the website readiness quiz when available. */
+  quiz?: WebsiteQuizSnapshot | null
 }
 
 type ScheduleCallContextValue = {
@@ -152,8 +158,12 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
   const quoteRef = useRef<ScheduleCallQuoteSnapshot | null>(null)
+  const quizRef = useRef<WebsiteQuizSnapshot | null>(null)
   const [attachedQuote, setAttachedQuote] =
     useState<ScheduleCallQuoteSnapshot | null>(null)
+  const [attachedQuiz, setAttachedQuiz] = useState<WebsiteQuizSnapshot | null>(
+    null,
+  )
   const narrow = useNarrowScreen()
   const titleId = useId()
   const days = useMemo(() => upcomingWeekdays(6), [])
@@ -164,7 +174,9 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
 
   const closeSchedule = () => {
     quoteRef.current = null
+    quizRef.current = null
     setAttachedQuote(null)
+    setAttachedQuiz(null)
     setOpen(false)
   }
 
@@ -173,6 +185,7 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
     options?: OpenScheduleOptions,
   ) => {
     const attachQuote = options?.attachQuote !== false
+    const quiz = options?.quiz ?? null
     const inquiry = attachQuote ? loadProjectInquiry() : null
     const quote =
       inquiry &&
@@ -180,17 +193,22 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
         ? inquiryToQuoteSnapshot(inquiry)
         : null
     quoteRef.current = quote
+    quizRef.current = quiz
     setAttachedQuote(quote)
+    setAttachedQuiz(quiz)
 
-    const prefilledQuestion = quote
-      ? buildScheduleQuestionFromQuote(quote)
-      : ''
+    const questionParts = [
+      quiz ? buildScheduleQuestionFromQuiz(quiz) : '',
+      quote ? buildScheduleQuestionFromQuote(quote) : '',
+    ].filter(Boolean)
+
+    const prefilledQuestion = questionParts.join('\n\n')
 
     form.reset({
       ...emptyValues,
       service: service ?? inquiry?.service ?? '',
-      name: inquiry?.name ?? '',
-      email: inquiry?.email ?? '',
+      name: quiz?.name ?? inquiry?.name ?? '',
+      email: quiz?.email ?? inquiry?.email ?? '',
       question: prefilledQuestion,
     })
     setStep(0)
@@ -221,6 +239,7 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
       time: values.time,
       question: values.question,
       quote: quoteRef.current ?? undefined,
+      quiz: quizRef.current ?? undefined,
     })
     const quoteNote = quoteRef.current
       ? ` Quote estimate (${quoteRef.current.quoteTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}) included.`
@@ -287,6 +306,16 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                     {attachedQuote.service} · {formatUsd(attachedQuote.quoteTotal)}{' '}
                     · {attachedQuote.estimatedTimeline}. The message below is
                     pre-filled from your build — edit anything you like.
+                  </p>
+                ) : null}
+                {attachedQuiz ? (
+                  <p className="mt-4 rounded-sm border border-black/10 bg-[#fafafa] px-3 py-2.5 text-xs leading-5 text-[#444]">
+                    <span className="font-semibold text-black">
+                      Quiz answers attached:
+                    </span>{' '}
+                    {attachedQuiz.readinessTitle} for {attachedQuiz.name}. Your
+                    readiness answers are in the message below — edit anything
+                    you like.
                   </p>
                 ) : null}
                 {narrow ? (

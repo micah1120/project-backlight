@@ -6,8 +6,8 @@ import { useScrollSpyFade } from '@/hooks/useScrollSpyFade'
 import { serviceCategoryHref } from '@/lib/serviceSlugs'
 
 const overviewLine = 'Built for you, run by you'
-const wordStepMs = 220
-const commaPauseMs = 500
+const wordStepMs = 180
+const commaPauseMs = 320
 
 function revealWords(line: string) {
   let elapsed = 0
@@ -63,7 +63,7 @@ export function ServiceOverview() {
   }, [])
 
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-16 pb-[150px] md:pt-24">
+    <section className="mx-auto max-w-6xl px-6 pt-14 pb-[150px] md:pt-16">
       <div className="mx-auto max-w-2xl text-center">
         <div className="flex justify-center">
           <Mark />
@@ -118,6 +118,14 @@ export function ServiceOverview() {
           )
         })}
       </ul>
+      <div className="mt-14 flex justify-center md:mt-16">
+        <Link
+          to="/services"
+          className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase transition-colors hover:bg-black hover:text-white"
+        >
+          Full service overview
+        </Link>
+      </div>
     </section>
   )
 }
