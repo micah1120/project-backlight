@@ -47,22 +47,46 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
 
   return (
     <div
+      id="site-search"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search"
       className={cn(
-        'fixed inset-0 z-[60] flex overflow-y-auto bg-black/92 transition-opacity duration-500',
-        open ? 'visible opacity-100' : 'invisible opacity-0',
+        'search-modal fixed inset-0 z-[60] flex overflow-y-auto bg-black/92',
+        open && 'is-open',
       )}
       aria-hidden={!open}
+      onClick={onClose}
     >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close search"
-        className="absolute top-10 right-8 z-10 text-5xl leading-none text-white sm:right-16"
-      >
-        ×
-      </button>
+      <div className="search-modal-close absolute top-8 right-4 z-10 sm:right-6">
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation()
+            onClose()
+          }}
+          aria-label="Close search"
+          className="flex size-12 items-center justify-center rounded-full text-white transition-transform duration-300 ease-out hover:scale-105 hover:bg-white/10 sm:size-[3.25rem]"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden className="size-6 sm:size-7">
+            <path
+              d="M6.5 6.5 17.5 17.5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M17.5 6.5 6.5 17.5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      </div>
       <form
-        className="m-auto w-[88%] max-w-3xl px-4 py-16 text-left sm:py-20"
+        className="search-modal-panel m-auto w-[88%] max-w-3xl px-4 py-16 text-left sm:py-20"
+        onClick={(event) => event.stopPropagation()}
         onSubmit={(event) => {
           event.preventDefault()
           const value = inputRef.current?.value.trim() ?? ''

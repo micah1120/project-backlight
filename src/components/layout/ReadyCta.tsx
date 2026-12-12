@@ -9,7 +9,7 @@ function Spark() {
       viewBox="0 0 48 48"
       fill="none"
       aria-hidden
-      className="size-16 shrink-0 text-white sm:size-[4.25rem] md:size-20 lg:size-14"
+      className="star-live size-16 shrink-0 text-white sm:size-[4.25rem] md:size-20 lg:size-14"
     >
       <path
         d="M22 6.5 24.2 18.2 36 20.5 24.2 22.8 22 34.5 19.8 22.8 8 20.5 19.8 18.2 22 6.5Z"

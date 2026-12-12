@@ -7,9 +7,9 @@ import {
   formatUsd,
   getIncludedAddOns,
   getRecommendedBundle,
+  packagePriceFor,
   PROJECT_SETUP_FEE,
   retainerPolicySummary,
-  WEBSITE_PACKAGE_PRICE,
 } from '@/data/projectPricing'
 import {
   carePlans,
@@ -22,23 +22,89 @@ import { cn } from '@/lib/utils'
 
 import { ShopCommerceGuide } from '@/components/project/ShopCommerceGuide'
 
+export function IncludedFeatures({
+  service,
+  variant = 'rows',
+}: {
+  service: ServiceType
+  variant?: 'rows' | 'compact'
+}) {
+  const included = getIncludedAddOns(service)
+
+  if (variant === 'compact') {
+    return (
+      <ul className="space-y-1.5">
+        {included.map((addon) => {
+          const Icon = addon.icon
+          return (
+            <li
+              key={addon.id}
+              className="flex items-center gap-2 text-xs leading-5 text-[#444]"
+            >
+              <Icon
+                className="size-3.5 shrink-0 text-black"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              <span>{addon.label}</span>
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
+
+  return (
+    <ul className="grid grid-cols-1 gap-2">
+      {included.map((addon) => {
+        const Icon = addon.icon
+        return (
+          <li
+            key={addon.id}
+            className="flex w-full items-center gap-3 rounded-lg border border-[#eee] bg-white px-3 py-3 text-left"
+          >
+            <Icon
+              className="size-5 shrink-0 text-black"
+              strokeWidth={1.5}
+              aria-hidden
+            />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2 text-sm font-semibold text-black">
+                {addon.label}
+                <Check
+                  className="size-4 shrink-0 text-black"
+                  strokeWidth={2}
+                  aria-hidden
+                />
+              </span>
+              <span className="mt-0.5 block text-xs leading-5 text-[#666]">
+                {addon.description}
+              </span>
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 export function ProjectIncludedStep({ service }: { service: ServiceType }) {
   const bundle = getRecommendedBundle(service)
-  const included = getIncludedAddOns(service)
+  const packagePrice = packagePriceFor(service)
 
   return (
     <div className="mt-8">
       <p className="mx-auto max-w-2xl text-center text-sm leading-7 text-[#555]">
         <span className="font-semibold text-black">{service}</span> sites are{' '}
         <span className="font-semibold text-black">
-          {formatUsd(WEBSITE_PACKAGE_PRICE)}
+          {formatUsd(packagePrice)}
         </span>{' '}
         +{' '}
         <span className="font-semibold text-black">
           {formatUsd(PROJECT_SETUP_FEE)}
         </span>{' '}
-        one-time setup. No à la carte add-ons — everything below is included for
-        your category.
+        one-time setup. That price is this package. Everything below is
+        included.
       </p>
 
       <div className="mx-auto mt-6 max-w-2xl rounded-xl border border-black bg-[#fafafa] p-4 sm:p-5">
@@ -51,36 +117,9 @@ export function ProjectIncludedStep({ service }: { service: ServiceType }) {
         <p className="mt-1 text-sm leading-6">{bundle.tagline}</p>
       </div>
 
-      <ul className="mx-auto mt-6 grid max-w-2xl grid-cols-1 gap-2">
-        {included.map((addon) => {
-          const Icon = addon.icon
-          return (
-            <li
-              key={addon.id}
-              className="flex w-full items-center gap-3 rounded-lg border border-[#eee] bg-white px-3 py-3 text-left"
-            >
-              <Icon
-                className="size-5 shrink-0 text-black"
-                strokeWidth={1.5}
-                aria-hidden
-              />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-sm font-semibold text-black">
-                  {addon.label}
-                  <Check
-                    className="size-4 shrink-0 text-black"
-                    strokeWidth={2}
-                    aria-hidden
-                  />
-                </span>
-                <span className="mt-0.5 block text-xs leading-5 text-[#666]">
-                  {addon.description}
-                </span>
-              </span>
-            </li>
-          )
-        })}
-      </ul>
+      <div className="mx-auto mt-6 max-w-2xl">
+        <IncludedFeatures service={service} />
+      </div>
       {service === 'Shops' ? (
         <div className="mx-auto mt-6 max-w-2xl">
           <ShopCommerceGuide />

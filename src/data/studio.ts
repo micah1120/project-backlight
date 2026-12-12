@@ -453,6 +453,7 @@ export const posts: Post[] = [
 export const menu = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
   { label: 'Clients', href: '/portfolio' },
   { label: 'Journal', href: '/blog' },
   { label: 'Contact', href: '/contact' },

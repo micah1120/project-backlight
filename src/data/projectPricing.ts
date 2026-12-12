@@ -21,11 +21,41 @@ import {
 
 import type { ServiceType } from '@/data/serviceKinds'
 
-/** Flat commercial website package (all service types). */
+/** Connected-tier package. Public quotes use packagePriceFor(service). */
 export const WEBSITE_PACKAGE_PRICE = 2999
-/** @deprecated Use WEBSITE_PACKAGE_PRICE */
+/** @deprecated Use packagePriceFor */
 export const BASE_PACKAGE_PRICE = WEBSITE_PACKAGE_PRICE
 export const PROJECT_SETUP_FEE = 499
+
+export const PRICE_TIERS = ['presence', 'connected', 'operations'] as const
+export type PriceTier = (typeof PRICE_TIERS)[number]
+
+/** Website package before the one-time setup fee. */
+export const PACKAGE_PRICE_BY_TIER: Record<PriceTier, number> = {
+  presence: 1999,
+  connected: 2999,
+  operations: 4499,
+}
+
+export const SERVICE_PRICE_TIER: Record<ServiceType, PriceTier> = {
+  Freelancer: 'presence',
+  'Skill & Trade': 'presence',
+  'Business Professional': 'connected',
+  Shops: 'operations',
+  Food: 'operations',
+  'Health & Wellness': 'connected',
+  Organizations: 'connected',
+  'Real Estate': 'connected',
+  'Hospitality & Venues': 'operations',
+}
+
+export function getServiceTier(service: ServiceType): PriceTier {
+  return SERVICE_PRICE_TIER[service]
+}
+
+export function packagePriceFor(service: ServiceType): number {
+  return PACKAGE_PRICE_BY_TIER[getServiceTier(service)]
+}
 export const DEPOSIT_PERCENT = 0.5
 export const BALANCE_PERCENT = 0.5
 /** @deprecated The retainer policy replaced a flat non-refundable percent. */
@@ -315,7 +345,7 @@ export type ServiceBundle = {
   addOnIds: string[]
 }
 
-/** Included capabilities per site type (bundled into WEBSITE_PACKAGE_PRICE). */
+/** Included capabilities per site type (bundled into that type's package price). */
 export const recommendedBundles: Record<ServiceType, ServiceBundle> = {
   Freelancer: {
     id: 'freelancer-hire',
@@ -393,19 +423,22 @@ function roundMoney(value: number) {
   return Math.round(value * 100) / 100
 }
 
-function estimateTimeline(): string {
-  return '2–4 weeks'
+function estimateTimeline(tier: PriceTier): string {
+  if (tier === 'operations') return '4–6 weeks'
+  if (tier === 'connected') return '2–4 weeks'
+  return '2–3 weeks'
 }
 
 export function buildProjectQuote(service: ServiceType): ProjectQuote {
   const bundle = getRecommendedBundle(service)
+  const packagePrice = packagePriceFor(service)
   const selectedAddOnIds = [...bundle.addOnIds]
 
   const lineItems: QuoteLineItem[] = [
     {
       id: 'website-package',
       label: `${service} website package — React app + included features`,
-      price: WEBSITE_PACKAGE_PRICE,
+      price: packagePrice,
     },
     {
       id: 'setup-fee',
@@ -414,7 +447,7 @@ export function buildProjectQuote(service: ServiceType): ProjectQuote {
     },
   ]
 
-  const projectSubtotal = WEBSITE_PACKAGE_PRICE
+  const projectSubtotal = packagePrice
   const total = projectSubtotal + PROJECT_SETUP_FEE
 
   const depositDue = roundMoney(total * DEPOSIT_PERCENT)
@@ -432,7 +465,7 @@ export function buildProjectQuote(service: ServiceType): ProjectQuote {
     balanceDue,
     milestoneMid: 0,
     milestoneFinal: balanceDue,
-    timelineLabel: estimateTimeline(),
+    timelineLabel: estimateTimeline(getServiceTier(service)),
     selectedAddOnIds,
   }
 }

@@ -224,22 +224,25 @@ export function HeroSlider() {
                 <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-14 text-left text-white sm:px-10 sm:pb-16 md:px-14">
                   <div className="max-w-md sm:max-w-lg">
                     {slide.highlight ? (
-                      <h2 className="font-heading text-[28px] leading-[1.12] text-balance sm:text-4xl md:text-[42px]">
+                      <h2 className="hero-slide-title font-heading text-[28px] leading-[1.12] text-balance sm:text-4xl md:text-[42px]">
                         {slide.highlight}
                       </h2>
                     ) : (
                       <>
                         {slide.eyebrow ? (
-                          <p className="mb-3 text-sm tracking-[8px] uppercase sm:mb-4 sm:text-base sm:tracking-[12px]">
+                          <p className="hero-slide-title mb-3 text-sm tracking-[8px] uppercase sm:mb-4 sm:text-base sm:tracking-[12px]">
                             {slide.eyebrow}
                           </p>
                         ) : null}
-                        <h2 className="font-heading text-[26px] leading-[1.15] sm:text-4xl md:text-[40px] lg:text-5xl">
+                        <h2 className="hero-slide-title font-heading text-[26px] leading-[1.15] sm:text-4xl md:text-[40px] lg:text-5xl">
                           {slide.title}
                         </h2>
                       </>
                     )}
-                    <p className="mt-3 text-sm leading-relaxed text-white/88 sm:mt-4">
+                    <p
+                      className="hero-slide-rise mt-3 text-sm leading-relaxed text-white/88 sm:mt-4"
+                      style={{ animationDelay: '160ms' }}
+                    >
                       {slide.description}
                     </p>
                     <Link
@@ -249,7 +252,8 @@ export function HeroSlider() {
                           event.preventDefault()
                         }
                       }}
-                      className="mt-5 inline-block text-sm font-semibold tracking-[0.12em] uppercase underline underline-offset-4 sm:text-base"
+                      className="hero-slide-rise mt-5 inline-block text-sm font-semibold tracking-[0.12em] uppercase underline underline-offset-4 sm:text-base"
+                      style={{ animationDelay: '320ms' }}
                     >
                       {slide.cta.label}
                     </Link>

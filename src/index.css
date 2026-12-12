@@ -11,9 +11,9 @@
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'DM Sans', 'Poppins', sans-serif;
     --font-logo: 'Josefin Sans', 'Poppins', sans-serif;
-    --animate-wordmark-down: wordmark-down 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
-    --animate-wordmark-up: wordmark-up 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
-    --animate-wordmark-fade: wordmark-fade 0.65s cubic-bezier(0.76, 0, 0.24, 1) 0.12s both;
+    --animate-wordmark-down: wordmark-down 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-wordmark-up: wordmark-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-wordmark-fade: wordmark-fade 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
     --color-gold: #7a7a7a;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -142,12 +142,283 @@
   }
 }
 
+.wordmark-lead {
+  transform: translateY(-110%);
+}
+
+.wordmark-accent {
+  transform: translateY(110%);
+}
+
+.wordmark-mark {
+  opacity: 0;
+}
+
+.wordmark.is-ready .wordmark-lead {
+  animation: wordmark-down 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wordmark.is-ready .wordmark-accent {
+  animation: wordmark-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wordmark.is-ready .wordmark-mark {
+  animation: wordmark-fade 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-lead,
+  .wordmark-accent {
+    transform: none;
+    animation: none;
+  }
+
+  .wordmark-mark {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+@keyframes icon-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.icon-draw :is(path, line, circle, ellipse, polyline, polygon, rect) {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: icon-draw 5s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+}
+
+.banner-intro .icon-draw :is(path, line, circle, ellipse, polyline, polygon, rect) {
+  animation-play-state: paused;
+}
+
+.banner-intro.is-ready .icon-draw :is(path, line, circle, ellipse, polyline, polygon, rect) {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-draw :is(path, line, circle, ellipse, polyline, polygon, rect) {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes title-char-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.title-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.title-char {
+  display: inline-block;
+  opacity: 0;
+}
+
+.banner-intro.is-ready .title-char {
+  animation: title-char-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-char {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+@keyframes word-swoop {
+  from {
+    opacity: 0;
+    transform: translateY(0.85em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.word-reveal .word {
+  display: inline-block;
+  opacity: 0;
+}
+
+.word-reveal.is-in .word {
+  animation: word-swoop 0.5s cubic-bezier(0.16, 1.25, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-reveal .word {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+.spy-fade {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.spy-fade.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spy-fade {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes hero-from-below {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-slide-title {
+  animation: hero-from-left 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-slide-rise {
+  animation: hero-from-below 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide-title,
+  .hero-slide-rise {
+    animation: none;
+  }
+}
+
+@keyframes star-live {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  42% {
+    transform: scale(1.06) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.04) rotate(-2.4deg);
+  }
+  58% {
+    transform: scale(1.07) rotate(2deg);
+  }
+  68% {
+    transform: scale(1.02) rotate(0deg);
+  }
+}
+
+.star-live {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-live 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-live {
+    animation: none;
+  }
+}
+
+.search-modal {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.45s;
+}
+
+.search-modal.is-open {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.search-modal-panel {
+  opacity: 0;
+  transform: translateY(28px) scale(0.92) rotate(-1.25deg);
+  transition:
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1.45, 0.36, 1);
+}
+
+.search-modal.is-open .search-modal-panel {
+  opacity: 1;
+  transform: none;
+}
+
+.search-modal-close {
+  opacity: 0;
+  transform: scale(0.6) rotate(-80deg);
+  transition:
+    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1.45, 0.36, 1);
+}
+
+.search-modal.is-open .search-modal-close {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-modal,
+  .search-modal-panel,
+  .search-modal-close {
+    transition: none;
+  }
+}
+
 @keyframes wordmark-fade {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes menu-icon-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

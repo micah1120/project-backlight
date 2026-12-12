@@ -8,6 +8,7 @@ describe('siteConfig', () => {
     expect(hrefs).toEqual([
       '/',
       '/about',
+      '/services',
       '/portfolio',
       '/blog',
       '/contact',

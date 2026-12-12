@@ -1,5 +1,5 @@
-import { CreditCard, FilePenLine, Sparkles } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { CreditCard, FilePenLine } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { useClientAgreement } from '@/components/layout/ClientAgreement'
@@ -13,10 +13,12 @@ import { cn } from '@/lib/utils'
 function OverlayIconButton({
   label,
   onClick,
+  delay = 0,
   children,
 }: {
   label: string
   onClick: () => void
+  delay?: number
   children: ReactNode
 }) {
   return (
@@ -24,7 +26,8 @@ function OverlayIconButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="group relative flex size-12 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10 sm:size-[3.25rem]"
+      className="group relative flex size-12 animate-[menu-icon-in_480ms_cubic-bezier(0.22,1,0.36,1)_both] items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10 motion-reduce:animate-none sm:size-[3.25rem]"
+      style={{ animationDelay: `${delay}ms` }}
     >
       {children}
       <span
@@ -39,22 +42,63 @@ function OverlayIconButton({
 
 export function Header() {
   const { pathname } = useLocation()
-  const { openProject, isOpen: projectOpen } = useStartProject()
+  const { isOpen: projectOpen } = useStartProject()
   const { openPayment } = useMakePayment()
   const { openAgreementLookup } = useClientAgreement()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [stuck, setStuck] = useState(false)
+  const [logoShift, setLogoShift] = useState(0)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const logoSlotRef = useRef<HTMLDivElement>(null)
   const inverseByRoute =
     pathname === '/about' || pathname.startsWith('/blog')
   const inverseChrome = (stuck || inverseByRoute) && !menuOpen
 
   useEffect(() => {
-    const onScroll = () => setStuck(window.scrollY > 20)
+    const stickAt = 80
+    const releaseAt = 8
+    const onScroll = () => {
+      const y = window.scrollY
+      setStuck((isStuck) => (isStuck ? y > releaseAt : y > stickAt))
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  useEffect(() => {
+    const placeLogo = () => {
+      const slot = logoSlotRef.current
+      const button = menuButtonRef.current
+      if (!slot || !button) return
+      const desktop = window.matchMedia('(min-width: 768px)').matches
+      if (!desktop) {
+        setLogoShift((current) => (current === 0 ? current : 0))
+        return
+      }
+      if (menuOpen) {
+        const shiftNow = new DOMMatrix(getComputedStyle(slot).transform).m41
+        const naturalLeft = slot.getBoundingClientRect().left - shiftNow
+        const icon = button.querySelector('span')
+        const anchorRight = (icon ?? button).getBoundingClientRect().right
+        const next = Math.round(anchorRight + 10 - naturalLeft)
+        setLogoShift((current) => (current === next ? current : next))
+        return
+      }
+      const lead = slot.querySelector('.wordmark-lead')
+      const accent = slot.querySelector('.wordmark-accent')
+      if (!lead || !accent) return
+      const next = Math.round(
+        (accent.getBoundingClientRect().width - lead.getBoundingClientRect().width) / 2,
+      )
+      setLogoShift((current) => (current === next ? current : next))
+    }
+    placeLogo()
+    document.fonts?.ready.then(placeLogo)
+    window.addEventListener('resize', placeLogo)
+    return () => window.removeEventListener('resize', placeLogo)
+  }, [menuOpen])
 
   useEffect(() => {
     const locked = menuOpen || searchOpen || projectOpen
@@ -75,8 +119,11 @@ export function Header() {
   return (
     <>
       <header
+        inert={searchOpen}
+        aria-hidden={searchOpen || undefined}
         className={cn(
-          'sticky top-0 z-50 transition-[padding,color,background-color] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]',
+          'sticky top-0 z-50 transition-[padding,color,background-color,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          searchOpen && 'pointer-events-none -translate-y-6 opacity-0',
           menuOpen
             ? 'bg-transparent py-6 text-white md:py-8'
             : inverseChrome
@@ -87,11 +134,12 @@ export function Header() {
               : 'bg-white py-8 text-black md:py-10',
         )}
       >
-        <div className="relative flex items-center justify-between px-4 sm:px-6">
-          <div className="relative z-10 flex items-center">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 sm:px-6">
+          <div className="relative z-10 flex items-center justify-self-start">
             <button
+              ref={menuButtonRef}
               type="button"
-              className="group inline-flex items-center"
+              className="group inline-flex size-12 items-center justify-center sm:size-[3.25rem]"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
               onClick={() => {
@@ -128,65 +176,81 @@ export function Header() {
             </button>
           </div>
 
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div
+            ref={logoSlotRef}
+            className="justify-self-center transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none"
+            style={{ transform: `translateX(${logoShift}px)` }}
+          >
             <Wordmark
               onClick={() => setMenuOpen(false)}
-              className={cn(
-                'pointer-events-auto translate-x-[5px]',
-                menuOpen || inverseChrome ? 'text-white' : undefined,
-              )}
+              className={menuOpen || inverseChrome ? 'text-white' : undefined}
             />
           </div>
 
-          <div className="relative z-10 flex items-center justify-end gap-2 sm:gap-3">
+          <div className="relative z-10 flex items-center justify-end justify-self-end gap-2 sm:gap-3">
             {!menuOpen ? (
               <button
                 type="button"
-                onClick={() => {
-                  setSearchOpen(false)
-                  openProject()
-                }}
+                aria-label={searchOpen ? 'Close search' : 'Search'}
+                aria-expanded={searchOpen}
+                aria-controls="site-search"
                 className={cn(
-                  'hidden items-center gap-2 border px-4 py-3.5 text-[11px] font-semibold tracking-[0.14em] uppercase transition-[color,background-color,border-color] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:inline-flex',
-                  inverseChrome
-                    ? 'border-white bg-white text-black hover:border-[#f3f3f3] hover:bg-[#f3f3f3]'
-                    : 'border-black bg-black text-white hover:border-[#7a7a7a] hover:bg-[#7a7a7a]',
+                  'group relative flex size-12 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ease-out hover:scale-105 sm:size-[3.25rem]',
+                  searchOpen || inverseChrome
+                    ? 'hover:bg-white/10'
+                    : 'hover:bg-black/5',
                 )}
+                onClick={() => setSearchOpen((open) => !open)}
               >
-                <Sparkles
-                  className="size-4 shrink-0"
-                  strokeWidth={1.6}
-                  aria-hidden
-                />
-                Start a project
-              </button>
-            ) : null}
-            {!menuOpen ? (
-              <button
-                type="button"
-                aria-label="Search"
-                className="relative flex size-12 shrink-0 items-center justify-center sm:size-[3.25rem]"
-                onClick={() => setSearchOpen(true)}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden
-                  className="size-6 sm:size-7"
-                >
-                  <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.5" />
-                  <path
-                    d="M16 16.5 20 20.5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <span className="relative block size-6 sm:size-7" aria-hidden>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className={cn(
+                      'absolute inset-0 size-full transition-all duration-500 ease-[cubic-bezier(0.22,1.25,0.36,1)] motion-reduce:transition-none',
+                      searchOpen
+                        ? 'scale-50 rotate-90 opacity-0'
+                        : 'scale-100 rotate-0 opacity-100 group-hover:-rotate-8',
+                    )}
+                  >
+                    <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+                    <path
+                      d="M16 16.5 20 20.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className={cn(
+                      'absolute inset-0 size-full transition-all duration-500 ease-[cubic-bezier(0.22,1.25,0.36,1)] motion-reduce:transition-none',
+                      searchOpen
+                        ? 'scale-100 rotate-0 opacity-100'
+                        : 'scale-50 -rotate-90 opacity-0',
+                    )}
+                  >
+                    <path
+                      d="M6.5 6.5 17.5 17.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M17.5 6.5 6.5 17.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
               </button>
             ) : (
               <div className="hidden md:contents">
                 <OverlayIconButton
                   label="Make a payment"
+                  delay={80}
                   onClick={() => openPayment()}
                 >
                   <CreditCard
@@ -197,6 +261,7 @@ export function Header() {
                 </OverlayIconButton>
                 <OverlayIconButton
                   label="Sign agreement"
+                  delay={200}
                   onClick={() => openAgreementLookup()}
                 >
                   <FilePenLine

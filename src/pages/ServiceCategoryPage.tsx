@@ -5,11 +5,12 @@ import { useStartProject } from '@/components/layout/StartProject'
 import {
   buildProjectQuote,
   formatUsd,
-  getIncludedAddOns,
   getRecommendedBundle,
-  WEBSITE_PACKAGE_PRICE,
+  getServiceTier,
+  packagePriceFor,
   PROJECT_SETUP_FEE,
 } from '@/data/projectPricing'
+import { IncludedFeatures } from '@/components/project/ProjectQuotePanels'
 import { ShopCommerceGuide } from '@/components/project/ShopCommerceGuide'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { getServiceKindBySlug, serviceSlugToType } from '@/lib/serviceSlugs'
@@ -38,8 +39,12 @@ export function ServiceCategoryPage() {
 
   const type = serviceSlugToType(slug)!
   const bundle = getRecommendedBundle(type)
-  const included = getIncludedAddOns(type)
   const quote = buildProjectQuote(type)
+  const tierLabel = {
+    presence: 'Presence package',
+    connected: 'Connected package',
+    operations: 'Operations package',
+  }[getServiceTier(type)]
 
   const Icon = kind.icon
 
@@ -48,48 +53,45 @@ export function ServiceCategoryPage() {
       <PageBanner
         eyebrow="Website category"
         title={kind.title}
+        staggerTitle
         variant="default"
+        align="start"
+        beforeTitle={
+          <Icon
+            key={kind.title}
+            className="icon-draw size-10 shrink-0 text-black"
+            strokeWidth={1.5}
+            aria-hidden
+          />
+        }
       />
-      <section className="mx-auto max-w-3xl px-6 py-14 md:py-20">
-        <Icon className="size-10 text-black" strokeWidth={1.5} aria-hidden />
-        <p className="mt-6 text-base leading-8 text-[#444]">{kind.text}</p>
+      <section className="mx-auto max-w-3xl px-6 pt-3 pb-14 md:pt-6 md:pb-20">
+        <p className="text-left text-base leading-8 text-[#444] md:text-center">
+          {kind.text}
+        </p>
 
-        <div className="mt-10 rounded-xl border border-[#eee] bg-[#fafafa] px-5 py-5">
+        <div className="mt-8 rounded-xl border border-[#eee] bg-[#fafafa] px-5 py-5 md:mt-[75px]">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
-            Flat package · {kind.title}
+            {tierLabel} · {kind.title}
           </p>
           <h2 className="font-display mt-2 text-xl font-bold text-black">
             {bundle.name}
           </h2>
           <p className="mt-2 text-sm leading-7 text-[#555]">{bundle.tagline}</p>
-          <p className="mt-4 text-sm text-[#666]">
-            <span className="font-semibold text-black">
-              {formatUsd(WEBSITE_PACKAGE_PRICE)}
-            </span>{' '}
-            website +{' '}
-            <span className="font-semibold text-black">
-              {formatUsd(PROJECT_SETUP_FEE)}
-            </span>{' '}
-            setup ·{' '}
-            <span className="font-semibold text-black">
-              {formatUsd(quote.total)}
-            </span>{' '}
-            total.
+          <p className="font-display mt-4 text-3xl font-bold text-black">
+            {formatUsd(quote.total)}
           </p>
-          <ul className="mt-4 space-y-2 text-sm text-[#444]">
-            {included.map((item) => (
-              <li key={item.id} className="flex gap-2">
-                <span className="text-black" aria-hidden>
-                  ·
-                </span>
-                <span>
-                  <span className="font-medium text-black">{item.label}</span>
-                  {' — '}
-                  {item.description}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-1 text-sm text-[#666]">
+            {formatUsd(packagePriceFor(type))} website +{' '}
+            {formatUsd(PROJECT_SETUP_FEE)} setup · typical build{' '}
+            {quote.timelineLabel}.
+          </p>
+          <p className="mt-5 text-[11px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+            Included
+          </p>
+          <div className="mt-3">
+            <IncludedFeatures service={type} />
+          </div>
         </div>
 
         {type === 'Shops' ? (

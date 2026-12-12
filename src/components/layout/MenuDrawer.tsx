@@ -1,5 +1,5 @@
 import { CreditCard, FilePenLine, Sparkles } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 import { useClientAgreement } from '@/components/layout/ClientAgreement'
@@ -34,6 +34,45 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
   }, [open, onClose])
 
   const closeSpan = menu.length * STAGGER_MS + LINK_MS
+  const navRef = useRef<HTMLElement>(null)
+  const startRef = useRef<HTMLButtonElement>(null)
+  const [navTop, setNavTop] = useState<number | null>(null)
+
+  useLayoutEffect(() => {
+    if (!open) return
+
+    const place = () => {
+      const logo = document.querySelector('header a[aria-label$="home"]')
+      const nav = navRef.current
+      const start = startRef.current
+      if (!logo || !nav || !start) return
+
+      const logoBottom = logo.getBoundingClientRect().bottom
+      const startTop = start.getBoundingClientRect().top
+      const navHeight = nav.getBoundingClientRect().height
+      const available = startTop - logoBottom
+      const centered = logoBottom + (available - navHeight) / 2
+      const next = Math.round(
+        navHeight >= available
+          ? logoBottom
+          : Math.max(logoBottom, Math.min(centered, startTop - navHeight)),
+      )
+
+      setNavTop((current) => (current === next ? current : next))
+    }
+
+    place()
+    window.addEventListener('resize', place)
+    const observer = new ResizeObserver(place)
+    const header = document.querySelector('header')
+    if (header) observer.observe(header)
+    if (startRef.current) observer.observe(startRef.current)
+    if (navRef.current) observer.observe(navRef.current)
+    return () => {
+      window.removeEventListener('resize', place)
+      observer.disconnect()
+    }
+  }, [open])
 
   return (
     <div
@@ -54,9 +93,11 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
       aria-hidden={!open}
       aria-label="Menu"
     >
-      <div className="flex h-full flex-col">
+      <div className="relative h-full">
         <nav
-          className="flex min-h-0 flex-1 flex-col items-center justify-center px-8 sm:px-12"
+          ref={navRef}
+          className="absolute inset-x-0 flex flex-col items-center px-8 sm:px-12"
+          style={{ top: navTop ?? 0 }}
           aria-label="Primary"
         >
           <ul className="flex flex-col items-center gap-7 sm:gap-8">
@@ -71,7 +112,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                     to={item.href}
                     onClick={onClose}
                     className={cn(
-                      'font-logo inline-block text-[2.35rem] leading-none font-medium tracking-[0.06em] text-white/85 uppercase transition-[opacity,translate,color] ease-[cubic-bezier(0.76,0,0.24,1)] hover:text-white sm:text-5xl sm:tracking-[0.08em] md:text-6xl motion-reduce:transition-none motion-reduce:delay-0',
+                      'font-logo inline-block text-[2rem] leading-none font-medium tracking-[0.06em] text-white/85 uppercase transition-[opacity,translate,color] ease-[cubic-bezier(0.76,0,0.24,1)] hover:text-white sm:text-[2.75rem] sm:tracking-[0.08em] md:text-5xl motion-reduce:transition-none motion-reduce:delay-0',
                       open
                         ? 'translate-y-0 opacity-100'
                         : 'translate-y-5 opacity-0',
@@ -89,54 +130,60 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                 </li>
               )
             })}
-            <li className="md:hidden">
-              <div
+            <li className="flex items-center justify-center gap-3 md:hidden">
+              <button
+                type="button"
+                aria-label="Make a payment"
+                onClick={() => {
+                  onClose()
+                  openPayment()
+                }}
                 className={cn(
-                  'flex items-center justify-center gap-3 transition-[opacity,translate] ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none motion-reduce:delay-0',
-                  open ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0',
+                  'flex size-14 items-center justify-center rounded-2xl bg-[#e8e8e8] text-black transition-[opacity,translate,background-color] ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#dcdcdc] motion-reduce:transition-none motion-reduce:delay-0',
+                  open ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
                 )}
                 style={{
                   transitionDuration: `${LINK_MS}ms`,
                   transitionDelay: open
                     ? `${ENTER_HOLD_MS + menu.length * STAGGER_MS}ms`
+                    : `${STAGGER_MS}ms`,
+                }}
+              >
+                <CreditCard className="size-6" strokeWidth={1.75} aria-hidden />
+              </button>
+              <button
+                type="button"
+                aria-label="Sign agreement"
+                onClick={() => {
+                  onClose()
+                  openAgreementLookup()
+                }}
+                className={cn(
+                  'flex size-14 items-center justify-center rounded-2xl bg-[#e8e8e8] text-black transition-[opacity,translate,background-color] ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#dcdcdc] motion-reduce:transition-none motion-reduce:delay-0',
+                  open ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
+                )}
+                style={{
+                  transitionDuration: `${LINK_MS}ms`,
+                  transitionDelay: open
+                    ? `${ENTER_HOLD_MS + menu.length * STAGGER_MS + 120}ms`
                     : '0ms',
                 }}
               >
-                <button
-                  type="button"
-                  aria-label="Make a payment"
-                  onClick={() => {
-                    onClose()
-                    openPayment()
-                  }}
-                  className="flex size-14 items-center justify-center rounded-2xl bg-[#e8e8e8] text-black transition-colors hover:bg-[#dcdcdc]"
-                >
-                  <CreditCard className="size-6" strokeWidth={1.75} aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Sign agreement"
-                  onClick={() => {
-                    onClose()
-                    openAgreementLookup()
-                  }}
-                  className="flex size-14 items-center justify-center rounded-2xl bg-[#e8e8e8] text-black transition-colors hover:bg-[#dcdcdc]"
-                >
-                  <FilePenLine className="size-6" strokeWidth={1.75} aria-hidden />
-                </button>
-              </div>
+                <FilePenLine className="size-6" strokeWidth={1.75} aria-hidden />
+              </button>
             </li>
           </ul>
         </nav>
 
         <button
+          ref={startRef}
           type="button"
           onClick={() => {
             onClose()
             openProject()
           }}
           className={cn(
-            'group mt-auto inline-flex w-full items-center justify-center gap-3 border-t border-white bg-white px-10 py-5 text-sm font-semibold tracking-[0.2em] text-black uppercase transition-[opacity,translate,background-color,border-color] ease-[cubic-bezier(0.76,0,0.24,1)] hover:border-[#7a7a7a] hover:bg-[#f3f3f3] motion-reduce:transition-none motion-reduce:delay-0 sm:py-6 sm:text-base',
+            'group absolute inset-x-0 bottom-0 inline-flex w-full items-center justify-center gap-3 border-t border-white bg-white px-10 py-5 text-sm font-semibold tracking-[0.2em] text-black uppercase transition-[opacity,translate,background-color,border-color] ease-[cubic-bezier(0.76,0,0.24,1)] hover:border-[#7a7a7a] hover:bg-[#f3f3f3] motion-reduce:transition-none motion-reduce:delay-0 sm:py-6 sm:text-base',
             open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
           )}
           style={{

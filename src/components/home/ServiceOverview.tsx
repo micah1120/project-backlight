@@ -1,7 +1,23 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 
 import { serviceKinds } from '@/data/serviceKinds'
+import { useScrollSpyFade } from '@/hooks/useScrollSpyFade'
 import { serviceCategoryHref } from '@/lib/serviceSlugs'
+
+const overviewLine = 'Built for you, run by you'
+const wordStepMs = 220
+const commaPauseMs = 500
+
+function revealWords(line: string) {
+  let elapsed = 0
+  return line.split(' ').map((word) => {
+    const delay = elapsed
+    elapsed += wordStepMs
+    if (word.includes(',')) elapsed += commaPauseMs
+    return { word, delay }
+  })
+}
 
 function Mark() {
   return (
@@ -15,14 +31,56 @@ function Mark() {
 }
 
 export function ServiceOverview() {
+  const cardsRef = useScrollSpyFade<HTMLUListElement>()
+  const lineRef = useRef<HTMLHeadingElement>(null)
+  const words = revealWords(overviewLine)
+
+  useEffect(() => {
+    const line = lineRef.current
+    if (!line) return
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) {
+      line.classList.add('is-in')
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            line.classList.add('is-in')
+          } else if (entry.intersectionRatio === 0) {
+            line.classList.remove('is-in')
+          }
+        }
+      },
+      { threshold: [0, 0.6] },
+    )
+
+    observer.observe(line)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-[150px] md:pt-24">
       <div className="mx-auto max-w-2xl text-center">
         <div className="flex justify-center">
           <Mark />
         </div>
-        <h2 className="font-heading mt-6 text-3xl text-black md:text-5xl">
-          Built for you, run by you
+        <h2
+          ref={lineRef}
+          className="word-reveal font-heading mt-6 text-3xl text-black md:text-5xl"
+          aria-label={overviewLine}
+        >
+          {words.map(({ word, delay }, index) => (
+            <span key={`${word}-${index}`} aria-hidden>
+              {index > 0 ? ' ' : null}
+              <span className="word" style={{ animationDelay: `${delay}ms` }}>
+                {word}
+              </span>
+            </span>
+          ))}
         </h2>
         <p className="mt-4 text-sm font-semibold tracking-[0.18em] text-[#7a7a7a] uppercase">
           Design, build, hand off
@@ -34,11 +92,14 @@ export function ServiceOverview() {
         </p>
       </div>
 
-      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul
+        ref={cardsRef}
+        className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {serviceKinds.map((kind) => {
           const Icon = kind.icon
           return (
-            <li key={kind.title}>
+            <li key={kind.title} className="spy-fade">
               <Link
                 to={serviceCategoryHref(kind.title)}
                 className="block h-full rounded-2xl bg-white px-5 py-6 text-left shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_14px_36px_rgba(0,0,0,0.12)]"
