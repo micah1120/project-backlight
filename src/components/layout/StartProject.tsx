@@ -165,6 +165,19 @@ function ChoiceRow<T extends string>({
 const inputClass =
   'w-full border-0 border-b border-[#ddd] bg-transparent py-2.5 text-sm text-black outline-none placeholder:text-[#999] focus:border-black'
 
+function quoteFields(service: ServiceType) {
+  const quote = buildProjectQuote(service)
+  return {
+    service,
+    selectedAddOnIds: quote.selectedAddOnIds,
+    quoteLineItems: quote.lineItems,
+    quoteTotal: quote.total,
+    depositDue: quote.depositDue,
+    setupFee: quote.setupFee,
+    estimatedTimeline: quote.timelineLabel,
+  }
+}
+
 export function StartProjectProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const titleId = useId()
@@ -176,16 +189,9 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
 
   const openProject = (options?: { service?: ServiceType }) => {
     if (options?.service) {
-      const quote = buildProjectQuote(options.service)
       setDraft({
         ...emptyDraft,
-        service: options.service,
-        selectedAddOnIds: quote.selectedAddOnIds,
-        quoteLineItems: quote.lineItems,
-        quoteTotal: quote.total,
-        depositDue: quote.depositDue,
-        setupFee: quote.setupFee,
-        estimatedTimeline: quote.timelineLabel,
+        ...quoteFields(options.service),
       })
     } else {
       setDraft(emptyDraft)
@@ -241,16 +247,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   }
 
   const pickService = (service: ServiceType) => {
-    const quote = buildProjectQuote(service)
-    patch({
-      service,
-      selectedAddOnIds: quote.selectedAddOnIds,
-      quoteLineItems: quote.lineItems,
-      quoteTotal: quote.total,
-      depositDue: quote.depositDue,
-      setupFee: quote.setupFee,
-      estimatedTimeline: quote.timelineLabel,
-    })
+    patch(quoteFields(service))
     setStep(1)
     setErrors([])
   }
@@ -267,6 +264,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
     const payload: ProjectInquirySubmission = {
       ...draft,
       clientProjectId,
+      selectedAddOnIds: quote.selectedAddOnIds,
       quoteLineItems: quote.lineItems,
       quoteTotal: quote.total,
       depositDue: quote.depositDue,

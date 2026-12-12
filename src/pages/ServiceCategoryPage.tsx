@@ -7,9 +7,11 @@ import {
   formatUsd,
   getIncludedAddOns,
   getRecommendedBundle,
-  WEBSITE_PACKAGE_PRICE,
+  getServiceTier,
+  packagePriceFor,
   PROJECT_SETUP_FEE,
 } from '@/data/projectPricing'
+import { PackageSideNotes } from '@/components/project/ProjectQuotePanels'
 import { ShopCommerceGuide } from '@/components/project/ShopCommerceGuide'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { getServiceKindBySlug, serviceSlugToType } from '@/lib/serviceSlugs'
@@ -40,6 +42,11 @@ export function ServiceCategoryPage() {
   const bundle = getRecommendedBundle(type)
   const included = getIncludedAddOns(type)
   const quote = buildProjectQuote(type)
+  const tierLabel = {
+    presence: 'Presence package',
+    connected: 'Connected package',
+    operations: 'Operations package',
+  }[getServiceTier(type)]
 
   const Icon = kind.icon
 
@@ -56,7 +63,7 @@ export function ServiceCategoryPage() {
 
         <div className="mt-10 rounded-xl border border-[#eee] bg-[#fafafa] px-5 py-5">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
-            Flat package · {kind.title}
+            {tierLabel} · {kind.title}
           </p>
           <h2 className="font-display mt-2 text-xl font-bold text-black">
             {bundle.name}
@@ -64,7 +71,7 @@ export function ServiceCategoryPage() {
           <p className="mt-2 text-sm leading-7 text-[#555]">{bundle.tagline}</p>
           <p className="mt-4 text-sm text-[#666]">
             <span className="font-semibold text-black">
-              {formatUsd(WEBSITE_PACKAGE_PRICE)}
+              {formatUsd(packagePriceFor(type))}
             </span>{' '}
             website +{' '}
             <span className="font-semibold text-black">
@@ -74,7 +81,7 @@ export function ServiceCategoryPage() {
             <span className="font-semibold text-black">
               {formatUsd(quote.total)}
             </span>{' '}
-            total.
+            total · typical build {quote.timelineLabel}.
           </p>
           <ul className="mt-4 space-y-2 text-sm text-[#444]">
             {included.map((item) => (
@@ -90,6 +97,11 @@ export function ServiceCategoryPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm leading-6 text-[#666]">
+            Requests outside this package are quoted separately and may cost
+            more when the build is more complex.
+          </p>
+          <PackageSideNotes service={type} align="left" />
         </div>
 
         {type === 'Shops' ? (

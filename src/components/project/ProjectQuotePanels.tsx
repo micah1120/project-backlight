@@ -6,10 +6,11 @@ import {
   DEPOSIT_PERCENT,
   formatUsd,
   getIncludedAddOns,
+  getPackageSideNotes,
   getRecommendedBundle,
+  packagePriceFor,
   PROJECT_SETUP_FEE,
   retainerPolicySummary,
-  WEBSITE_PACKAGE_PRICE,
 } from '@/data/projectPricing'
 import {
   carePlans,
@@ -25,20 +26,21 @@ import { ShopCommerceGuide } from '@/components/project/ShopCommerceGuide'
 export function ProjectIncludedStep({ service }: { service: ServiceType }) {
   const bundle = getRecommendedBundle(service)
   const included = getIncludedAddOns(service)
+  const packagePrice = packagePriceFor(service)
 
   return (
     <div className="mt-8">
       <p className="mx-auto max-w-2xl text-center text-sm leading-7 text-[#555]">
         <span className="font-semibold text-black">{service}</span> sites are{' '}
         <span className="font-semibold text-black">
-          {formatUsd(WEBSITE_PACKAGE_PRICE)}
+          {formatUsd(packagePrice)}
         </span>{' '}
         +{' '}
         <span className="font-semibold text-black">
           {formatUsd(PROJECT_SETUP_FEE)}
         </span>{' '}
-        one-time setup. No à la carte add-ons — everything below is included for
-        your category.
+        one-time setup. That price is this package. Everything below is
+        included.
       </p>
 
       <div className="mx-auto mt-6 max-w-2xl rounded-xl border border-black bg-[#fafafa] p-4 sm:p-5">
@@ -88,9 +90,32 @@ export function ProjectIncludedStep({ service }: { service: ServiceType }) {
       ) : null}
       <p className="mx-auto mt-4 max-w-2xl text-center text-xs leading-5 text-[#999]">
         Need something outside this package? Note it on the next steps or on your
-        call — custom scope is quoted separately.
+        call. Extra scope is quoted separately and may cost more when the build
+        is more complex.
       </p>
+      <PackageSideNotes service={service} />
     </div>
+  )
+}
+
+export function PackageSideNotes({
+  service,
+  align = 'center',
+}: {
+  service: ServiceType
+  align?: 'center' | 'left'
+}) {
+  const notes = getPackageSideNotes(service)
+  if (notes.length === 0) return null
+  return (
+    <p
+      className={cn(
+        'mt-2 max-w-2xl text-xs leading-5 text-[#999]',
+        align === 'center' ? 'mx-auto text-center' : 'text-left',
+      )}
+    >
+      Also available on request, at extra cost: {notes.join(' · ')}.
+    </p>
   )
 }
 

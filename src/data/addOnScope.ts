@@ -14,7 +14,7 @@ export const ADD_ON_SCOPE_BY_ID: Record<string, string> = {
   'online-booking':
     'Scheduling flow with email confirmations (embedded provider or lightweight custom flow); not unlimited staff calendars unless stated in writing.',
   'quote-estimate':
-    'Structured estimate request forms with email routing and studio-configured field sets; not a full accounting/ERP system.',
+    'Realtime estimate: totals update as the visitor answers, then they submit a work-order request by email. Studio-configured fields. Not a full accounting or dispatch system.',
   'blog-cms':
     'CMS or Supabase-backed editing for posts and selected pages agreed at kickoff.',
   'seo-advanced':
