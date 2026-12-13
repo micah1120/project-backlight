@@ -80,18 +80,12 @@ export function ContactPage() {
                   <ul className="mt-4 space-y-2">
                     {item.lines.map((line) => (
                       <li key={line.text}>
-                        {'href' in line && line.href ? (
-                          <a
-                            href={line.href}
-                            className="text-base leading-relaxed text-[#555] underline-offset-4 transition-colors hover:text-black hover:underline"
-                          >
-                            {line.text}
-                          </a>
-                        ) : (
-                          <p className="text-base leading-relaxed text-[#555]">
-                            {line.text}
-                          </p>
-                        )}
+                        <a
+                          href={line.href}
+                          className="text-base leading-relaxed text-[#555] underline-offset-4 transition-colors hover:text-black hover:underline"
+                        >
+                          {line.text}
+                        </a>
                       </li>
                     ))}
                   </ul>
