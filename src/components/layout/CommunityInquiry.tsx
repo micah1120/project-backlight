@@ -14,6 +14,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
+import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { submitCommunityInquiry } from '@/lib/communityInquiry'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
@@ -147,6 +148,7 @@ function FieldError({ message }: { message?: string }) {
 export function CommunityInquiryProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
+  const overlayRef = useModalOverlayScrollReset(step)
   const narrow = useNarrowScreen()
   const titleId = useId()
   const days = useMemo(() => upcomingWeekdays(6), [])
@@ -203,7 +205,10 @@ export function CommunityInquiryProvider({ children }: { children: ReactNode }) 
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/55">
+            <div
+              ref={overlayRef}
+              className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/55"
+            >
               <button
                 type="button"
                 aria-label="Close discovery request"

@@ -10,6 +10,19 @@ import {
 
 import { cn } from '@/lib/utils'
 
+/** Attach to the fixed `overflow-y-auto` modal backdrop; resets scroll when the step changes. */
+export function useModalOverlayScrollReset(scrollKey: unknown) {
+  const overlayRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = overlayRef.current
+    if (!el) return
+    el.scrollTo(0, 0)
+  }, [scrollKey])
+
+  return overlayRef
+}
+
 function useScrollHintActive(scrollRef: RefObject<HTMLElement | null>, active: boolean) {
   const [show, setShow] = useState(false)
 

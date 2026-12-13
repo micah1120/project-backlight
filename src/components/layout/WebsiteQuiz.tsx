@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 
+import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { useScheduleCall } from '@/components/layout/ScheduleCall'
 import {
   jumboButtonClassName,
@@ -157,6 +158,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState<QuizPhase>('questions')
   const [step, setStep] = useState(0)
+  const overlayRef = useModalOverlayScrollReset(`${phase}-${step}`)
   const [lead, setLead] = useState<LeadFields>({ name: '', email: '' })
   const [leadError, setLeadError] = useState<string | null>(null)
   const [leadSent, setLeadSent] = useState(false)
@@ -269,7 +271,10 @@ export function QuizProvider({ children }: { children: ReactNode }) {
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/55">
+            <div
+              ref={overlayRef}
+              className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/55"
+            >
               <button
                 type="button"
                 aria-label="Close quiz"

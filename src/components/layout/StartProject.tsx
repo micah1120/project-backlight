@@ -11,6 +11,7 @@ import {
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 
+import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { DEFAULT_CARE_PLAN_ID } from '@/data/carePlans'
 import {
   CarePlanPicker,
@@ -178,6 +179,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   const days = useMemo(() => upcomingWeekdays(6), [])
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
+  const overlayRef = useModalOverlayScrollReset(step)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [errors, setErrors] = useState<string[]>([])
 
@@ -322,7 +324,10 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[85] overflow-y-auto overscroll-contain bg-black/55">
+            <div
+              ref={overlayRef}
+              className="fixed inset-0 z-[85] overflow-y-auto overscroll-contain bg-black/55"
+            >
               <button
                 type="button"
                 aria-label="Close project inquiry"

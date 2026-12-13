@@ -15,6 +15,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
+import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { formatUsd } from '@/data/projectPricing'
 import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
 import {
@@ -158,6 +159,7 @@ function useNarrowScreen() {
 export function ScheduleCallProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
+  const overlayRef = useModalOverlayScrollReset(step)
   const quoteRef = useRef<ScheduleCallQuoteSnapshot | null>(null)
   const quizRef = useRef<WebsiteQuizSnapshot | null>(null)
   const [attachedQuote, setAttachedQuote] =
@@ -267,7 +269,10 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/55">
+            <div
+              ref={overlayRef}
+              className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/55"
+            >
               <button
                 type="button"
                 aria-label="Close schedule"

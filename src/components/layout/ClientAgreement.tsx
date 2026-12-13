@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { SignaturePad } from '@/components/agreement/SignaturePad'
+import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { siteConfig } from '@/config/site'
 import {
   carePlanAgreementText,
@@ -331,6 +332,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
   const titleId = useId()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
+  const overlayRef = useModalOverlayScrollReset(step)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [signedProject, setSignedProject] = useState<ClientProject | null>(null)
   const [errors, setErrors] = useState<string[]>([])
@@ -571,7 +573,10 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[86] overflow-y-auto overscroll-contain bg-black/55">
+            <div
+              ref={overlayRef}
+              className="fixed inset-0 z-[86] overflow-y-auto overscroll-contain bg-black/55"
+            >
               <button
                 type="button"
                 aria-label="Close agreement"
