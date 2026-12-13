@@ -125,11 +125,13 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
     >
       <p
         aria-label={siteConfig.name}
-        className="page-intro-brand font-logo inline-flex max-w-[calc(100vw-2rem)] items-center gap-x-2.5 text-[22px] leading-none font-medium tracking-[0.12em] text-white uppercase sm:max-w-[calc(100vw-3rem)] sm:gap-x-3 sm:text-[26px] md:text-[30px] md:gap-x-3.5 lg:text-[34px] lg:gap-x-4 [text-shadow:0_0_28px_rgba(255,255,255,0.12)]"
+        className="page-intro-brand font-logo inline-flex max-w-[calc(100vw-2rem)] items-center gap-x-2 text-[22px] leading-none font-medium tracking-[0.12em] text-white uppercase sm:max-w-[calc(100vw-3rem)] sm:gap-x-2.5 sm:text-[26px] md:text-[30px] lg:text-[34px] [text-shadow:0_0_28px_rgba(255,255,255,0.12)]"
       >
-        <span className="title-word">{leadChars.chars}</span>
+        <span className="relative top-[0.14em] inline-block overflow-hidden sm:top-[0.16em]">
+          <span className="title-word">{leadChars.chars}</span>
+        </span>
         <Smartphone
-          className="intro-mark size-[1.5em] shrink-0 -translate-y-[0.16em]"
+          className="intro-mark size-[1.45em] shrink-0 sm:size-[1.58em]"
           strokeWidth={1.5}
           style={{
             ['--mark-in-delay' as string]: `${iconDelayMs}ms`,
@@ -137,7 +139,9 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
           }}
           aria-hidden
         />
-        <span className="title-word">{accentChars.chars}</span>
+        <span className="relative top-[0.14em] inline-block overflow-hidden sm:top-[0.16em]">
+          <span className="title-word">{accentChars.chars}</span>
+        </span>
       </p>
     </div>
   )
