@@ -48,11 +48,25 @@ export function ContactPage() {
 
   return (
     <>
-      <PageBanner eyebrow="Contact" title="What's on your mind" />
-      <section className="mx-auto max-w-6xl px-6 pt-[200px] pb-14 md:pb-20">
+      <PageBanner
+        eyebrow="Contact"
+        title="What's on your mind"
+        subtext="A quick note is enough. I'll follow up with questions if I need them."
+      />
+      <section className="mx-auto max-w-6xl px-6 pt-14 pb-14 md:pt-16 md:pb-20 lg:pt-20">
         <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16 xl:gap-20">
           <div>
-            <p className="max-w-sm text-base leading-8 text-[#555]">
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+              Start a conversation
+            </p>
+            <h2 className="font-heading mt-3 text-3xl text-black sm:text-4xl">
+              Tell me what you&apos;re building
+            </h2>
+            <p className="mt-4 max-w-md text-base leading-8 text-[#666]">
+              New site, redesign, or something that never quite worked—you&apos;ll
+              hear back from me, not a ticket queue.
+            </p>
+            <p className="mt-6 max-w-sm text-base leading-8 text-[#555]">
               Whether you&apos;re sketching a new site or trying to fix one that
               never quite worked, I&apos;m happy to talk it through. Use the
               form or reach out directly—I read every message and reply myself.

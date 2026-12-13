@@ -45,6 +45,7 @@ export function DeskReveal() {
               ? {
                   strokeDasharray: length,
                   strokeDashoffset: length,
+                  ['--desk-stroke-length' as string]: `${length}`,
                 }
               : { opacity: 0 }
           }

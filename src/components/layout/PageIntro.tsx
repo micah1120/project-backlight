@@ -127,7 +127,7 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
         aria-label={siteConfig.name}
         className="page-intro-brand font-logo inline-flex max-w-[calc(100vw-2rem)] items-center gap-x-2 text-[22px] leading-none font-medium tracking-[0.12em] text-white uppercase sm:max-w-[calc(100vw-3rem)] sm:gap-x-2.5 sm:text-[26px] md:text-[30px] lg:text-[34px] [text-shadow:0_0_28px_rgba(255,255,255,0.12)]"
       >
-        <span className="relative top-[0.14em] inline-block overflow-hidden sm:top-[0.16em]">
+        <span className="page-intro-word-wrap relative top-[0.14em] inline-block overflow-hidden sm:top-[0.16em]">
           <span className="title-word">{leadChars.chars}</span>
         </span>
         <Smartphone
@@ -139,7 +139,7 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
           }}
           aria-hidden
         />
-        <span className="relative top-[0.14em] inline-block overflow-hidden sm:top-[0.16em]">
+        <span className="page-intro-word-wrap relative top-[0.14em] inline-block overflow-hidden sm:top-[0.16em]">
           <span className="title-word">{accentChars.chars}</span>
         </span>
       </p>

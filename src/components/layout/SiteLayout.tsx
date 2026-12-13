@@ -43,8 +43,8 @@ export function SiteLayout() {
                 <PageIntro>
                 <div className="flex min-h-svh flex-col bg-white text-[#666]">
                   <Header />
-                  <div className="relative z-10 flex flex-1 flex-col">
-                    <div className="site-scroll-cover flex flex-1 flex-col bg-white">
+                  <div className="pointer-events-none relative z-10 flex flex-1 flex-col">
+                    <div className="site-scroll-cover pointer-events-auto flex flex-1 flex-col bg-white">
                       <main className="flex-1 bg-white">
                         <Outlet />
                       </main>

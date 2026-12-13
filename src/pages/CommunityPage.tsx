@@ -26,8 +26,8 @@ export function CommunityPage() {
       <section className="mx-auto max-w-3xl space-y-8 px-6 py-16 text-base leading-8 md:py-20">
         <figure className="overflow-hidden rounded-2xl shadow-[0_14px_40px_rgba(0,0,0,0.1)]">
           <img
-            src="/community/mission.jpg?v=11"
-            alt="Volunteers in matching shirts distributing food and water at a community outreach table"
+            src="/community/mission.jpg?v=15"
+            alt="Friends and neighbors relaxing together on a grassy hillside at sunset"
             className="aspect-[16/10] w-full object-cover object-center"
             width={1200}
             height={750}

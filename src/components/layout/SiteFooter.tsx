@@ -54,7 +54,7 @@ export const SiteFooter = forwardRef<HTMLElement>(function SiteFooter(_, ref) {
   return (
     <footer
       ref={ref}
-      className="site-footer-reveal fixed inset-x-0 bottom-0 z-[5] box-border bg-white px-6 pt-[125px] pb-12 text-[#444]"
+      className="site-footer-reveal fixed inset-x-0 bottom-0 z-[6] box-border bg-white px-6 pt-[125px] pb-12 text-[#444]"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-8 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
         <div className="flex min-w-0 flex-col text-left">
