@@ -547,11 +547,39 @@
   animation: title-char-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes search-ghost-hint {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  14% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+  72% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.search-ghost-hint {
+  animation: search-ghost-hint ease-in-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .search-modal,
   .search-modal-panel,
   .search-modal-close {
     transition: none;
+  }
+
+  .search-ghost-hint {
+    animation: none;
+    opacity: 0.35;
   }
 }
 

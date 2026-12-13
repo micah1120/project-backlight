@@ -7,6 +7,19 @@ import { cn } from '@/lib/utils'
 const PLACEHOLDER = 'Search the site'
 const CHAR_STEP_MS = 55
 
+const GHOST_HINTS = [
+  'Payments',
+  'Services',
+  'About',
+  'Agreements',
+  'Portfolio',
+  'Contact',
+  'Community',
+  'Start a project',
+  'Schedule a call',
+  'Notes',
+] as const
+
 function SearchPlaceholder() {
   let index = 0
   return PLACEHOLDER.split(' ').map((word, wordIndex) => {
@@ -38,6 +51,46 @@ function SearchPrompt() {
     <span className="inline-flex items-baseline gap-[0.28em]">
       <SearchPlaceholder />
     </span>
+  )
+}
+
+const GHOST_CYCLE_MS = 3200
+
+function SearchGhostHints({
+  onPick,
+}: {
+  onPick: (term: string) => void
+}) {
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) return
+    const id = window.setInterval(() => {
+      setIndex((current) => (current + 1) % GHOST_HINTS.length)
+    }, GHOST_CYCLE_MS)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const hint = GHOST_HINTS[index]
+
+  return (
+    <div
+      className="mt-[100px] flex min-h-[2.25rem] items-center justify-center text-center sm:min-h-[2.5rem]"
+      role="group"
+      aria-label="Popular searches"
+    >
+      <button
+        key={hint}
+        type="button"
+        aria-label={`Search for ${hint}`}
+        className="search-ghost-hint pointer-events-auto cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold tracking-[0.2em] text-white/45 uppercase transition-colors hover:text-white/75 sm:text-base md:text-lg"
+        style={{ animationDuration: `${GHOST_CYCLE_MS}ms` }}
+        onClick={() => onPick(hint)}
+      >
+        {hint}
+      </button>
+    </div>
   )
 }
 
@@ -156,6 +209,10 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
             </span>
           ) : null}
         </div>
+
+        {open && query.length === 0 ? (
+          <SearchGhostHints onPick={setQuery} />
+        ) : null}
 
         <div className="mt-10 min-h-[120px]">
           {debounced.trim() && results.length === 0 ? (
