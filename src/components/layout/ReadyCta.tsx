@@ -9,7 +9,7 @@ function Spark() {
       viewBox="0 0 48 48"
       fill="none"
       aria-hidden
-      className="star-live size-16 shrink-0 text-white sm:size-[4.25rem] md:size-20 lg:size-14"
+      className="star-live size-16 shrink-0 text-black sm:size-[4.25rem] md:size-20 lg:size-14"
     >
       <path
         d="M22 6.5 24.2 18.2 36 20.5 24.2 22.8 22 34.5 19.8 22.8 8 20.5 19.8 18.2 22 6.5Z"
@@ -38,24 +38,22 @@ export function ReadyCta() {
 
   return (
     <section className="mt-auto w-full shrink-0 px-4 pb-8 sm:px-6 md:pb-10">
-      <div className="mx-auto w-full max-w-6xl rounded-3xl bg-black px-6 py-14 text-center text-white sm:px-10 sm:py-16 md:py-20">
+      <div className="mx-auto w-full max-w-6xl rounded-3xl bg-[#f4f4f4] px-6 py-14 text-center text-black shadow-[0_14px_40px_rgba(0,0,0,0.14)] sm:px-10 sm:py-16 md:py-20">
         <div className="mx-auto flex max-w-3xl flex-col items-center">
           <div className="flex w-full flex-col items-center justify-center gap-3 lg:flex-row lg:gap-4">
             <Spark />
-            <h2 className="font-heading w-full text-3xl text-white sm:text-4xl md:text-5xl lg:w-auto">
+            <h2 className="font-heading w-full text-3xl text-black sm:text-4xl md:text-5xl lg:w-auto">
               Am I website ready?
             </h2>
           </div>
-          <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+          <p className="mt-5 max-w-xl text-sm leading-relaxed text-black/60 sm:text-base">
             Take a short quiz to see if you&apos;re prepared to start.
           </p>
           <div className="mt-8 w-full max-w-md">
             <button
               type="button"
               onClick={openQuiz}
-              className={jumboButtonClassName(
-                'bg-white text-black hover:bg-[#f3f3f3] hover:text-black',
-              )}
+              className={jumboButtonClassName()}
             >
               <ListChecks
                 className="size-6 shrink-0"

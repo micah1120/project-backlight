@@ -1,3 +1,5 @@
+import { Handshake } from 'lucide-react'
+
 import { useCommunityInquiry } from '@/components/layout/CommunityInquiry'
 import { PageBanner } from '@/components/layout/PageBanner'
 import { studioContact } from '@/data/studio'
@@ -10,12 +12,22 @@ export function CommunityPage() {
 
   return (
     <>
-      <PageBanner eyebrow="My mission" title="Giving back to the community" />
+      <PageBanner
+        eyebrow="My mission"
+        title="Our Community"
+        beforeTitle={
+          <Handshake
+            className="icon-draw size-11 shrink-0 text-white sm:size-12"
+            strokeWidth={1.5}
+            aria-hidden
+          />
+        }
+      />
       <section className="mx-auto max-w-3xl space-y-8 px-6 py-16 text-base leading-8 md:py-20">
         <figure className="overflow-hidden rounded-2xl shadow-[0_14px_40px_rgba(0,0,0,0.1)]">
           <img
-            src="/community/mission.jpg?v=8"
-            alt="Volunteers working together in a neighborhood community garden"
+            src="/community/mission.jpg?v=10"
+            alt="Volunteers sorting canned food and bread donations into crates"
             className="aspect-[16/10] w-full object-cover object-center"
             width={1200}
             height={750}

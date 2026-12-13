@@ -84,7 +84,7 @@ export function MeetOwnerSection() {
             className="aspect-[3/4] w-full rounded-2xl object-cover object-[center_20%] shadow-[0_10px_30px_rgba(0,0,0,0.08)]"
           />
           <p className="mt-5 text-center text-sm leading-6 font-medium text-black">
-            Project Manager, Lead Designer / Full Stack Developer
+            Project Manager, Lead Designer, Full Stack Developer
           </p>
         </div>
         <div>

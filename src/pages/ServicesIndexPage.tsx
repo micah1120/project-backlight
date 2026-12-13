@@ -4,14 +4,7 @@ import { Link } from 'react-router-dom'
 
 import { PageBanner } from '@/components/layout/PageBanner'
 import { IncludedFeatures } from '@/components/project/ProjectQuotePanels'
-import {
-  formatUsd,
-  getServiceTier,
-  PACKAGE_PRICE_BY_TIER,
-  packagePriceFor,
-  PROJECT_SETUP_FEE,
-  type PriceTier,
-} from '@/data/projectPricing'
+import { getServiceTier, type PriceTier } from '@/data/projectPricing'
 import { serviceKinds } from '@/data/serviceKinds'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useScrollSpyFade } from '@/hooks/useScrollSpyFade'
@@ -93,10 +86,7 @@ export function ServicesIndexPage() {
                 <p className="mt-3 text-[11px] font-semibold tracking-[0.16em] uppercase opacity-70">
                   {tier.label}
                 </p>
-                <p className="font-display mt-1 text-2xl font-bold">
-                  {formatUsd(PACKAGE_PRICE_BY_TIER[tier.id] + PROJECT_SETUP_FEE)}
-                </p>
-                <p className="mt-1 text-xs leading-5 opacity-80">{tier.detail}</p>
+                <p className="mt-2 text-sm leading-5 opacity-90">{tier.detail}</p>
               </button>
             </li>
             )
@@ -104,8 +94,10 @@ export function ServicesIndexPage() {
         </ul>
         <p className="mx-auto mt-8 max-w-2xl text-left text-base leading-8 text-[#444] md:text-center">
           Choose a business category that closely resembles who you and your
-          business are. Each package includes the features listed on the card.
-          Anything beyond that is quoted separately.
+          business are. Each package includes the features on the card—pages,
+          admin dashboard, and the flows you need (catalogs, storefronts,
+          bookings, checkout, and more). Anything beyond that is quoted
+          separately.
         </p>
         <ul
           ref={cardsRef}
@@ -133,9 +125,6 @@ export function ServicesIndexPage() {
                   <h2 className="font-display mt-4 text-lg font-bold text-black">
                     {kind.title}
                   </h2>
-                  <p className="mt-1 text-sm font-semibold text-black">
-                    {formatUsd(packagePriceFor(kind.title) + PROJECT_SETUP_FEE)}
-                  </p>
                   <p className="mt-2 text-sm leading-6 text-[#555]">
                     {kind.text}
                   </p>

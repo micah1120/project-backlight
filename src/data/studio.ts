@@ -49,7 +49,7 @@ export const slides: HeroSlide[] = [
 export const studioStatementSection = {
   eyebrow: 'Based in Sonoma County · Positive community impact',
   body:
-    'Project Backlight crafts custom web apps for clients nearby and well beyond. A website publishes pages. A web app does the work those pages need: editing content, taking bookings, and collecting payment without a developer on every change. It stays fast, stays in your hands, and lasts longer than a template you replace.',
+    'Project Backlight crafts custom web apps for clients nearby and well beyond. A website publishes pages. A web app does the work those pages need: product catalogs and storefronts, bookings and checkout, forms, and a custom admin dashboard so you can edit content without a developer on every change. It stays fast, stays in your hands, and lasts longer than a template you replace.',
   community: communityGivebackBlurb,
 } as const
 

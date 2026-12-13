@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 
 import { HowItWorksModal } from '@/components/home/HowItWorksModal'
 import { StudioStatementModal } from '@/components/home/StudioStatementModal'
+import { usePageIntroDone } from '@/components/layout/PageIntro'
 import { slides } from '@/data/studio'
 import { cn } from '@/lib/utils'
 
@@ -15,13 +16,30 @@ const SWIPE_THRESHOLD_PX = 48
 const WHEEL_STEP_COOLDOWN_MS = 450
 const WHEEL_GESTURE_END_MS = 140
 const WHEEL_DELTA_COMMIT = 36
-const AUTOPLAY_MS = 5500
+const AUTOPLAY_MS = 5000
 const HERO_EYEBROW_DELAY_MS = 0
 const HERO_TITLE_DELAY_MS = 90
 const HERO_CTA_DELAY_MS = 200
 const HERO_SUBTEXT_DELAY_MS = 360
 
+function preloadSlideImages() {
+  return Promise.all(
+    slides.map(
+      (slide) =>
+        new Promise<void>((resolve) => {
+          const img = new Image()
+          img.onload = () => resolve()
+          img.onerror = () => resolve()
+          img.src = slide.image
+        }),
+    ),
+  )
+}
+
 export function HeroSlider() {
+  const introDone = usePageIntroDone()
+  const [pageReady, setPageReady] = useState(false)
+  const [heroLive, setHeroLive] = useState(false)
   const [index, setIndex] = useState(0)
   const [statementOpen, setStatementOpen] = useState(false)
   const [howOpen, setHowOpen] = useState(false)
@@ -39,6 +57,21 @@ export function HeroSlider() {
 
   const closeStatement = useCallback(() => setStatementOpen(false), [])
   const closeHow = useCallback(() => setHowOpen(false), [])
+
+  useEffect(() => {
+    const markReady = () => {
+      void preloadSlideImages().then(() => setPageReady(true))
+    }
+    if (document.readyState === 'complete') markReady()
+    else window.addEventListener('load', markReady, { once: true })
+    return () => window.removeEventListener('load', markReady)
+  }, [])
+
+  useEffect(() => {
+    if (!introDone || !pageReady) return
+    setIndex(0)
+    setHeroLive(true)
+  }, [introDone, pageReady])
 
   const step = useCallback((direction: 1 | -1, fromUser: boolean) => {
     if (fromUser) {
@@ -189,6 +222,7 @@ export function HeroSlider() {
   }, [step])
 
   useEffect(() => {
+    if (!heroLive) return
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (media.matches) return
     const id = window.setInterval(() => {
@@ -196,7 +230,7 @@ export function HeroSlider() {
       setIndex((current) => (current + 1) % slides.length)
     }, AUTOPLAY_MS)
     return () => window.clearInterval(id)
-  }, [])
+  }, [heroLive])
 
   return (
     <section
@@ -206,7 +240,10 @@ export function HeroSlider() {
     >
       <div
         ref={carouselRef}
-        className="relative overscroll-x-none touch-pan-y h-[450px] overflow-hidden md:h-[500px] lg:h-[600px] xl:h-[720px] 2xl:h-[845px]"
+        className={cn(
+          'relative overscroll-x-none touch-pan-y h-[450px] overflow-hidden transition-opacity duration-700 md:h-[500px] lg:h-[600px] xl:h-[720px] 2xl:h-[845px]',
+          heroLive ? 'opacity-100' : 'opacity-0',
+        )}
       >
         {slides.map((slide, slideIndex) => {
           const active = slideIndex === index
@@ -215,7 +252,9 @@ export function HeroSlider() {
               key={slideIndex}
               className={cn(
                 'absolute inset-0 bg-cover bg-center transition-opacity duration-700',
-                active ? 'opacity-100' : 'pointer-events-none opacity-0',
+                active && heroLive
+                  ? 'opacity-100'
+                  : 'pointer-events-none opacity-0',
               )}
               style={{
                 backgroundImage: `url("${slide.image}")`,
@@ -227,9 +266,9 @@ export function HeroSlider() {
                 aria-hidden
                 className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_top,rgba(0,0,0,0.7)_0%,rgba(0,0,0,0.62)_36%,rgba(0,0,0,0.48)_50%,rgba(0,0,0,0.16)_66%,transparent_78%)]"
               />
-              {active ? (
+              {active && heroLive ? (
                 <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-14 text-left text-white sm:px-10 sm:pb-16 md:px-14">
-                  <div key={slideIndex} className="max-w-md sm:max-w-lg">
+                  <div key={`${slideIndex}-${heroLive}`} className="max-w-md sm:max-w-lg">
                     {slide.highlight ? (
                       <h2
                         className="hero-slide-title font-heading text-[28px] leading-[1.12] text-balance sm:text-4xl md:text-[42px]"

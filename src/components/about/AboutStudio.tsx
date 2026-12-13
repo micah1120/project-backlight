@@ -20,7 +20,7 @@ const mission =
 const identity: { title: string; text: string; icon: LucideIcon }[] = [
   {
     title: 'What I do',
-    text: 'A web and app studio based in Sonoma County. I design and ship fast, mobile-first sites that do real work after go-live.',
+    text: 'A web and app studio based in Sonoma County. I design and ship fast, mobile-first sites—with catalogs, storefronts, bookings, checkout, and an admin dashboard you can actually use after go-live.',
     icon: Smartphone,
   },
   {
@@ -38,7 +38,7 @@ const identity: { title: string; text: string; icon: LucideIcon }[] = [
 const pillars: { label: string; detail: string; icon: LucideIcon }[] = [
   {
     label: 'You stay in control',
-    detail: 'Edit copy and images without filing a ticket.',
+    detail: 'Log in to your dashboard to edit copy, products, and images without filing a ticket.',
     icon: PenLine,
   },
   {

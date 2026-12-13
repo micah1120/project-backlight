@@ -15,9 +15,11 @@ import { StartProjectProvider } from '@/components/layout/StartProject'
 import { QuizProvider } from '@/components/layout/WebsiteQuiz'
 import { PageIntro } from '@/components/layout/PageIntro'
 import { ScrollTop } from '@/components/layout/ScrollTop'
+import { useFixedFooterReveal } from '@/hooks/useFixedFooterReveal'
 
 export function SiteLayout() {
   const { pathname } = useLocation()
+  const { footerRef, footerHeight } = useFixedFooterReveal()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -41,11 +43,22 @@ export function SiteLayout() {
                 <PageIntro>
                 <div className="flex min-h-svh flex-col bg-white text-[#666]">
                   <Header />
-                  <main className="relative z-10 flex-1 bg-white">
-                    <Outlet />
-                  </main>
-                  {hideCta ? null : <ReadyCta />}
-                  <SiteFooter />
+                  <div className="relative z-10 flex flex-1 flex-col">
+                    <div className="site-scroll-cover flex flex-1 flex-col bg-white">
+                      <main className="flex-1 bg-white">
+                        <Outlet />
+                      </main>
+                      {hideCta ? null : <ReadyCta />}
+                    </div>
+                    <div
+                      aria-hidden
+                      className="site-footer-scroll-room shrink-0"
+                      style={{
+                        height: footerHeight > 0 ? footerHeight : '18rem',
+                      }}
+                    />
+                  </div>
+                  <SiteFooter ref={footerRef} />
                   <ScrollTop />
                 </div>
                 </PageIntro>

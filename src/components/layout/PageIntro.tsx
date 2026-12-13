@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from 'react'
 
@@ -12,11 +13,16 @@ import { Smartphone } from 'lucide-react'
 import { siteConfig } from '@/config/site'
 import { cn } from '@/lib/utils'
 
-const CHAR_STEP_MS = 46
-const CHAR_FADE_MS = 1100
-const ICON_FADE_MS = 4600
-const HOLD_MS = 520
-const FADE_OUT_MS = 900
+const CHAR_STEP_MS = 34
+const CHAR_FADE_MS = 760
+const ICON_FADE_MS = 880
+const HOLD_MS = 2000
+const EXPLODE_MS = 620
+const EXPLODE_STAGGER_STEP_MS = 16
+const EXPLODE_STAGGER_SLOTS = 8
+const MARK_EXPLODE_MS = 560
+const MARK_EXPLODE_DELAY_MS = 48
+const FLASH_MS = 90
 
 const IntroDoneContext = createContext(true)
 
@@ -34,16 +40,31 @@ function lastCharDelay(line: string) {
   return Math.max(0, index - 1) * CHAR_STEP_MS
 }
 
+function charExplodeStyle(charIndex: number) {
+  const i = charIndex
+  return {
+    ['--explode-x' as string]: `${((i * 17) % 7 - 3) * 28}px`,
+    ['--explode-y' as string]: `${-22 - (i % 4) * 14}px`,
+    ['--explode-r' as string]: `${((i * 13) % 9 - 4) * 4}deg`,
+    ['--explode-s' as string]: `${0.28 + (i % 3) * 0.06}`,
+    ['--explode-stagger' as string]: `${(i % EXPLODE_STAGGER_SLOTS) * EXPLODE_STAGGER_STEP_MS}ms`,
+  }
+}
+
 function animatedWordChars(word: string, startIndex: number) {
   let index = startIndex
   const chars = [...word].map((char) => {
     const delay = index * CHAR_STEP_MS
+    const charIndex = index
     index += 1
     return (
       <span
         key={`${word}-${delay}`}
         className="intro-char"
-        style={{ animationDelay: `${delay}ms` }}
+        style={{
+          ['--char-in-delay' as string]: `${delay}ms`,
+          ...charExplodeStyle(charIndex),
+        }}
         aria-hidden
       >
         {char}
@@ -55,48 +76,64 @@ function animatedWordChars(word: string, startIndex: number) {
 
 function IntroOverlay({ onDone }: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false)
+  const [flash, setFlash] = useState(false)
   const { lead, accent } = siteConfig.wordmark
   const wordmarkLine = `${lead} ${accent}`
   const leadChars = animatedWordChars(lead, 0)
   const accentChars = animatedWordChars(accent, leadChars.nextIndex + 1)
   const textDoneMs = lastCharDelay(wordmarkLine) + CHAR_FADE_MS
-  const iconDelayMs = Math.round(textDoneMs * 0.35)
+  const iconDelayMs = lastCharDelay(lead) + 72
+  const iconDoneMs = iconDelayMs + ICON_FADE_MS
 
   useEffect(() => {
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const hold = reduce
-      ? 700
-      : Math.max(textDoneMs + HOLD_MS, iconDelayMs + ICON_FADE_MS + 280)
-    const fade = reduce ? 240 : FADE_OUT_MS
+      ? 480
+      : Math.max(textDoneMs, iconDoneMs) + HOLD_MS
+    const charOutro = EXPLODE_MS + (EXPLODE_STAGGER_SLOTS - 1) * EXPLODE_STAGGER_STEP_MS
+    const markOutro = MARK_EXPLODE_MS + MARK_EXPLODE_DELAY_MS
+    const explode = reduce ? 200 : Math.max(charOutro, markOutro)
+    const flashMs = reduce ? 80 : FLASH_MS
     const leaveTimer = window.setTimeout(() => setLeaving(true), hold)
-    const doneTimer = window.setTimeout(onDone, hold + fade)
+    const flashTimer = window.setTimeout(() => setFlash(true), hold + explode)
+    const doneTimer = window.setTimeout(onDone, hold + explode + flashMs)
     return () => {
       document.body.style.overflow = previous
       window.clearTimeout(leaveTimer)
+      window.clearTimeout(flashTimer)
       window.clearTimeout(doneTimer)
     }
-  }, [iconDelayMs, onDone, textDoneMs])
+  }, [iconDoneMs, onDone, textDoneMs])
 
   return (
     <div
       className={cn(
         'page-intro fixed inset-0 z-[100] flex items-center justify-center bg-black px-4 sm:px-6',
         leaving && 'is-leaving',
+        flash && 'is-flash',
       )}
+      style={
+        {
+          ['--intro-char-duration' as string]: `${CHAR_FADE_MS}ms`,
+          ['--intro-explode-duration' as string]: `${EXPLODE_MS}ms`,
+          ['--intro-mark-explode-duration' as string]: `${MARK_EXPLODE_MS}ms`,
+          ['--intro-mark-explode-delay' as string]: `${MARK_EXPLODE_DELAY_MS}ms`,
+        } as CSSProperties
+      }
     >
       <p
         aria-label={siteConfig.name}
-        className="font-logo inline-flex max-w-[calc(100vw-2rem)] items-center gap-x-2.5 text-[22px] leading-none font-medium tracking-[0.12em] text-white uppercase sm:max-w-[calc(100vw-3rem)] sm:gap-x-3 sm:text-[26px]"
+        className="page-intro-brand font-logo inline-flex max-w-[calc(100vw-2rem)] items-center gap-x-2.5 text-[22px] leading-none font-medium tracking-[0.12em] text-white uppercase sm:max-w-[calc(100vw-3rem)] sm:gap-x-3 sm:text-[26px] md:text-[30px] md:gap-x-3.5 lg:text-[34px] lg:gap-x-4 [text-shadow:0_0_28px_rgba(255,255,255,0.12)]"
       >
         <span className="title-word">{leadChars.chars}</span>
         <Smartphone
           className="intro-mark size-[1.5em] shrink-0 -translate-y-[0.16em]"
           strokeWidth={1.5}
           style={{
-            animationDelay: `${iconDelayMs}ms`,
-            animationDuration: `${ICON_FADE_MS}ms`,
+            ['--mark-in-delay' as string]: `${iconDelayMs}ms`,
+            ['--mark-in-duration' as string]: `${ICON_FADE_MS}ms`,
           }}
           aria-hidden
         />

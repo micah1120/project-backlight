@@ -104,9 +104,10 @@ export function ServiceCategoryPage() {
             · typical build {quote.timelineLabel}.
           </p>
           <p className="mt-3 text-sm font-medium leading-6 text-black">
-            One all-in price — every package includes a page CMS and the
-            features below (booking, payments, and more for this type). No à
-            la carte math to launch.
+            One all-in price — every package includes a page CMS, a custom admin
+            login and dashboard, and the features below (catalog, storefront,
+            booking, payments, and more for this type). No à la carte math to
+            launch.
           </p>
           <p className="mt-5 text-[11px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
             Included in your package

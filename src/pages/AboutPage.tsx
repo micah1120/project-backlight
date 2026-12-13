@@ -17,7 +17,7 @@ const stack: { name: string; role: string; why: string; icon: LucideIcon }[] = [
   {
     name: 'React & TypeScript',
     role: 'The application',
-    why: 'Bookings, checkout, and the screens around them are written as application code. Types catch a broken change before it reaches you.',
+    why: 'Storefronts, catalogs, checkout, bookings, and your admin dashboard are written as application code. Types catch a broken change before it reaches you.',
     icon: Code2,
   },
   {
@@ -43,7 +43,7 @@ const stack: { name: string; role: string; why: string; icon: LucideIcon }[] = [
 const reasons: { title: string; text: string; icon: LucideIcon }[] = [
   {
     title: 'The work stays in the product',
-    text: 'A reservation, a payment, or a menu change happens on the site. A builder usually stops at the page and sends that job to another tool.',
+    text: 'A product update, reservation, checkout, or page edit happens on your site and in your dashboard. A builder usually stops at the page and sends that job to another tool.',
     icon: PenLine,
   },
   {
@@ -72,16 +72,19 @@ export function AboutPage() {
       <section className="bg-white px-6 pt-2 pb-20 md:pt-3 md:pb-28">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-            The process
+            Getting started
           </p>
           <h2 className="font-heading mt-3 text-3xl text-black sm:text-4xl">
-            How a site gets built
+            How I begin
           </h2>
           <p className="mt-5 text-base leading-8 text-[#444]">
-            I start with the work the site has to carry: bookings, payments,
-            menus, and the pages you will change yourself. Those jobs become
-            the screens, and I build them as one application with a dashboard
-            for edits. I stay on the project until that release is live.
+            I start with a conversation—through the site inquiry, a scheduled
+            call, or email—so I understand your business and what the site needs
+            to do. You receive a written quote and agreement with scope, price,
+            and timeline spelled out. When you sign and the project retainer is
+            paid, your start date is held and work begins: structure and design
+            first, then build, review, and launch. You work with me directly from
+            that first message through handoff.
           </p>
         </div>
 
@@ -115,6 +118,32 @@ export function AboutPage() {
           </ul>
         </div>
 
+        <div className="mx-auto mt-14 max-w-3xl text-center">
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+            Connected work
+          </p>
+          <h2 className="font-heading mt-3 text-3xl text-black sm:text-4xl">
+            When APIs come in
+          </h2>
+          <p className="mt-5 text-base leading-8 text-[#444]">
+            A brochure site can stay pages and photos you edit yourself. When you
+            need online booking, Stripe checkout, email alerts, or data pulled
+            from another tool you already use, the site talks to those services
+            through APIs—simple, documented ways for one piece of software to
+            ask another for information or to complete a job.
+          </p>
+          <p className="mt-4 text-base leading-8 text-[#444]">
+            Someone taps Pay or Book on your site; your application sends a secure
+            request to the provider (often from a server route, not from the
+            visitor&apos;s browser); the provider charges the card, holds the slot,
+            or sends the message; your site gets a yes or no back and updates what
+            the visitor sees. Keys and secrets live in your hosting environment, not
+            in public page code. I scope which APIs a project needs in the quote,
+            wire them during the build, and hand off with the accounts and docs so
+            you know what runs where after launch.
+          </p>
+        </div>
+
         <div className="mx-auto mt-16 max-w-3xl text-center">
           <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
             Not a website builder
@@ -126,8 +155,10 @@ export function AboutPage() {
             This is not an outdated WordPress site, and it is not a generic
             Wix or GoDaddy website builder. Those tools publish a template and
             then attach the real work somewhere else. This is a website built
-            to last, and built for you to manage: the booking, the payment, and
-            the edit live in the same application. It is a long-term investment
+            to last, and built for you to manage: the catalog, the storefront,
+            the booking, the payment, and the content edit live in the same
+            application—with an admin login and dashboard meant for you. It is a
+            long-term investment
             in yourself and your business.
           </p>
         </div>

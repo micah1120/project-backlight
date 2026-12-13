@@ -54,42 +54,69 @@ function SearchPrompt() {
   )
 }
 
-const GHOST_CYCLE_MS = 3200
+const GHOST_HINT_DURATION_MS = 4200
+/** Next hint begins before the previous finishes — keeps a continuous stream. */
+const GHOST_HINT_INTERVAL_MS = 2450
+
+type GhostHintLayer = {
+  id: number
+  hint: string
+  active: boolean
+}
 
 function SearchGhostHints({
   onPick,
 }: {
   onPick: (term: string) => void
 }) {
-  const [index, setIndex] = useState(0)
+  const [layers, setLayers] = useState<GhostHintLayer[]>([
+    { id: 0, hint: GHOST_HINTS[0], active: true },
+  ])
+  const hintIndexRef = useRef(0)
+  const layerIdRef = useRef(1)
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduce) return
+
     const id = window.setInterval(() => {
-      setIndex((current) => (current + 1) % GHOST_HINTS.length)
-    }, GHOST_CYCLE_MS)
+      hintIndexRef.current =
+        (hintIndexRef.current + 1) % GHOST_HINTS.length
+      const nextId = layerIdRef.current
+      layerIdRef.current += 1
+      const hint = GHOST_HINTS[hintIndexRef.current]
+
+      setLayers((current) => {
+        const marked = current.map((layer) => ({ ...layer, active: false }))
+        const next = [...marked, { id: nextId, hint, active: true }]
+        return next.slice(-3)
+      })
+    }, GHOST_HINT_INTERVAL_MS)
+
     return () => window.clearInterval(id)
   }, [])
 
-  const hint = GHOST_HINTS[index]
-
   return (
     <div
-      className="mt-[100px] flex min-h-[2.25rem] items-center justify-center text-center sm:min-h-[2.5rem]"
+      className="mt-10 grid min-h-[3.5rem] place-items-center text-center sm:mt-12 sm:min-h-[4.5rem] [&>*]:col-start-1 [&>*]:row-start-1"
       role="group"
       aria-label="Popular searches"
     >
-      <button
-        key={hint}
-        type="button"
-        aria-label={`Search for ${hint}`}
-        className="search-ghost-hint pointer-events-auto cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold tracking-[0.2em] text-white/45 uppercase transition-colors hover:text-white/75 sm:text-base md:text-lg"
-        style={{ animationDuration: `${GHOST_CYCLE_MS}ms` }}
-        onClick={() => onPick(hint)}
-      >
-        {hint}
-      </button>
+      {layers.map((layer) => (
+        <button
+          key={layer.id}
+          type="button"
+          aria-label={`Search for ${layer.hint}`}
+          className={cn(
+            'search-ghost-hint search-ghost-hint-layer cursor-pointer border-0 bg-transparent p-0 text-2xl font-medium tracking-[0.16em] text-white/45 uppercase transition-colors hover:text-white/75 sm:text-3xl md:text-4xl',
+            layer.active && 'is-active',
+          )}
+          style={{ animationDuration: `${GHOST_HINT_DURATION_MS}ms` }}
+          onClick={() => onPick(layer.hint)}
+        >
+          {layer.hint}
+        </button>
+      ))}
     </div>
   )
 }
@@ -142,7 +169,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
       aria-modal="true"
       aria-label="Search"
       className={cn(
-        'search-modal fixed inset-0 z-[60] flex overflow-y-auto bg-black/92',
+        'search-modal fixed inset-0 z-[60] flex min-h-svh items-center justify-center overflow-y-auto bg-black/92 px-4 py-12 sm:py-16',
         open && 'is-open',
       )}
       aria-hidden={!open}
@@ -175,7 +202,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
         </button>
       </div>
       <form
-        className="search-modal-panel m-auto w-[88%] max-w-3xl px-4 py-16 text-left sm:py-20"
+        className="search-modal-panel w-full max-w-3xl text-left"
         onClick={(event) => event.stopPropagation()}
         onSubmit={(event) => {
           event.preventDefault()

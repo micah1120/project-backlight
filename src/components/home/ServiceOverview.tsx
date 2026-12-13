@@ -87,9 +87,11 @@ export function ServiceOverview() {
           Design, build, hand off
         </p>
         <p className="mt-6 text-base leading-8 text-[#444]">
-          Project Backlight shapes the site around your business, then leaves
-          you tools to update pages, forms, and content after launch. A copy
-          change does not mean a rebuild.
+          Project Backlight shapes the site around your business—product
+          catalogs and online storefronts, bookings, checkout, and the pages you
+          change yourself—then hands you a private admin login and dashboard to
+          manage content after launch. A copy change or catalog update does not
+          mean a rebuild.
         </p>
       </div>
 

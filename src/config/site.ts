@@ -7,7 +7,7 @@ export const siteConfig = {
   tagline: 'Web & App Studio',
   slogan: 'backlight in hand, but not like this.',
   description:
-    'Custom sites and web apps from Sonoma County — North Bay & SF Bay Area. Easy to maintain, community give-back.',
+    'Custom sites and web apps from Sonoma County — North Bay & SF Bay Area. Easy to maintain, community give-back guaranteed.',
   nav: [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
