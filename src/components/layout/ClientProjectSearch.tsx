@@ -17,6 +17,7 @@ import {
   findClientProjectById,
   type ClientProject,
 } from '@/lib/clientProjectsDb'
+import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
 
@@ -45,6 +46,7 @@ export function useClientProjectSearch() {
 
 export function ClientProjectSearchProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const overlayRef = useModalOverlayScrollReset(open)
   const [query, setQuery] = useState('')
   const [intent, setIntent] = useState<
     'agreement' | 'payment' | 'general'
@@ -138,7 +140,10 @@ export function ClientProjectSearchProvider({ children }: { children: ReactNode 
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[88] overflow-y-auto overscroll-contain bg-black/60">
+            <div
+              ref={overlayRef}
+              className="fixed inset-0 z-[88] overflow-y-auto overscroll-contain bg-black/60"
+            >
               <button
                 type="button"
                 aria-label="Close project search"

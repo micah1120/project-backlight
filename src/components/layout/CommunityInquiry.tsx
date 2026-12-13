@@ -148,7 +148,7 @@ function FieldError({ message }: { message?: string }) {
 export function CommunityInquiryProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
-  const overlayRef = useModalOverlayScrollReset(step)
+  const overlayRef = useModalOverlayScrollReset(open, step)
   const narrow = useNarrowScreen()
   const titleId = useId()
   const days = useMemo(() => upcomingWeekdays(6), [])

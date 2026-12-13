@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -10,15 +11,37 @@ import {
 
 import { cn } from '@/lib/utils'
 
-/** Attach to the fixed `overflow-y-auto` modal backdrop; resets scroll when the step changes. */
-export function useModalOverlayScrollReset(scrollKey: unknown) {
+function resetElementScroll(el: HTMLElement) {
+  el.scrollTop = 0
+  el.scrollLeft = 0
+}
+
+/** Run after paint so mobile browsers apply scroll position reliably. */
+function flushScrollReset(el: HTMLElement) {
+  resetElementScroll(el)
+  requestAnimationFrame(() => {
+    resetElementScroll(el)
+    requestAnimationFrame(() => resetElementScroll(el))
+  })
+}
+
+/**
+ * Attach to the fixed `overflow-y-auto` modal backdrop.
+ * Resets scroll when the modal opens and when `scrollKey` changes (e.g. wizard step).
+ */
+export function useModalOverlayScrollReset(open: boolean, scrollKey?: unknown) {
   const overlayRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!open) return
     const el = overlayRef.current
     if (!el) return
-    el.scrollTo(0, 0)
-  }, [scrollKey])
+    flushScrollReset(el)
+    const dialog = el.querySelector('[role="dialog"]')
+    if (dialog instanceof HTMLElement) {
+      resetElementScroll(dialog)
+    }
+  }, [open, scrollKey])
 
   return overlayRef
 }
@@ -84,13 +107,26 @@ export function ModalScrollHint({ show, className }: ModalScrollHintProps) {
 
 type ModalScrollBodyProps = {
   active?: boolean
+  scrollKey?: unknown
   className?: string
   children: ReactNode
 }
 
-export function ModalScrollBody({ active = true, className, children }: ModalScrollBodyProps) {
+export function ModalScrollBody({
+  active = true,
+  scrollKey,
+  className,
+  children,
+}: ModalScrollBodyProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const showHint = useScrollHintActive(scrollRef, active)
+
+  useLayoutEffect(() => {
+    if (!active) return
+    const el = scrollRef.current
+    if (!el) return
+    flushScrollReset(el)
+  }, [active, scrollKey])
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">

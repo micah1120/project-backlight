@@ -5,12 +5,12 @@ import {
   useContext,
   useEffect,
   useId,
-  useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
 
+import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { ReceiptView } from '@/components/receipt/ReceiptView'
 import { toast } from 'sonner'
 import {
@@ -50,7 +50,7 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
   const [data, setData] = useState<ReceiptData | null>(null)
   const [primaryAction, setPrimaryAction] = useState<ReceiptAction | undefined>()
   const titleId = useId()
-  const overlayRef = useRef<HTMLDivElement>(null)
+  const overlayRef = useModalOverlayScrollReset(open)
 
   const closeReceipt = useCallback(() => {
     setOpen(false)
@@ -68,7 +68,6 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
     if (!open) return
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    overlayRef.current?.scrollTo(0, 0)
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeReceipt()
     }

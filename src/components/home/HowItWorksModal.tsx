@@ -82,7 +82,11 @@ export function HowItWorksModal({ open, onClose }: HowItWorksModalProps) {
         >
           <X className="size-4" strokeWidth={1.5} />
         </button>
-        <ModalScrollBody active={open && entered} className="px-6 py-12 sm:px-10 sm:py-14">
+        <ModalScrollBody
+          active={open && entered}
+          scrollKey={open}
+          className="px-6 py-12 sm:px-10 sm:py-14"
+        >
           <p className="text-sm font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
             Easy to manage
           </p>

@@ -40,6 +40,7 @@ function AboutSubmenu({
 
   return (
     <div
+      data-about-submenu
       className={cn(
         'grid min-h-0 w-full overflow-clip [contain:paint] transition-[grid-template-rows,margin-top] ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none motion-reduce:delay-0',
         live ? 'mt-5 grid-rows-[1fr]' : 'mt-0 grid-rows-[0fr]',
@@ -128,11 +129,26 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
   const navRef = useRef<HTMLElement>(null)
   const startRef = useRef<HTMLButtonElement>(null)
   const [navTop, setNavTop] = useState<number | null>(null)
+  const [aboutScrollExtra, setAboutScrollExtra] = useState(0)
+  const navTopLocked = useRef<number | null>(null)
+
+  const collapsedNavHeight = (nav: HTMLElement) => {
+    const total = nav.getBoundingClientRect().height
+    const sub = nav.querySelector('[data-about-submenu]')
+    const subHeight =
+      sub instanceof HTMLElement ? sub.getBoundingClientRect().height : 0
+    return Math.max(0, total - subHeight)
+  }
 
   useLayoutEffect(() => {
-    if (!open) return
+    if (!open) {
+      navTopLocked.current = null
+      setNavTop(null)
+      setAboutScrollExtra(0)
+      return
+    }
 
-    const place = () => {
+    const refreshBounds = (recenter: boolean) => {
       const logo = document.querySelector('header a[aria-label$="home"]')
       const nav = navRef.current
       const start = startRef.current
@@ -140,29 +156,62 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
 
       const logoBottom = logo.getBoundingClientRect().bottom
       const startTop = start.getBoundingClientRect().top
-      const navHeight = nav.getBoundingClientRect().height
       const available = startTop - logoBottom
-      const centered = logoBottom + (available - navHeight) / 2
-      const next = Math.round(
-        navHeight >= available
-          ? logoBottom
-          : Math.max(logoBottom, Math.min(centered, startTop - navHeight)),
-      )
 
-      setNavTop((current) => (current === next ? current : next))
+      if (recenter || navTopLocked.current === null) {
+        const navHeight = collapsedNavHeight(nav)
+        const centered = logoBottom + (available - navHeight) / 2
+        const next = Math.round(
+          navHeight >= available - 12
+            ? logoBottom + 24
+            : Math.max(
+                logoBottom + 20,
+                Math.min(centered, startTop - navHeight - 10),
+              ),
+        )
+        navTopLocked.current = next
+        setNavTop(next)
+      } else {
+        setNavTop(navTopLocked.current)
+      }
     }
 
-    place()
-    window.addEventListener('resize', place)
-    const observer = new ResizeObserver(place)
+    refreshBounds(true)
+    const frame = requestAnimationFrame(() => refreshBounds(true))
+
+    const onResize = () => refreshBounds(false)
+    window.addEventListener('resize', onResize)
+    const observer = new ResizeObserver(onResize)
     const header = document.querySelector('header')
     if (header) observer.observe(header)
     if (startRef.current) observer.observe(startRef.current)
-    if (navRef.current) observer.observe(navRef.current)
     return () => {
-      window.removeEventListener('resize', place)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', onResize)
       observer.disconnect()
     }
+  }, [open])
+
+  useLayoutEffect(() => {
+    if (!open || !aboutOpen) {
+      setAboutScrollExtra(0)
+      return
+    }
+
+    const sub = navRef.current?.querySelector('[data-about-submenu]')
+    if (!(sub instanceof HTMLElement)) {
+      setAboutScrollExtra(0)
+      return
+    }
+
+    const measure = () => {
+      setAboutScrollExtra(Math.ceil(sub.getBoundingClientRect().height))
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(sub)
+    return () => observer.disconnect()
   }, [open, aboutOpen])
 
   return (
@@ -184,10 +233,16 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
       aria-hidden={!open}
       aria-label="Menu"
     >
-      <div className="relative h-full">
+      <div className="h-full overflow-y-auto overscroll-contain">
+        <div
+          className="relative transition-[min-height] duration-[400ms] ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none"
+          style={{
+            minHeight: `calc(100% + ${aboutScrollExtra}px)`,
+          }}
+        >
         <nav
           ref={navRef}
-          className="absolute inset-x-0 flex flex-col items-center px-8 transition-[top] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none sm:px-12"
+          className="absolute inset-x-0 flex flex-col items-center px-8 sm:px-12"
           style={{ top: navTop ?? 0 }}
           aria-label="Primary"
         >
@@ -321,6 +376,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
           />
           Start a project
         </button>
+        </div>
       </div>
     </div>
   )

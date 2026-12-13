@@ -159,7 +159,7 @@ function useNarrowScreen() {
 export function ScheduleCallProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
-  const overlayRef = useModalOverlayScrollReset(step)
+  const overlayRef = useModalOverlayScrollReset(open, step)
   const quoteRef = useRef<ScheduleCallQuoteSnapshot | null>(null)
   const quizRef = useRef<WebsiteQuizSnapshot | null>(null)
   const [attachedQuote, setAttachedQuote] =

@@ -158,7 +158,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState<QuizPhase>('questions')
   const [step, setStep] = useState(0)
-  const overlayRef = useModalOverlayScrollReset(`${phase}-${step}`)
+  const overlayRef = useModalOverlayScrollReset(open, `${phase}-${step}`)
   const [lead, setLead] = useState<LeadFields>({ name: '', email: '' })
   const [leadError, setLeadError] = useState<string | null>(null)
   const [leadSent, setLeadSent] = useState(false)

@@ -16,6 +16,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 
 import { useClientProjectSearch } from '@/components/layout/ClientProjectSearch'
+import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { clientProjectToPaymentPreset } from '@/lib/clientProjectPayment'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 import { createReceiptId } from '@/lib/receipts'
@@ -97,6 +98,7 @@ function paymentPresetReady(preset?: PaymentPreset) {
 export function MakePaymentProvider({ children }: { children: ReactNode }) {
   const { openClientProjectSearch } = useClientProjectSearch()
   const [open, setOpen] = useState(false)
+  const overlayRef = useModalOverlayScrollReset(open)
   const [balance, setBalance] = useState<AccountBalance | null>(null)
   const [amountKind, setAmountKind] = useState<'balance' | 'retainer'>('balance')
   const paymentLabelRef = useRef('Project payment')
@@ -213,7 +215,10 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
       {children}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[85] overflow-y-auto overscroll-contain bg-black/55">
+            <div
+              ref={overlayRef}
+              className="fixed inset-0 z-[85] overflow-y-auto overscroll-contain bg-black/55"
+            >
               <button
                 type="button"
                 aria-label="Close payment"

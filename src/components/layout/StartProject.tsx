@@ -179,7 +179,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   const days = useMemo(() => upcomingWeekdays(6), [])
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
-  const overlayRef = useModalOverlayScrollReset(step)
+  const overlayRef = useModalOverlayScrollReset(open, step)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [errors, setErrors] = useState<string[]>([])
 
