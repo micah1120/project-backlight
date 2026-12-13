@@ -291,12 +291,12 @@
   0% {
     opacity: 1;
     filter: blur(0);
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   100% {
     opacity: 0;
-    filter: blur(6px);
-    transform: translate3d(0, -36px, 0) rotate(10deg) scale(0.35);
+    filter: blur(4px);
+    transform: translate3d(0, 0, 0) scale(0.96);
   }
 }
 
@@ -428,8 +428,8 @@
 }
 
 .page-intro.is-leaving .intro-mark {
-  animation: intro-mark-explode var(--intro-mark-explode-duration, 560ms)
-    cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: intro-mark-explode var(--intro-mark-explode-duration, 220ms)
+    ease-out forwards;
   animation-delay: var(--intro-mark-explode-delay, 48ms);
 }
 

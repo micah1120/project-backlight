@@ -1,4 +1,4 @@
-import { ChevronDown, CreditCard, FilePenLine, Sparkles } from 'lucide-react'
+import { CreditCard, FilePenLine, Sparkles } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
@@ -224,18 +224,10 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                       type="button"
                       aria-expanded={aboutOpen}
                       onClick={() => setAboutOpen((current) => !current)}
-                      className={cn(linkClass, 'inline-flex items-center gap-3')}
+                      className={linkClass}
                       style={linkStyle}
                     >
                       {item.label}
-                      <ChevronDown
-                        className={cn(
-                          'size-6 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none sm:size-7',
-                          aboutOpen && 'rotate-180',
-                        )}
-                        strokeWidth={1.5}
-                        aria-hidden
-                      />
                     </button>
                   ) : (
                     <Link

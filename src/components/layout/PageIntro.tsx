@@ -20,8 +20,8 @@ const HOLD_MS = 2000
 const EXPLODE_MS = 620
 const EXPLODE_STAGGER_STEP_MS = 16
 const EXPLODE_STAGGER_SLOTS = 8
-const MARK_EXPLODE_MS = 560
-const MARK_EXPLODE_DELAY_MS = 48
+const MARK_EXPLODE_MS = 220
+const MARK_EXPLODE_DELAY_MS = 0
 const FLASH_MS = 90
 
 const IntroDoneContext = createContext(true)
