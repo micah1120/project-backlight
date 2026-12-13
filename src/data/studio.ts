@@ -37,6 +37,7 @@ export const slides: HeroSlide[] = [
       'Built with up-to-date web technologies and best coding practices for speed, reliability, and longevity—not a template you replace in a year.',
     image: '/hero/studio-hero.jpg?v=18',
     backgroundPosition: 'center center',
+    tone: 'bright',
     cta: { label: 'Learn more', action: 'statement' },
   },
   {

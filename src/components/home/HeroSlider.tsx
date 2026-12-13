@@ -259,12 +259,24 @@ export function HeroSlider() {
               style={{
                 backgroundImage: `url("${slide.image}")`,
                 backgroundPosition: slide.backgroundPosition ?? 'center',
+                filter: slide.tone === 'bright' ? 'brightness(1.08)' : undefined,
               }}
               aria-hidden={!active}
             >
+              {slide.tone === 'bright' ? (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-[1] bg-white/10"
+                />
+              ) : null}
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_top,rgba(0,0,0,0.7)_0%,rgba(0,0,0,0.62)_36%,rgba(0,0,0,0.48)_50%,rgba(0,0,0,0.16)_66%,transparent_78%)]"
+                className={cn(
+                  'pointer-events-none absolute inset-0 z-[1]',
+                  slide.tone === 'bright'
+                    ? 'bg-[linear-gradient(to_top,rgba(0,0,0,0.52)_0%,rgba(0,0,0,0.42)_38%,rgba(0,0,0,0.28)_52%,rgba(0,0,0,0.08)_68%,transparent_80%)]'
+                    : 'bg-[linear-gradient(to_top,rgba(0,0,0,0.7)_0%,rgba(0,0,0,0.62)_36%,rgba(0,0,0,0.48)_50%,rgba(0,0,0,0.16)_66%,transparent_78%)]',
+                )}
               />
               {active && heroLive ? (
                 <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-14 text-left text-white sm:px-10 sm:pb-16 md:px-14">
