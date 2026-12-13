@@ -13,8 +13,9 @@ import { Smartphone } from 'lucide-react'
 import { siteConfig } from '@/config/site'
 import { cn } from '@/lib/utils'
 
-const CHAR_STEP_MS = 52
-const CHAR_FADE_MS = 1080
+const INTRO_START_DELAY_MS = 1000
+const CHAR_STEP_MS = 64
+const CHAR_FADE_MS = 1260
 const HOLD_MS = 2200
 const EXPLODE_MS = 720
 const EXPLODE_STAGGER_STEP_MS = 18
@@ -53,7 +54,7 @@ function charExplodeStyle(charIndex: number) {
 function animatedWordChars(word: string, startIndex: number) {
   let index = startIndex
   const chars = [...word].map((char) => {
-    const delay = index * CHAR_STEP_MS
+    const delay = INTRO_START_DELAY_MS + index * CHAR_STEP_MS
     const charIndex = index
     index += 1
     return (
@@ -80,9 +81,10 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
   const wordmarkLine = `${lead} ${accent}`
   const leadChars = animatedWordChars(lead, 0)
   const accentChars = animatedWordChars(accent, leadChars.nextIndex + 1)
-  const textDoneMs = lastCharDelay(wordmarkLine) + CHAR_FADE_MS
-  const iconDelayMs = 0
-  const iconDrawMs = textDoneMs
+  const textRevealMs = lastCharDelay(wordmarkLine) + CHAR_FADE_MS
+  const textDoneMs = INTRO_START_DELAY_MS + textRevealMs
+  const iconDelayMs = INTRO_START_DELAY_MS
+  const iconDrawMs = textRevealMs
   const iconDoneMs = iconDelayMs + iconDrawMs
 
   useEffect(() => {
