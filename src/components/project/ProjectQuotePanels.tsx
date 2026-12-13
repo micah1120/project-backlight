@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Globe, Images, Plus } from 'lucide-react'
+import { Check, ChevronDown, Globe, Plus } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 
 import {
@@ -31,13 +31,6 @@ const basePackageInclusions = [
     description:
       'Edit copy, photos, and agreed pages from a simple admin after launch.',
     icon: Globe,
-  },
-  {
-    id: 'base-gallery',
-    label: 'Photo gallery',
-    description:
-      'Showcase work, menu shots, or projects with a lightbox on agreed pages.',
-    icon: Images,
   },
 ] as const
 
@@ -285,7 +278,7 @@ export function OptionalAddOns({
             })}
           </ul>
           <p className="mt-4 text-xs leading-5 text-[#999]">
-            We confirm any add-on in writing before it hits the agreement. Custom
+            I confirm any add-on in writing before it hits the agreement. Custom
             work outside this list is quoted on your discovery call.
           </p>
         </div>

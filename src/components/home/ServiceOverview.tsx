@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { serviceKinds } from '@/data/serviceKinds'
 import { useScrollSpyFade } from '@/hooks/useScrollSpyFade'
+import { jumboButtonOutlineClassName } from '@/lib/jumboButton'
 import { serviceCategoryHref } from '@/lib/serviceSlugs'
 
 const overviewLine = 'Built for you, run by you'
@@ -118,11 +119,8 @@ export function ServiceOverview() {
           )
         })}
       </ul>
-      <div className="mt-14 flex justify-center md:mt-16">
-        <Link
-          to="/services"
-          className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase transition-colors hover:bg-black hover:text-white"
-        >
+      <div className="mx-auto mt-14 max-w-md md:mt-16">
+        <Link to="/services" className={jumboButtonOutlineClassName()}>
           Full service overview
         </Link>
       </div>

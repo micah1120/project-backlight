@@ -32,14 +32,14 @@ export const slides: HeroSlide[] = [
     eyebrow: 'easy to manage',
     title: 'A CMS you can run yourself',
     description:
-      'We hand you a clear dashboard to edit pages, swap photos, and publish updates. No developer on speed dial for every small change.',
+      'I hand you a clear dashboard to edit pages, swap photos, and publish updates. No developer on speed dial for every small change.',
     image: '/hero/office.jpg?v=10',
     backgroundPosition: 'center 45%',
     cta: { label: 'How it works', action: 'how-it-works' },
   },
   {
-    eyebrow: 'our mission',
-    title: 'Giving back to our community',
+    eyebrow: 'my mission',
+    title: 'Giving back to the community',
     description: communityGivebackBlurb,
     image: '/hero/community.jpg?v=2',
     cta: { label: 'Learn more', href: '/community' },
@@ -65,9 +65,9 @@ export const studioStatement = `${studioStatementSection.body} ${studioStatement
 /** Home give-back popup; clients pick the cause we contribute to. */
 export const givingPledge = {
   label: '2% give-back',
-  body: 'Two percent of every paid commercial project goes to a cause you choose — a charity, nonprofit, or local benefit that matters to you. We handle the contribution; you pick where it goes.',
+  body: 'Two percent of every paid commercial project goes to a cause you choose — a charity, nonprofit, or local benefit that matters to you. I handle the contribution; you pick where it goes.',
   communityHref: '/community',
-  communityLink: 'Our community program',
+  communityLink: 'My community program',
 } as const
 
 export const studioContact = {
@@ -477,9 +477,17 @@ export const posts: Post[] = [
 
 export const menu = [
   { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
+  {
+    label: 'About',
+    href: '/about',
+    children: [
+      { label: 'The Studio', href: '/about' },
+      { label: 'The Owner', href: '/about/owner' },
+      { label: 'Our Community', href: '/community' },
+    ],
+  },
   { label: 'Services', href: '/services' },
   { label: 'Clients', href: '/portfolio' },
-  { label: 'Journal', href: '/blog' },
+  { label: 'Notes', href: '/blog' },
   { label: 'Contact', href: '/contact' },
 ] as const

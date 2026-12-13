@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { PageBanner } from '@/components/layout/PageBanner'
 import { useQuiz } from '@/components/layout/WebsiteQuiz'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 
 export function QuizPage() {
   usePageTitle('Quiz')
@@ -25,7 +26,7 @@ export function QuizPage() {
         <button
           type="button"
           onClick={openQuiz}
-          className="mt-8 bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+          className={jumboButtonClassName('mt-8')}
         >
           Take the quiz
         </button>

@@ -7,14 +7,14 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 export function BlogPostPage() {
   const { slug } = useParams()
   const post = posts.find((item) => item.slug === slug)
-  usePageTitle(post?.title ?? 'Journal')
+  usePageTitle(post?.title ?? 'Notes')
 
   if (!post) {
     return (
       <section className="mx-auto max-w-3xl px-6 py-24 text-center">
         <h1 className="font-heading text-4xl text-black">Post not found</h1>
         <Link to="/blog" className="mt-8 inline-block underline">
-          Back to the journal
+          Back to notes
         </Link>
       </section>
     )
@@ -22,7 +22,7 @@ export function BlogPostPage() {
 
   return (
     <>
-      <PageBanner eyebrow="Journal" title={post.title} />
+      <PageBanner eyebrow="Notes" title={post.title} />
       <article className="mx-auto max-w-3xl px-6 py-10 md:py-14">
       <img src={post.image} alt="" className="aspect-[16/9] w-full object-cover" />
       <p className="mt-8 text-sm text-[#999]">

@@ -31,6 +31,7 @@ import {
   deliverProjectInquiry,
   type ProjectInquirySubmission,
 } from '@/lib/projectInquiry'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
 
 const times = ['9:00 AM', '10:30 AM', '1:00 PM', '2:30 PM', '4:00 PM']
@@ -309,7 +310,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   }
 
   const stepTitles = [
-    'What are we building?',
+    'What are you building?',
     "What's included",
     'About you',
     'Website readiness',
@@ -471,7 +472,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                       estimate ({draft.quoteTotal > 0
                         ? `$${draft.quoteTotal.toLocaleString()}`
                         : 'from step 1'}
-                      ) rides along so we can review scope on the call. Next
+                      ) rides along so I can review scope on the call. Next
                       screen is your full summary.
                     </p>
                     <fieldset>
@@ -533,11 +534,11 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 ) : null}
 
                 {step > 0 ? (
-                  <div className="mt-8 flex flex-wrap justify-center gap-3">
+                  <div className="mx-auto mt-8 flex w-full max-w-xl flex-col gap-3">
                     <button
                       type="button"
                       onClick={goBack}
-                      className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
+                      className="px-1 py-2 text-left text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
                     >
                       Back
                     </button>
@@ -545,7 +546,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                       <button
                         type="button"
                         onClick={goNext}
-                        className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+                        className={jumboButtonClassName()}
                       >
                         Continue
                       </button>
@@ -553,7 +554,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                       <button
                         type="button"
                         onClick={() => void submit()}
-                        className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+                        className={jumboButtonClassName()}
                       >
                         Submit inquiry
                       </button>
@@ -634,7 +635,7 @@ function ClientInfoFields({
         </span>
         <textarea
           rows={3}
-          placeholder="Anything else we should know?"
+          placeholder="Anything else I should know?"
           className="mt-2 w-full resize-y border-0 border-b border-[#ddd] bg-transparent py-2 text-sm text-black outline-none placeholder:text-[#999] focus:border-black"
           value={draft.comments}
           onChange={(e) => patch({ comments: e.target.value })}

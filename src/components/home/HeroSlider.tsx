@@ -202,7 +202,7 @@ export function HeroSlider() {
     <section
       className="relative mx-3 sm:mx-4"
       aria-roledescription="carousel"
-      aria-label="What we offer"
+      aria-label="What I offer"
     >
       <div
         ref={carouselRef}

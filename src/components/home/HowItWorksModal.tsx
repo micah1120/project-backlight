@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 const steps = [
   {
     icon: LayoutDashboard,
-    text: 'We build the site and a dashboard you can sign in to.',
+    text: 'I build the site and a dashboard you can sign in to.',
   },
   {
     icon: PenLine,

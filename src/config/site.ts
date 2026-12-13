@@ -13,7 +13,7 @@ export const siteConfig = {
     { label: 'About', href: '/about' },
     { label: 'Services', href: '/services' },
     { label: 'Clients', href: '/portfolio' },
-    { label: 'Journal', href: '/blog' },
+    { label: 'Notes', href: '/blog' },
     { label: 'Contact', href: '/contact' },
   ],
 } as const

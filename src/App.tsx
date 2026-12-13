@@ -4,6 +4,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { AboutPage } from '@/pages/AboutPage'
+import { OwnerPage } from '@/pages/OwnerPage'
 import { BlogPage } from '@/pages/BlogPage'
 import { CommunityPage } from '@/pages/CommunityPage'
 import { CommunityAgreementPage } from '@/pages/CommunityAgreementPage'
@@ -41,6 +42,7 @@ function App() {
             <Route path="portfolio" element={<PortfolioPage />} />
             <Route path="portfolio/:slug" element={<PortfolioDetailsPage />} />
             <Route path="about" element={<AboutPage />} />
+            <Route path="about/owner" element={<OwnerPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="community" element={<CommunityPage />} />
             <Route

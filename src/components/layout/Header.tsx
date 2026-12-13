@@ -1,5 +1,12 @@
 import { CreditCard, FilePenLine } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { useClientAgreement } from '@/components/layout/ClientAgreement'
@@ -10,19 +17,21 @@ import { useStartProject } from '@/components/layout/StartProject'
 import { Wordmark } from '@/components/layout/Wordmark'
 import { cn } from '@/lib/utils'
 
-function OverlayIconButton({
-  label,
-  onClick,
-  delay = 0,
-  children,
-}: {
-  label: string
-  onClick: () => void
-  delay?: number
-  children: ReactNode
-}) {
+const OverlayIconButton = forwardRef<
+  HTMLButtonElement,
+  {
+    label: string
+    onClick: () => void
+    delay?: number
+    children: ReactNode
+  }
+>(function OverlayIconButton(
+  { label, onClick, delay = 0, children },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
       aria-label={label}
@@ -38,7 +47,7 @@ function OverlayIconButton({
       </span>
     </button>
   )
-}
+})
 
 export function Header() {
   const { pathname } = useLocation()
@@ -50,6 +59,7 @@ export function Header() {
   const [stuck, setStuck] = useState(false)
   const [logoShift, setLogoShift] = useState(0)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const paymentButtonRef = useRef<HTMLButtonElement>(null)
   const logoSlotRef = useRef<HTMLDivElement>(null)
   const inverseByRoute = pathname !== '/'
   const inverseChrome = (stuck || inverseByRoute) && !menuOpen
@@ -66,7 +76,7 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const placeLogo = () => {
       const slot = logoSlotRef.current
       const button = menuButtonRef.current
@@ -93,11 +103,17 @@ export function Header() {
         return
       }
       if (menuOpen) {
+        const payment = paymentButtonRef.current
+        if (!payment) {
+          window.requestAnimationFrame(placeLogo)
+          return
+        }
         const shiftNow = new DOMMatrix(getComputedStyle(slot).transform).m41
-        const naturalLeft = slot.getBoundingClientRect().left - shiftNow
-        const icon = button.querySelector('span')
-        const anchorRight = (icon ?? button).getBoundingClientRect().right
-        const next = Math.round(anchorRight + 10 - naturalLeft)
+        const naturalRight = slot.getBoundingClientRect().right - shiftNow
+        const gap = 14
+        const next = Math.round(
+          payment.getBoundingClientRect().left - gap - naturalRight,
+        )
         setLogoShift((current) => (current === next ? current : next))
         return
       }
@@ -264,6 +280,7 @@ export function Header() {
             ) : (
               <div className="hidden md:contents">
                 <OverlayIconButton
+                  ref={paymentButtonRef}
                   label="Make a payment"
                   delay={80}
                   onClick={() => openPayment()}

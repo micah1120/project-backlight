@@ -4,11 +4,12 @@ import { z } from 'zod'
 
 import { PageBanner } from '@/components/layout/PageBanner'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 
 const emailSchema = z.email({ message: 'Enter a valid email' })
 
 export function BlogPage() {
-  usePageTitle('Journal')
+  usePageTitle('Notes')
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
@@ -25,14 +26,14 @@ export function BlogPage() {
     await new Promise((resolve) => setTimeout(resolve, 400))
     setSending(false)
     toast.success("You're on the list", {
-      description: `We'll email ${parsed.data} when new journal posts go live.`,
+      description: `I'll email ${parsed.data} when new notes go live.`,
     })
     setEmail('')
   }
 
   return (
     <>
-      <PageBanner eyebrow="Journal" title="Notes on design and builds" />
+      <PageBanner eyebrow="Notes" title="Notes on design and builds" />
       <section className="mx-auto flex min-h-[52vh] max-w-xl flex-col items-center justify-center px-6 pt-16 pb-32 text-center md:pt-20 md:pb-40">
         <div className="relative flex size-20 items-center justify-center motion-reduce:animate-none">
           <span
@@ -68,8 +69,8 @@ export function BlogPage() {
           Good stuff coming soon!
         </h2>
         <p className="mt-4 text-base leading-8">
-          We&apos;re writing notes on design, build, and running a small studio.
-          Check back soon — or leave your email and we&apos;ll let you know when
+          I&apos;m writing notes on design, build, and running a small studio.
+          Check back soon — or leave your email and I&apos;ll let you know when
           the first articles land.
         </p>
 
@@ -77,7 +78,7 @@ export function BlogPage() {
           <label className="sr-only" htmlFor="journal-email">
             Email
           </label>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+          <div className="flex flex-col gap-4">
             <input
               id="journal-email"
               type="email"
@@ -85,12 +86,12 @@ export function BlogPage() {
               placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="flex-1 border-0 border-b border-[#ddd] bg-transparent py-3 text-sm text-black outline-none placeholder:text-[#999] focus:border-black sm:border sm:border-[#ddd] sm:px-4 sm:focus:border-black"
+              className="w-full border-0 border-b border-[#ddd] bg-transparent py-3 text-sm text-black outline-none placeholder:text-[#999] focus:border-black sm:border sm:border-[#ddd] sm:px-4 sm:focus:border-black"
             />
             <button
               type="submit"
               disabled={sending}
-              className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+              className={jumboButtonClassName()}
             >
               {sending ? 'Subscribing…' : 'Subscribe'}
             </button>

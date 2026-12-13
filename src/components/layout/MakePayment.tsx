@@ -17,6 +17,7 @@ import { z } from 'zod'
 
 import { useClientProjectSearch } from '@/components/layout/ClientProjectSearch'
 import { clientProjectToPaymentPreset } from '@/lib/clientProjectPayment'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 import { createReceiptId } from '@/lib/receipts'
 import {
   StripeCheckoutError,
@@ -366,14 +367,14 @@ export function MakePaymentProvider({ children }: { children: ReactNode }) {
                   <button
                     type="submit"
                     disabled={form.formState.isSubmitting}
-                    className="mt-6 w-full bg-black px-6 py-3.5 text-[11px] font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+                    className={jumboButtonClassName('mt-6')}
                   >
                     {form.formState.isSubmitting
                       ? 'Opening Stripe…'
                       : 'Continue to secure checkout'}
                   </button>
                   <p className="text-center text-xs leading-5 text-[#999]">
-                    Payments are processed by Stripe. We don&apos;t store card
+                    Payments are processed by Stripe. I don&apos;t store card
                     numbers on this site.
                   </p>
                 </form>

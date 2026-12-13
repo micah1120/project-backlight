@@ -11,6 +11,10 @@ import {
 import { createPortal } from 'react-dom'
 
 import { useScheduleCall } from '@/components/layout/ScheduleCall'
+import {
+  jumboButtonClassName,
+  jumboButtonOutlineClassName,
+} from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
 import {
   saveWebsiteQuizSnapshot,
@@ -102,8 +106,8 @@ function readinessCopy(score: number, gaps: string[]) {
     return {
       title: "You're ready to start",
       text: open
-        ? `The important pieces are in place. We can settle ${open} once the project is underway.`
-        : 'Your website, logo, content, timeline, budget, and tools are sorted. We can start.',
+        ? `The important pieces are in place. I can settle ${open} once the project is underway.`
+        : 'Your website, logo, content, timeline, budget, and tools are sorted. I can start.',
     }
   }
   if (score >= 6) {
@@ -114,7 +118,7 @@ function readinessCopy(score: number, gaps: string[]) {
   }
   return {
     title: 'A conversation first',
-    text: `We'll sort ${open} before a build starts.`,
+    text: `I'll sort ${open} before a build starts.`,
   }
 }
 
@@ -300,7 +304,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
                       <p className="text-sm leading-6">{readiness.readinessText}</p>
                       {leadSent ? (
                         <p className="mt-6 text-sm leading-6 text-black">
-                          Thanks, {readiness.name.trim().split(' ')[0]}. We&apos;ll follow up
+                          Thanks, {readiness.name.trim().split(' ')[0]}. I&apos;ll follow up
                           at {readiness.email}.
                         </p>
                       ) : (
@@ -312,7 +316,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
                           }}
                         >
                           <p className="text-left text-sm leading-6">
-                            Leave your name and email and we&apos;ll follow up.
+                            Leave your name and email and I&apos;ll follow up.
                           </p>
                           <div className="mt-4 space-y-4">
                             <label className="block text-left">
@@ -357,13 +361,13 @@ export function QuizProvider({ children }: { children: ReactNode }) {
                           ) : null}
                           <button
                             type="submit"
-                            className="mt-6 bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+                            className={jumboButtonClassName('mt-6')}
                           >
                             Send
                           </button>
                         </form>
                       )}
-                      <div className="mt-8 flex flex-wrap gap-3">
+                      <div className="mt-8 flex flex-col gap-3">
                         <button
                           type="button"
                           onClick={() => {
@@ -383,7 +387,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
                               quiz,
                             })
                           }}
-                          className="inline-flex items-center gap-2 bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+                          className={jumboButtonClassName()}
                         >
                           <PhoneCall className="size-3.5" strokeWidth={2} aria-hidden />
                           Schedule a call
@@ -391,7 +395,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
                         <button
                           type="button"
                           onClick={openQuiz}
-                          className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
+                          className={jumboButtonOutlineClassName()}
                         >
                           Retake
                         </button>

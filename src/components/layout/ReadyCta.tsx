@@ -1,7 +1,7 @@
-import { ListChecks, PhoneCall } from 'lucide-react'
+import { ListChecks } from 'lucide-react'
 
-import { useScheduleCall } from '@/components/layout/ScheduleCall'
 import { useQuiz } from '@/components/layout/WebsiteQuiz'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 
 function Spark() {
   return (
@@ -34,12 +34,11 @@ function Spark() {
 }
 
 export function ReadyCta() {
-  const { openSchedule } = useScheduleCall()
   const { openQuiz } = useQuiz()
 
   return (
-    <section className="mt-auto w-full shrink-0">
-      <div className="w-full bg-black px-6 py-14 text-center text-white sm:px-10 sm:py-16 md:py-20">
+    <section className="mt-auto w-full shrink-0 px-4 pb-8 sm:px-6 md:pb-10">
+      <div className="mx-auto w-full max-w-6xl rounded-3xl bg-black px-6 py-14 text-center text-white sm:px-10 sm:py-16 md:py-20">
         <div className="mx-auto flex max-w-3xl flex-col items-center">
           <div className="flex w-full flex-col items-center justify-center gap-3 lg:flex-row lg:gap-4">
             <Spark />
@@ -50,30 +49,20 @@ export function ReadyCta() {
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
             Take a short quiz to see if you&apos;re prepared to start.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 w-full max-w-md">
             <button
               type="button"
               onClick={openQuiz}
-              className="inline-flex items-center gap-2 bg-white px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase transition-colors hover:bg-[#f3f3f3]"
+              className={jumboButtonClassName(
+                'bg-white text-black hover:bg-[#f3f3f3] hover:text-black',
+              )}
             >
               <ListChecks
-                className="size-3.5 shrink-0"
-                strokeWidth={2}
+                className="size-6 shrink-0"
+                strokeWidth={1.75}
                 aria-hidden
               />
               Take the quiz
-            </button>
-            <button
-              type="button"
-              onClick={() => openSchedule()}
-              className="inline-flex items-center gap-2 border border-white px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-white hover:text-black"
-            >
-              <PhoneCall
-                className="size-3.5 shrink-0"
-                strokeWidth={2}
-                aria-hidden
-              />
-              Schedule a call
             </button>
           </div>
         </div>

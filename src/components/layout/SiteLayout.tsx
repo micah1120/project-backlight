@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 
 import { Header } from '@/components/layout/Header'
 import { ReadyCta } from '@/components/layout/ReadyCta'
+import { SiteFooter } from '@/components/layout/SiteFooter'
 import { ClientAgreementProvider } from '@/components/layout/ClientAgreement'
 import { CommunityAgreementProvider } from '@/components/layout/CommunityAgreement'
 import { CommunityInquiryProvider } from '@/components/layout/CommunityInquiry'
@@ -22,7 +23,10 @@ export function SiteLayout() {
     window.scrollTo(0, 0)
   }, [pathname])
 
-  const hideCta = pathname === '/project-start/review'
+  const hideCta =
+    pathname === '/project-start/review' ||
+    pathname === '/portfolio' ||
+    pathname.startsWith('/portfolio/')
 
   return (
     <ScheduleCallProvider>
@@ -41,6 +45,7 @@ export function SiteLayout() {
                     <Outlet />
                   </main>
                   {hideCta ? null : <ReadyCta />}
+                  <SiteFooter />
                   <ScrollTop />
                 </div>
                 </PageIntro>

@@ -2,6 +2,7 @@ import { useCommunityInquiry } from '@/components/layout/CommunityInquiry'
 import { PageBanner } from '@/components/layout/PageBanner'
 import { studioContact } from '@/data/studio'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 
 export function CommunityPage() {
   usePageTitle('Community')
@@ -9,14 +10,24 @@ export function CommunityPage() {
 
   return (
     <>
-      <PageBanner eyebrow="Our mission" title="Giving back to our community" />
+      <PageBanner eyebrow="My mission" title="Giving back to the community" />
       <section className="mx-auto max-w-3xl space-y-8 px-6 py-16 text-base leading-8 md:py-20">
+        <figure className="overflow-hidden rounded-2xl shadow-[0_14px_40px_rgba(0,0,0,0.1)]">
+          <img
+            src="/community/mission.jpg?v=8"
+            alt="Volunteers working together in a neighborhood community garden"
+            className="aspect-[16/10] w-full object-cover object-center"
+            width={1200}
+            height={750}
+            loading="eager"
+          />
+        </figure>
         <p className="font-heading text-2xl leading-snug text-black md:text-3xl">
           Giving back to the community is a goal and a mission of Project
           Backlight.
         </p>
         <p>
-          One way we keep that mission is by building free websites for
+          One way I keep that mission is by providing free websites for
           nonprofit organizations whose work raises awareness or serves a clear
           public good.
         </p>
@@ -38,7 +49,7 @@ export function CommunityPage() {
         </div>
         <div>
           <h2 className="font-display text-lg font-bold text-black">
-            What we build
+            What I build
           </h2>
           <p className="mt-3">
             A free React site of 3 to 5 pages, with a simple editor so staff can
@@ -57,21 +68,21 @@ export function CommunityPage() {
             How to ask
           </h2>
           <p className="mt-3">
-            Request a discovery call. Tell us the organization, the cause, and
+            Request a discovery call. Tell me the organization, the cause, and
             what the site needs to do, then pick a time. That conversation is
-            how we confirm the organization is a real nonprofit or community
+            how I confirm the organization is a real nonprofit or community
             group.
           </p>
           <p className="mt-3">
-            If it qualifies, we email the agreement to review and sign. That
-            link is not posted here — we send it after the call. You can also
+            If it qualifies, I email the agreement to review and sign. That
+            link is not posted here — I send it after the call. You can also
             write {studioContact.email}.
           </p>
         </div>
         <button
           type="button"
           onClick={openCommunityInquiry}
-          className="inline-block bg-black px-8 py-3 text-xs font-semibold tracking-[0.22em] text-white uppercase transition-colors hover:bg-[#7a7a7a]"
+          className={jumboButtonClassName()}
         >
           Request a discovery call
         </button>

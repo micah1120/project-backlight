@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 
 const CHAR_STEP_MS = 46
 const CHAR_FADE_MS = 1100
+const ICON_FADE_MS = 4600
 const HOLD_MS = 520
 const FADE_OUT_MS = 900
 
@@ -58,13 +59,16 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
   const wordmarkLine = `${lead} ${accent}`
   const leadChars = animatedWordChars(lead, 0)
   const accentChars = animatedWordChars(accent, leadChars.nextIndex + 1)
-  const iconDelayMs = Math.round(lastCharDelay(lead) * 0.55)
+  const textDoneMs = lastCharDelay(wordmarkLine) + CHAR_FADE_MS
+  const iconDelayMs = Math.round(textDoneMs * 0.35)
 
   useEffect(() => {
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const hold = reduce ? 700 : lastCharDelay(wordmarkLine) + CHAR_FADE_MS + HOLD_MS
+    const hold = reduce
+      ? 700
+      : Math.max(textDoneMs + HOLD_MS, iconDelayMs + ICON_FADE_MS + 280)
     const fade = reduce ? 240 : FADE_OUT_MS
     const leaveTimer = window.setTimeout(() => setLeaving(true), hold)
     const doneTimer = window.setTimeout(onDone, hold + fade)
@@ -73,7 +77,7 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
       window.clearTimeout(leaveTimer)
       window.clearTimeout(doneTimer)
     }
-  }, [onDone])
+  }, [iconDelayMs, onDone, textDoneMs])
 
   return (
     <div
@@ -90,7 +94,10 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
         <Smartphone
           className="intro-mark size-[1.5em] shrink-0 -translate-y-[0.16em]"
           strokeWidth={1.5}
-          style={{ animationDelay: `${iconDelayMs}ms` }}
+          style={{
+            animationDelay: `${iconDelayMs}ms`,
+            animationDuration: `${ICON_FADE_MS}ms`,
+          }}
           aria-hidden
         />
         <span className="title-word">{accentChars.chars}</span>

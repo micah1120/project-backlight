@@ -127,32 +127,18 @@ export function PortfolioMasonry({ query = '' }: PortfolioMasonryProps) {
                   </span>
                 </span>
               </Link>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                {project.stack?.length ? (
-                  <ul className="flex flex-wrap gap-1.5">
-                    {project.stack.map((item) => (
-                      <li
-                        key={item}
-                        className="rounded-full bg-[#f3f3f3] px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-black uppercase"
-                      >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span />
-                )}
-                {project.websiteUrl ? (
+              {project.websiteUrl ? (
+                <div className="mt-3">
                   <a
                     href={project.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 text-[10px] font-semibold tracking-[0.14em] text-[#666] uppercase underline underline-offset-4 transition-colors hover:text-black"
+                    className="text-[10px] font-semibold tracking-[0.14em] text-[#666] uppercase underline underline-offset-4 transition-colors hover:text-black"
                   >
                     Visit site
                   </a>
-                ) : null}
-              </div>
+                </div>
+              ) : null}
             </article>
           ))}
         </div>

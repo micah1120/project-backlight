@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
@@ -18,6 +18,7 @@ import {
 } from '@/components/project/ProjectQuotePanels'
 import { ShopCommerceGuide } from '@/components/project/ShopCommerceGuide'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 import { getServiceKindBySlug, serviceSlugToType } from '@/lib/serviceSlugs'
 
 export function ServiceCategoryPage() {
@@ -76,7 +77,7 @@ export function ServiceCategoryPage() {
           />
         }
       />
-      <section className="mx-auto max-w-3xl px-6 pt-3 pb-14 md:pt-6 md:pb-20">
+      <section className="mx-auto max-w-3xl px-6 pt-10 pb-16 md:pt-14 md:pb-20">
         <p className="category-banner-subtext text-left text-base leading-8 text-[#444] md:text-center">
           {kind.text}
         </p>
@@ -103,9 +104,9 @@ export function ServiceCategoryPage() {
             · typical build {quote.timelineLabel}.
           </p>
           <p className="mt-3 text-sm font-medium leading-6 text-black">
-            One all-in price — every package includes a page CMS, photo
-            galleries, and the features below (booking, payments, and more for
-            this type). No à la carte math to launch.
+            One all-in price — every package includes a page CMS and the
+            features below (booking, payments, and more for this type). No à
+            la carte math to launch.
           </p>
           <p className="mt-5 text-[11px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
             Included in your package
@@ -127,28 +128,21 @@ export function ServiceCategoryPage() {
           </div>
         ) : null}
 
-        <div className="mt-10 flex flex-wrap gap-3">
+        <div className="mt-10">
           <button
             type="button"
             onClick={() =>
               openProject({ service: type, optionalAddOnIds })
             }
-            className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.14em] text-white uppercase hover:bg-[#7a7a7a]"
+            className={jumboButtonClassName()}
           >
+            <Sparkles
+              className="size-6 shrink-0"
+              strokeWidth={1.6}
+              aria-hidden
+            />
             Start a project
           </button>
-          <Link
-            to="/quiz"
-            className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.14em] text-black uppercase hover:bg-[#fafafa]"
-          >
-            Take the quiz
-          </Link>
-          <Link
-            to="/contact"
-            className="px-5 py-3 text-[11px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase underline underline-offset-4 hover:text-black"
-          >
-            Contact
-          </Link>
         </div>
       </section>
       <Link

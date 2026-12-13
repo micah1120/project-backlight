@@ -30,6 +30,7 @@ import {
   buildScheduleQuestionFromQuiz,
   type WebsiteQuizSnapshot,
 } from '@/lib/websiteQuiz'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
 
 export type { ServiceType } from '@/data/serviceKinds'
@@ -112,7 +113,7 @@ const emptyValues: ScheduleValues = {
 
 const mobileSteps = [
   {
-    title: 'How can we reach you?',
+    title: 'How can I reach you?',
     fields: ['name', 'email'],
   },
   {
@@ -128,7 +129,7 @@ const mobileSteps = [
     fields: ['time'],
   },
   {
-    title: 'What should we talk about?',
+    title: 'What do you want to cover?',
     fields: ['question'],
   },
 ] as const satisfies readonly {
@@ -245,7 +246,7 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
       ? ` Quote estimate (${quoteRef.current.quoteTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}) included.`
       : ''
     toast.success('Call booked', {
-      description: `${day?.weekday ?? ''} ${day?.label ?? values.date} at ${values.time}. We'll reply at ${values.email}.${quoteNote}`,
+      description: `${day?.weekday ?? ''} ${day?.label ?? values.date} at ${values.time}. I'll reply at ${values.email}.${quoteNote}`,
     })
     closeSchedule()
     form.reset(emptyValues)
@@ -505,42 +506,51 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
                   </label>
 
                   {narrow ? (
-                    <div className="flex items-center justify-between gap-3 sm:hidden">
-                      <button
-                        type="button"
-                        onClick={() => setStep((current) => current - 1)}
-                        className={cn(
-                          'px-4 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase',
-                          step === 0 && 'invisible',
-                        )}
-                      >
-                        Back
-                      </button>
-                      {step < lastStep ? (
+                    step < lastStep ? (
+                      <div className="flex flex-col gap-3 sm:hidden">
+                        <button
+                          type="button"
+                          onClick={() => setStep((current) => current - 1)}
+                          className={cn(
+                            'px-1 py-2 text-left text-[11px] font-semibold tracking-[0.16em] text-black uppercase',
+                            step === 0 && 'invisible',
+                          )}
+                        >
+                          Back
+                        </button>
                         <button
                           type="button"
                           onClick={() => void continueStep()}
-                          className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a]"
+                          className={jumboButtonClassName()}
                         >
                           Continue
                         </button>
-                      ) : (
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-3 sm:hidden">
+                        <button
+                          type="button"
+                          onClick={() => setStep((current) => current - 1)}
+                          className="px-4 py-3 text-left text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
+                        >
+                          Back
+                        </button>
                         <button
                           type="submit"
                           disabled={form.formState.isSubmitting}
-                          className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+                          className={jumboButtonClassName()}
                         >
                           {form.formState.isSubmitting
                             ? 'Booking…'
                             : 'Book the call'}
                         </button>
-                      )}
-                    </div>
+                      </div>
+                    )
                   ) : (
                     <button
                       type="submit"
                       disabled={form.formState.isSubmitting}
-                      className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+                      className={jumboButtonClassName()}
                     >
                       {form.formState.isSubmitting
                         ? 'Booking…'

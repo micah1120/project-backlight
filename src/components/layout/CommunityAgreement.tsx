@@ -15,6 +15,7 @@ import { siteConfig } from '@/config/site'
 import { submitSignedAgreement } from '@/lib/agreementSubmit'
 import { useTransactionReceipt } from '@/components/layout/TransactionReceipt'
 import { createReceiptId } from '@/lib/receipts'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
 
 const COMMUNITY_AGREEMENT_KEY = 'projectbacklight-community-agreement'
@@ -294,7 +295,7 @@ export function CommunityAgreementProvider({ children }: { children: ReactNode }
                 {step === 0 ? (
                   <div className="mt-8 space-y-4">
                     <p className="text-center text-sm leading-7">
-                      Tell us who you are and which organization we&apos;re
+                      Tell me who you are and which organization you&apos;re
                       building for.
                     </p>
                     <input
@@ -384,12 +385,12 @@ export function CommunityAgreementProvider({ children }: { children: ReactNode }
                   </ul>
                 ) : null}
 
-                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <div className="mx-auto mt-8 flex w-full max-w-xl flex-col gap-3">
                   {step > 0 ? (
                     <button
                       type="button"
                       onClick={goBack}
-                      className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
+                      className="px-1 py-2 text-left text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
                     >
                       Back
                     </button>
@@ -398,7 +399,7 @@ export function CommunityAgreementProvider({ children }: { children: ReactNode }
                     <button
                       type="button"
                       onClick={goNext}
-                      className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+                      className={jumboButtonClassName()}
                     >
                       Continue
                     </button>
@@ -407,7 +408,7 @@ export function CommunityAgreementProvider({ children }: { children: ReactNode }
                       type="button"
                       onClick={() => void submit()}
                       disabled={submitting}
-                      className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a] disabled:opacity-60"
+                      className={jumboButtonClassName()}
                     >
                       {submitting ? 'Saving…' : 'Sign & finish'}
                     </button>

@@ -53,6 +53,10 @@ import {
 import { agreementReceiptFromProject } from '@/lib/signedAgreement'
 import { useClientProjectSearch } from '@/components/layout/ClientProjectSearch'
 import { clientProjectToAgreementPreset } from '@/lib/clientProjectAgreement'
+import {
+  jumboButtonClassName,
+  jumboButtonOutlineClassName,
+} from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
 
 type Draft = {
@@ -628,7 +632,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                 {step === 0 ? (
                   <div className="mt-8 space-y-4">
                     <p className="text-center text-sm leading-7">
-                      Tell us who you are and what we&apos;re building. If you
+                      Tell me who you are and what you&apos;re building. If you
                       already have a project ID, look it up to load your record.
                     </p>
                     <input
@@ -828,12 +832,12 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                   </ul>
                 ) : null}
 
-                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <div className="mx-auto mt-8 flex w-full max-w-xl flex-col gap-3">
                   {step > 0 ? (
                     <button
                       type="button"
                       onClick={goBack}
-                      className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
+                      className="px-1 py-2 text-left text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
                     >
                       Back
                     </button>
@@ -842,7 +846,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                     <button
                       type="button"
                       onClick={goNext}
-                      className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+                      className={jumboButtonClassName()}
                     >
                       Continue
                     </button>
@@ -851,7 +855,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                       type="button"
                       onClick={() => void submit()}
                       disabled={submitting}
-                      className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a] disabled:opacity-60"
+                      className={jumboButtonClassName()}
                     >
                       {submitting ? 'Saving…' : 'Sign & finish'}
                     </button>
@@ -913,18 +917,18 @@ function AlreadySignedPanel({
           Signed by {signed.signedFullName} on {formatReceiptDate(signed.signedAt)}
         </span>
       </p>
-      <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center">
+      <div className="mt-8 flex w-full max-w-xl flex-col gap-3">
         <button
           type="button"
           onClick={onView}
-          className="bg-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+          className={jumboButtonClassName()}
         >
           View agreement
         </button>
         <button
           type="button"
           onClick={onDownload}
-          className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
+          className={jumboButtonOutlineClassName()}
         >
           Download
         </button>

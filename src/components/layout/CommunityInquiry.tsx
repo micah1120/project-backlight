@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 
 import { submitCommunityInquiry } from '@/lib/communityInquiry'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
 
 const times = ['9:00 AM', '10:30 AM', '1:00 PM', '2:30 PM', '4:00 PM']
@@ -93,7 +94,7 @@ const emptyValues: InquiryValues = {
 
 const mobileSteps = [
   {
-    title: 'How can we reach you?',
+    title: 'How can I reach you?',
     fields: ['name', 'email', 'phone'],
   },
   {
@@ -101,7 +102,7 @@ const mobileSteps = [
     fields: ['organizationName', 'organizationUrl'],
   },
   {
-    title: 'What should we know?',
+    title: 'What should I know?',
     fields: ['cause', 'siteNeeds'],
   },
   {
@@ -182,7 +183,7 @@ export function CommunityInquiryProvider({ children }: { children: ReactNode }) 
     const day = days.find((item) => item.value === values.date)
     await submitCommunityInquiry(values)
     toast.success('Request received', {
-      description: `${day?.weekday ?? ''} ${day?.label ?? values.date} at ${values.time}. We'll confirm the organization, then reply at ${values.email} with the agreement link.`,
+      description: `${day?.weekday ?? ''} ${day?.label ?? values.date} at ${values.time}. I'll confirm the organization, then reply at ${values.email} with the agreement link.`,
     })
     closeInquiry()
     form.reset(emptyValues)
@@ -231,8 +232,8 @@ export function CommunityInquiryProvider({ children }: { children: ReactNode }) 
                     Discovery call
                   </h2>
                   <p className="mt-2 text-sm leading-6">
-                    Tell us about the organization and pick a time. After we
-                    confirm it qualifies, we email the agreement link. A
+                    Tell me about the organization and pick a time. After I
+                    confirm it qualifies, I email the agreement link. A
                     30-minute call, Pacific time.
                   </p>
                   {narrow ? (
@@ -431,42 +432,51 @@ export function CommunityInquiryProvider({ children }: { children: ReactNode }) 
                     </fieldset>
 
                     {narrow ? (
-                      <div className="flex items-center justify-between gap-3 sm:hidden">
-                        <button
-                          type="button"
-                          onClick={() => setStep((current) => current - 1)}
-                          className={cn(
-                            'px-4 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase',
-                            step === 0 && 'invisible',
-                          )}
-                        >
-                          Back
-                        </button>
-                        {step < lastStep ? (
+                      step < lastStep ? (
+                        <div className="flex flex-col gap-3 sm:hidden">
+                          <button
+                            type="button"
+                            onClick={() => setStep((current) => current - 1)}
+                            className={cn(
+                              'px-1 py-2 text-left text-[11px] font-semibold tracking-[0.16em] text-black uppercase',
+                              step === 0 && 'invisible',
+                            )}
+                          >
+                            Back
+                          </button>
                           <button
                             type="button"
                             onClick={() => void continueStep()}
-                            className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a]"
+                            className={jumboButtonClassName()}
                           >
                             Continue
                           </button>
-                        ) : (
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-3 sm:hidden">
+                          <button
+                            type="button"
+                            onClick={() => setStep((current) => current - 1)}
+                            className="px-4 py-3 text-left text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
+                          >
+                            Back
+                          </button>
                           <button
                             type="submit"
                             disabled={form.formState.isSubmitting}
-                            className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+                            className={jumboButtonClassName()}
                           >
                             {form.formState.isSubmitting
                               ? 'Sending…'
                               : 'Request the call'}
                           </button>
-                        )}
-                      </div>
+                        </div>
+                      )
                     ) : (
                       <button
                         type="submit"
                         disabled={form.formState.isSubmitting}
-                        className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+                        className={jumboButtonClassName()}
                       >
                         {form.formState.isSubmitting
                           ? 'Sending…'

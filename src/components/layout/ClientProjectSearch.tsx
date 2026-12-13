@@ -17,6 +17,7 @@ import {
   findClientProjectById,
   type ClientProject,
 } from '@/lib/clientProjectsDb'
+import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
 
 type OpenClientProjectSearchOptions = {
@@ -127,7 +128,7 @@ export function ClientProjectSearchProvider({ children }: { children: ReactNode 
         : {
             eyebrow: 'Client projects',
             title: 'Find your project',
-            lead: 'Enter the project ID assigned when your project was created. We do not list other clients.',
+            lead: 'Enter the project ID assigned when your project was created. I do not list other clients.',
           }
 
   return (
@@ -203,7 +204,7 @@ export function ClientProjectSearchProvider({ children }: { children: ReactNode 
                   <button
                     type="submit"
                     disabled={loading || !query.trim()}
-                    className="mt-6 bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7a7a7a] disabled:opacity-60"
+                    className={jumboButtonClassName('mt-6')}
                   >
                     {loading ? 'Looking up…' : 'Look up'}
                   </button>

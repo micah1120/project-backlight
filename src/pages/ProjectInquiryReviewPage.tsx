@@ -5,6 +5,10 @@ import { useClientAgreement } from '@/components/layout/ClientAgreement'
 import { useScheduleCall } from '@/components/layout/ScheduleCall'
 import { getCarePlan } from '@/data/carePlans'
 import { formatUsd } from '@/data/projectPricing'
+import {
+  jumboButtonClassName,
+  jumboButtonOutlineClassName,
+} from '@/lib/jumboButton'
 import { loadProjectInquiry } from '@/lib/projectInquiry'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -43,10 +47,7 @@ export function ProjectInquiryReviewPage() {
           Complete the Start a project flow from the header to see your
           submission here.
         </p>
-        <Link
-          to="/"
-          className="mt-8 inline-block bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
-        >
+        <Link to="/" className={jumboButtonClassName('mt-8')}>
           Back home
         </Link>
       </section>
@@ -173,25 +174,22 @@ export function ProjectInquiryReviewPage() {
         ))}
       </dl>
 
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
+      <div className="mt-8 flex flex-col gap-3">
         <button
           type="button"
           onClick={startAgreement}
-          className="bg-black px-6 py-3 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#7a7a7a]"
+          className={jumboButtonClassName()}
         >
           Sign agreement &amp; pay retainer
         </button>
         <button
           type="button"
           onClick={() => openSchedule(data.service, { attachQuote: true })}
-          className="border border-black px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase hover:bg-[#fafafa]"
+          className={jumboButtonOutlineClassName()}
         >
           Schedule a call with quote
         </button>
-        <Link
-          to="/"
-          className="border border-[#ccc] px-5 py-3 text-[11px] font-semibold tracking-[0.16em] text-black uppercase"
-        >
+        <Link to="/" className={jumboButtonOutlineClassName()}>
           Back home
         </Link>
       </div>

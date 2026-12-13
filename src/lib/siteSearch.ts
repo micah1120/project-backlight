@@ -245,7 +245,7 @@ function buildIndex(): SiteSearchResult[] {
       id: `post-${post.slug}`,
       title: post.title,
       href: `/blog/${post.slug}`,
-      group: 'Journal',
+      group: 'Notes',
       snippet: post.excerpt,
       haystack: buildHaystack([
         post.title,
@@ -255,6 +255,7 @@ function buildIndex(): SiteSearchResult[] {
         post.author,
         ...post.body,
         'journal',
+        'notes',
         'blog',
       ]),
     })
@@ -262,12 +263,13 @@ function buildIndex(): SiteSearchResult[] {
 
   items.push({
     id: 'journal',
-    title: 'Journal',
+    title: 'Notes',
     href: '/blog',
-    group: 'Journal',
+    group: 'Notes',
     snippet: 'Articles from the studio',
     haystack: buildHaystack([
       'journal',
+      'notes',
       'blog',
       'articles',
       ...posts.map((p) => p.title),

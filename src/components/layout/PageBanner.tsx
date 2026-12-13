@@ -28,6 +28,7 @@ function usePageSettled() {
 type PageBannerProps = {
   eyebrow: string
   title: string
+  subtext?: string
   variant?: 'default' | 'inverse'
   beforeTitle?: ReactNode
   staggerTitle?: boolean
@@ -181,6 +182,7 @@ export function RevealHeading({
 export function PageBanner({
   eyebrow,
   title,
+  subtext,
   variant = 'inverse',
   beforeTitle,
   staggerTitle = true,
@@ -254,6 +256,17 @@ export function PageBanner({
           <TitleText title={title} stagger={staggerTitle} />
         </h1>
       )}
+      {subtext ? (
+        <p
+          className={cn(
+            'category-banner-subtext mx-auto mt-5 max-w-2xl text-base leading-8 md:text-lg',
+            align === 'start' ? 'text-left md:text-center' : 'text-center',
+            inverse ? 'text-white/70' : 'text-[#444]',
+          )}
+        >
+          {subtext}
+        </p>
+      ) : null}
     </section>
   )
 }
