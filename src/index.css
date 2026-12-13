@@ -310,8 +310,8 @@
 
 .desk-outline-path[data-drawing='true'] {
   animation:
-    desk-draw 4.8s cubic-bezier(0.45, 0, 0.2, 1) forwards,
-    desk-stroke-out 0.7s ease 3.75s forwards;
+    desk-draw 4.8s linear forwards,
+    desk-stroke-out 0.7s ease 4.1s forwards;
 }
 
 .desk-photo-reveal {
@@ -389,6 +389,18 @@
   animation-delay: var(--mark-in-delay, 0ms);
 }
 
+.page-intro .intro-mark {
+  opacity: 1;
+  animation: none;
+}
+
+.page-intro .intro-mark.icon-draw :is(path, line, circle, ellipse, polyline, polygon, rect) {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: icon-draw var(--mark-draw-duration, 2.4s) linear forwards;
+  animation-delay: var(--mark-in-delay, 0ms);
+}
+
 @keyframes intro-mark-in {
   0% {
     opacity: 0;
@@ -449,6 +461,12 @@
   .intro-mark {
     opacity: 1;
     animation: none;
+  }
+
+  .page-intro .intro-mark.icon-draw :is(path, line, circle, ellipse, polyline, polygon, rect) {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
   }
 
   .page-intro {
@@ -675,6 +693,8 @@
 
 .site-footer-reveal {
   z-index: 5;
+  box-sizing: border-box;
+  padding-top: 125px;
 }
 
 .footer-logo-mark {

@@ -13,12 +13,11 @@ import { Smartphone } from 'lucide-react'
 import { siteConfig } from '@/config/site'
 import { cn } from '@/lib/utils'
 
-const CHAR_STEP_MS = 34
-const CHAR_FADE_MS = 760
-const ICON_FADE_MS = 880
-const HOLD_MS = 2000
-const EXPLODE_MS = 620
-const EXPLODE_STAGGER_STEP_MS = 16
+const CHAR_STEP_MS = 52
+const CHAR_FADE_MS = 1080
+const HOLD_MS = 2200
+const EXPLODE_MS = 720
+const EXPLODE_STAGGER_STEP_MS = 18
 const EXPLODE_STAGGER_SLOTS = 8
 const MARK_EXPLODE_MS = 220
 const MARK_EXPLODE_DELAY_MS = 0
@@ -82,8 +81,9 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
   const leadChars = animatedWordChars(lead, 0)
   const accentChars = animatedWordChars(accent, leadChars.nextIndex + 1)
   const textDoneMs = lastCharDelay(wordmarkLine) + CHAR_FADE_MS
-  const iconDelayMs = lastCharDelay(lead) + 72
-  const iconDoneMs = iconDelayMs + ICON_FADE_MS
+  const iconDelayMs = 0
+  const iconDrawMs = textDoneMs
+  const iconDoneMs = iconDelayMs + iconDrawMs
 
   useEffect(() => {
     const previous = document.body.style.overflow
@@ -131,11 +131,11 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
           <span className="title-word">{leadChars.chars}</span>
         </span>
         <Smartphone
-          className="intro-mark size-[1.45em] shrink-0 sm:size-[1.58em]"
+          className="intro-mark icon-draw size-[1.45em] shrink-0 sm:size-[1.58em]"
           strokeWidth={1.5}
           style={{
             ['--mark-in-delay' as string]: `${iconDelayMs}ms`,
-            ['--mark-in-duration' as string]: `${ICON_FADE_MS}ms`,
+            ['--mark-draw-duration' as string]: `${iconDrawMs}ms`,
           }}
           aria-hidden
         />

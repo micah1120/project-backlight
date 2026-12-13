@@ -17,16 +17,22 @@ export type HeroSlide = {
 const communityGivebackBlurb =
   'As a community-backed and based project, 2% of every paid project goes to a charity of your choice. Qualifying nonprofits get a site at no cost.'
 
+/** Home hero slide 1 — moved from About. */
+export const notWebsiteBuilderHero = {
+  eyebrow: 'Not a website builder',
+  title: 'Not WordPress, Wix, or GoDaddy',
+  body:
+    'Not a WordPress relic or a Wix-style template—the catalog, checkout, booking, and content live in one app you run from your own dashboard. Built to last, with the accounts in your name.',
+} as const
+
 export const slides: HeroSlide[] = [
   {
-    highlight: 'Not your average website — get a web app!',
-    eyebrow: '',
-    title: '',
-    description:
-      'Built with up-to-date web technologies and best coding practices for speed, reliability, and longevity—not a template you replace in a year.',
+    eyebrow: notWebsiteBuilderHero.eyebrow,
+    title: notWebsiteBuilderHero.title,
+    description: notWebsiteBuilderHero.body,
     image: '/hero/studio-hero.jpg?v=18',
     backgroundPosition: 'center center',
-    cta: { label: 'Learn more', action: 'statement' },
+    cta: { label: 'The Studio', href: '/about' },
   },
   {
     eyebrow: 'easy to manage',

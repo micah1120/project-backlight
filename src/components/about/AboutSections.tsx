@@ -111,6 +111,13 @@ export function BeyondKeyboardSection() {
         <h2 className="font-heading mt-4 text-4xl text-black sm:text-5xl md:text-[3.25rem] md:leading-tight">
           A life outside the code.
         </h2>
+        <img
+          src="/about/life-outside.jpg"
+          alt="Micah with family — wedding, together in the car, and with his son"
+          className="mt-8 w-full rounded-2xl object-cover shadow-[0_10px_30px_rgba(0,0,0,0.08)]"
+          loading="lazy"
+          decoding="async"
+        />
         <div className="mt-8 space-y-6 text-base leading-8">
           {beyondParagraphs.map((paragraph) => (
             <p key={paragraph.slice(0, 32)}>{paragraph}</p>

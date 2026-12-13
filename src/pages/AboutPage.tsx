@@ -2,9 +2,7 @@ import {
   Code2,
   Database,
   Gauge,
-  KeyRound,
   Layers,
-  PenLine,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -36,24 +34,6 @@ const stack: { name: string; role: string; why: string; icon: LucideIcon }[] = [
     name: 'Vercel',
     role: 'The host',
     why: 'The site is served close to the visitor. A publish from the dashboard goes live without a plugin update or a hosting ticket.',
-    icon: Gauge,
-  },
-]
-
-const reasons: { title: string; text: string; icon: LucideIcon }[] = [
-  {
-    title: 'The work stays in the product',
-    text: 'A product update, reservation, checkout, or page edit happens on your site and in your dashboard. A builder usually stops at the page and sends that job to another tool.',
-    icon: PenLine,
-  },
-  {
-    title: 'The accounts are yours',
-    text: 'Hosting, the database, and payments are in your name. When the project is handed over, you are not locked into my subscription.',
-    icon: KeyRound,
-  },
-  {
-    title: 'It holds up',
-    text: 'One stack, written for this business. No plugin pile, and no template you replace when the work outgrows it.',
     icon: Gauge,
   },
 ]
@@ -118,7 +98,7 @@ export function AboutPage() {
           </ul>
         </div>
 
-        <div className="mx-auto mt-14 max-w-3xl text-center">
+        <div className="mx-auto mt-14 max-w-2xl text-center">
           <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
             Connected work
           </p>
@@ -126,54 +106,18 @@ export function AboutPage() {
             When APIs come in
           </h2>
           <p className="mt-5 text-base leading-8 text-[#444]">
-            A brochure site can stay pages and photos you edit yourself. When you
-            need online booking, Stripe checkout, email alerts, or data pulled
-            from another tool you already use, the site talks to those services
-            through APIs—simple, documented ways for one piece of software to
-            ask another for information or to complete a job.
+            Brochure sites can stay pages and photos you edit yourself. Booking,
+            checkout, alerts, or data from tools you already use run through
+            APIs—your site asks another service to charge, reserve, or notify, then
+            updates what the visitor sees. Those requests go from secure server
+            routes, not from public page code.
           </p>
           <p className="mt-4 text-base leading-8 text-[#444]">
-            Someone taps Pay or Book on your site; your application sends a secure
-            request to the provider (often from a server route, not from the
-            visitor&apos;s browser); the provider charges the card, holds the slot,
-            or sends the message; your site gets a yes or no back and updates what
-            the visitor sees. Keys and secrets live in your hosting environment, not
-            in public page code. I scope which APIs a project needs in the quote,
-            wire them during the build, and hand off with the accounts and docs so
-            you know what runs where after launch.
+            I list which integrations a project needs in the quote, wire them in
+            the build, and hand off with the accounts and docs so you know what
+            runs where after launch.
           </p>
         </div>
-
-        <div className="mx-auto mt-16 max-w-3xl text-center">
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-            Not a website builder
-          </p>
-          <h2 className="font-heading mt-3 text-3xl text-black sm:text-4xl">
-            Not WordPress, Wix, or GoDaddy
-          </h2>
-          <p className="mt-5 text-base leading-8 text-[#444]">
-            This is not an outdated WordPress site, and it is not a generic
-            Wix or GoDaddy website builder. Those tools publish a template and
-            then attach the real work somewhere else. This is a website built
-            to last, and built for you to manage: the catalog, the storefront,
-            the booking, the payment, and the content edit live in the same
-            application—with an admin login and dashboard meant for you. It is a
-            long-term investment
-            in yourself and your business.
-          </p>
-        </div>
-        <ul className="mx-auto mt-10 grid max-w-5xl gap-8 md:grid-cols-3">
-          {reasons.map((item) => {
-            const Icon = item.icon
-            return (
-              <li key={item.title} className="text-center md:text-left">
-                <Icon className="mx-auto size-6 text-black md:mx-0" strokeWidth={1.5} aria-hidden />
-                <h3 className="font-heading mt-4 text-xl text-black">{item.title}</h3>
-                <p className="mt-2 text-base leading-7 text-[#555]">{item.text}</p>
-              </li>
-            )
-          })}
-        </ul>
       </section>
     </>
   )
