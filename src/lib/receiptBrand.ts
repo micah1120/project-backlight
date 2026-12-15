@@ -1,4 +1,4 @@
-import { siteConfig } from '../config/site'
+import { siteConfig } from '../config/site.js'
 
 /** Near-black studio accent (matches site primary). */
 export const receiptAccent = '#1a1a1a'

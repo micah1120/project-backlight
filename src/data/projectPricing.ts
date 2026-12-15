@@ -19,7 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-import type { ServiceType } from './serviceKinds'
+import type { ServiceType } from './serviceKinds.js'
 
 /** Connected-tier package. Public quotes use packagePriceFor(service). */
 export const WEBSITE_PACKAGE_PRICE = 2999

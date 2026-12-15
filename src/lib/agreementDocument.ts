@@ -1,23 +1,23 @@
-import { siteConfig } from '../config/site'
+import { siteConfig } from '../config/site.js'
 import {
   scopeNotesForIncludedFeatures,
   scopeNotesForLineItems,
-} from '../data/addOnScope'
+} from '../data/addOnScope.js'
 import {
   DEFAULT_CARE_PLAN_ID,
   carePlanAgreementText,
   carePlans,
   getCarePlan,
   type CarePlanId,
-} from '../data/carePlans'
-import type { QuoteLineItem } from '../data/projectPricing'
+} from '../data/carePlans.js'
+import type { QuoteLineItem } from '../data/projectPricing.js'
 import {
   BALANCE_PERCENT,
   DEPOSIT_PERCENT,
   RETAINER_REFUND_CAP_PERCENT,
-} from '../data/projectPricing'
-import { shopsAgreementCommerceSection } from '../data/shopCommerce'
-import { serviceTypes, type ServiceType } from '../data/serviceKinds'
+} from '../data/projectPricing.js'
+import { shopsAgreementCommerceSection } from '../data/shopCommerce.js'
+import { serviceTypes, type ServiceType } from '../data/serviceKinds.js'
 function formatSignedAt(iso: string) {
   return new Intl.DateTimeFormat('en-US', {
     dateStyle: 'long',

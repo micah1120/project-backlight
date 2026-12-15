@@ -264,12 +264,16 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
     })
     const delivered = await deliverProjectInquiry(payload)
     if (!delivered.stored) {
-      toast.error('Could not reach the studio server', {
-        description:
-          delivered.status === 503
-            ? 'Backend is not configured on this environment. Use the live site or vercel dev.'
-            : 'Your quote is saved in this browser only. Try again on projectbacklight.com.',
-      })
+      const description =
+        delivered.status === 503
+          ? 'Backend is not configured on this environment. Use the live site or vercel dev.'
+          : delivered.status === 0
+            ? 'This dev server has no API routes. Restart with npm run dev:api, or submit on projectbacklight.com.'
+            : delivered.status === 500
+              ? 'The studio server errored while saving. Try again in a minute — if it persists, contact the studio.'
+              : delivered.errorMessage ??
+                'Your quote is saved in this browser only. Try again on projectbacklight.com.'
+      toast.error('Could not reach the studio server', { description })
     } else if (delivered.projectId && delivered.projectId !== clientProjectId) {
       rememberClientProject({
         id: delivered.projectId,

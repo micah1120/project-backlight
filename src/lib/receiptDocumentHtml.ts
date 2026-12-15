@@ -1,12 +1,12 @@
-import type { AgreementSection } from './agreementDocument'
+import type { AgreementSection } from './agreementDocument.js'
 import {
   buildCommercialAgreementSections,
   buildCommunityAgreementSections,
   carePlanIdFromName,
-} from './agreementDocument'
-import { DEFAULT_CARE_PLAN_ID } from '../data/carePlans'
-import { studioContact } from '../data/studio'
-import { siteConfig } from '../config/site'
+} from './agreementDocument.js'
+import { DEFAULT_CARE_PLAN_ID } from '../data/carePlans.js'
+import { studioContact } from '../data/studio.js'
+import { siteConfig } from '../config/site.js'
 import {
   brandWordmarkHtml,
   receiptAccent,
@@ -14,13 +14,13 @@ import {
   receiptLogoUrl,
   receiptMuted,
   receiptSurface,
-} from './receiptBrand'
+} from './receiptBrand.js'
 import {
   formatReceiptDate,
   receiptDocumentKindLabel,
   receiptDocumentTitle,
   type ReceiptData,
-} from './receiptTypes'
+} from './receiptTypes.js'
 
 function escapeHtml(value: string) {
   return value
