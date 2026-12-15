@@ -130,17 +130,14 @@ export function CallsPage() {
       </header>
 
       {upcoming.length > 0 ? (
-        <section className={cn(studioCardClass, 'mt-8')}>
+        <section className="mt-8">
           <h2 className="font-display text-sm font-bold tracking-wide text-black uppercase">
             Coming up
           </h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {upcoming.map((row) => (
-              <li
-                key={row.id}
-                className="rounded-full border border-[#e0e0e0] bg-[#fafafa] px-3 py-1.5 text-xs font-medium text-[#444]"
-              >
-                {row.callLabel} — {row.name}
+              <li key={row.id}>
+                <CallCard appointment={row} />
               </li>
             ))}
           </ul>
