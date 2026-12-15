@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { fetchContentMap } from '@/lib/inline-cms/contentApi'
@@ -146,35 +145,7 @@ export function InlineCmsProvider({
   )
 }
 
+/** Floating edit bar — disabled on Project Backlight (studio uses /dashboard sign-out). */
 export function InlineCmsChrome() {
-  const cms = useInlineCmsOptional()
-  const navigate = useNavigate()
-  if (!cms?.editMode) return null
-
-  const bar = cms.config.theme.chromeBar
-
-  return (
-    <div
-      className={`fixed bottom-4 left-4 z-[70] flex max-w-[calc(100vw-2rem)] items-stretch overflow-hidden rounded-full shadow-[0_12px_40px_rgba(15,23,42,0.35)] ${bar}`}
-      role="status"
-    >
-      <p className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium sm:text-sm">
-        <span className="inline-flex size-6 items-center justify-center rounded-full bg-[#ea580c] text-[10px] font-bold">
-          ✎
-        </span>
-        <span className="whitespace-nowrap">
-          Editing — click any outlined item
-        </span>
-      </p>
-      <button
-        type="button"
-        onClick={() => {
-          void cms.signOut().then(() => navigate(cms.config.loginPath))
-        }}
-        className="border-l border-white/15 px-4 py-2.5 text-xs font-semibold tracking-[0.08em] uppercase transition-colors hover:bg-white/10 sm:text-sm"
-      >
-        Log out
-      </button>
-    </div>
-  )
+  return null
 }

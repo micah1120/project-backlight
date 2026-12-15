@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { InlineCmsChrome, InlineCmsProvider } from '@/lib/inline-cms'
+import { InlineCmsProvider } from '@/lib/inline-cms'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 
 const inlineCmsConfig = {
@@ -17,7 +17,6 @@ export function InlineCmsShell({ children }: { children: ReactNode }) {
   return (
     <InlineCmsProvider client={supabase} config={inlineCmsConfig}>
       {children}
-      <InlineCmsChrome />
     </InlineCmsProvider>
   )
 }
