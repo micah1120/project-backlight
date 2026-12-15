@@ -1,11 +1,8 @@
 import {
-  displayPipelineStage,
-  parsePipelineStage,
-} from '../src/lib/studioPipeline.js'
-import {
   clientMilestoneFromRow,
   type StudioClientMilestone,
 } from './studioMilestone.js'
+import { displayPipelineStageFromRow } from './studioPipeline.js'
 import type { ClientProjectRow } from './studioDb.js'
 
 export type BookMilestoneStage = 'pending' | 'in_progress' | 'completed'
@@ -26,15 +23,7 @@ function agreementIsComplete(row: ClientProjectRow) {
 
 export function bookStageFromProjectRow(row: ClientProjectRow): BookMilestoneStage {
   const financial = clientMilestoneFromRow(row)
-  const pipelineStageStored = parsePipelineStage(row.pipeline_stage)
-  const effective = displayPipelineStage({
-    quoteTotal: Number(row.quote_total) || 0,
-    amountPaid: row.amount_paid != null ? Number(row.amount_paid) : 0,
-    depositDue:
-      row.deposit_due != null ? Number(row.deposit_due) : undefined,
-    signedAgreement: row.signed_agreement,
-    pipelineStageStored,
-  })
+  const effective = displayPipelineStageFromRow(row)
   if (effective === 'project_completed') return 'completed'
   if (!agreementIsComplete(row)) return 'pending'
   if (financial === 'quote' || financial === 'awaiting_signature') {
