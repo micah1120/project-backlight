@@ -140,7 +140,13 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                   <button
                     type="button"
                     onClick={() => {
-                      openReceiptDocument(data)
+                      const opened = openReceiptDocument(data)
+                      if (!opened) {
+                        toast.message('Saved work order HTML', {
+                          description:
+                            'Your browser blocked a new tab — check your downloads folder.',
+                        })
+                      }
                     }}
                     className={actionClass('secondary')}
                   >
@@ -166,8 +172,15 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                           toast.success('PDF downloaded')
                           return
                         }
+                        if (result.reason === 'opened_tab') {
+                          toast.message('Opened full document', {
+                            description:
+                              'Use the browser Print menu → Save as PDF.',
+                          })
+                          return
+                        }
                         toast.error(
-                          'Could not create PDF. Try Open full document or Print.',
+                          'Could not create PDF. Try Print, or Open full document.',
                         )
                       })()
                     }}
