@@ -38,7 +38,7 @@ export const slides: HeroSlide[] = [
     image: '/hero/studio-hero.jpg?v=18',
     backgroundPosition: 'center center',
     tone: 'bright',
-    cta: { label: 'Learn more', action: 'statement' },
+    cta: { label: 'The Studio', href: '/about' },
   },
   {
     eyebrow: 'easy to manage',
@@ -498,7 +498,6 @@ export const menu = [
       { label: 'Our Community', href: '/community' },
     ],
   },
-  { label: 'Services', href: '/services' },
   { label: 'Clients', href: '/portfolio' },
   { label: 'Notes', href: '/blog' },
   { label: 'Contact', href: '/contact' },

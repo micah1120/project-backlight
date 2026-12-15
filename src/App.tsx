@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -21,7 +21,6 @@ import { PortfolioPage } from '@/pages/PortfolioPage'
 import { ProjectInquiryReviewPage } from '@/pages/ProjectInquiryReviewPage'
 import { QuizPage } from '@/pages/QuizPage'
 import { ServiceCategoryPage } from '@/pages/ServiceCategoryPage'
-import { ServicesIndexPage } from '@/pages/ServicesIndexPage'
 import {
   AgreementPage,
   MapPage,
@@ -50,7 +49,7 @@ function App() {
               element={<CommunityAgreementPage />}
             />
             <Route path="quiz" element={<QuizPage />} />
-            <Route path="services" element={<ServicesIndexPage />} />
+            <Route path="services" element={<Navigate to="/" replace />} />
             <Route path="services/:slug" element={<ServiceCategoryPage />} />
             <Route
               path="project-start/review"

@@ -44,8 +44,8 @@ export function ProjectInquiryReviewPage() {
       <section className="mx-auto max-w-2xl px-6 py-16 text-center md:py-24">
         <h1 className="font-heading text-4xl text-black">No inquiry yet</h1>
         <p className="mt-4 text-sm leading-7">
-          Complete the Start a project flow from the header to see your
-          submission here.
+          Complete Build your quote from the menu to see your submission
+          here.
         </p>
         <Link to="/" className={jumboButtonClassName('mt-8')}>
           Back home

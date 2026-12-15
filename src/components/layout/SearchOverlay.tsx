@@ -9,13 +9,12 @@ const CHAR_STEP_MS = 55
 
 const GHOST_HINTS = [
   'Payments',
-  'Services',
+  'Build your quote',
   'About',
   'Agreements',
   'Portfolio',
   'Contact',
   'Community',
-  'Start a project',
   'Schedule a call',
   'Notes',
 ] as const

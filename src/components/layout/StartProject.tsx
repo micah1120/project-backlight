@@ -15,6 +15,7 @@ import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { DEFAULT_CARE_PLAN_ID } from '@/data/carePlans'
 import {
   CarePlanPicker,
+  OptionalAddOns,
   ProjectIncludedStep,
   ProjectQuoteSummary,
 } from '@/components/project/ProjectQuotePanels'
@@ -37,15 +38,6 @@ import { cn } from '@/lib/utils'
 
 const times = ['9:00 AM', '10:30 AM', '1:00 PM', '2:30 PM', '4:00 PM']
 
-const timelines = ['2–3 weeks', '4–6 weeks', 'Flexible / not sure'] as const
-const yesNoUnsure = ['Yes', 'No', 'Not sure'] as const
-const yearsOptions = [
-  'Less than 1 year',
-  '1-3 years',
-  '3-5 years',
-  '5+ years',
-] as const
-const websiteOptions = ['Yes', 'No'] as const
 type Draft = Omit<ProjectInquirySubmission, 'submittedAt'>
 
 const emptyDraft: Draft = {
@@ -123,53 +115,6 @@ function FieldLegend({ children }: { children: ReactNode }) {
   )
 }
 
-function ChoiceRow<T extends string>({
-  legend,
-  options,
-  value,
-  onChange,
-  columns = 3,
-}: {
-  legend: string
-  options: readonly T[]
-  value: T
-  onChange: (next: T) => void
-  columns?: 2 | 3 | 4 | 5
-}) {
-  const colClass =
-    columns === 5
-      ? 'sm:grid-cols-5'
-      : columns === 4
-        ? 'sm:grid-cols-4'
-        : columns === 2
-          ? 'sm:grid-cols-2'
-          : 'sm:grid-cols-3'
-
-  return (
-    <fieldset>
-      <FieldLegend>{legend}</FieldLegend>
-      <div className={cn('mt-2 grid grid-cols-1 gap-2', colClass)}>
-        {options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={value === option}
-            onClick={() => onChange(option)}
-            className={cn(
-              'cursor-pointer border px-3 py-2.5 text-sm transition-colors',
-              value === option
-                ? 'border-black bg-black text-white'
-                : 'border-[#eee] text-black hover:border-black',
-            )}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
-
 const inputClass =
   'w-full border-0 border-b border-[#ddd] bg-transparent py-2.5 text-sm text-black outline-none placeholder:text-[#999] focus:border-black'
 
@@ -227,9 +172,21 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
     }
   }, [open])
 
+  const syncQuoteFromAddOns = (optionalAddOnIds: string[]) => {
+    const quote = buildProjectQuote(draft.service, { optionalAddOnIds })
+    patch({
+      selectedAddOnIds: quote.selectedAddOnIds,
+      quoteLineItems: quote.lineItems,
+      quoteTotal: quote.total,
+      depositDue: quote.depositDue,
+      setupFee: quote.setupFee,
+      estimatedTimeline: quote.timelineLabel,
+    })
+  }
+
   const validateStep = (current: number): boolean => {
     const nextErrors: string[] = []
-    if (current === 2) {
+    if (current === 3) {
       if (!draft.name.trim()) nextErrors.push('Name is required.')
       if (!draft.phone.trim()) nextErrors.push('Phone is required.')
       if (!draft.email.trim() || !draft.email.includes('@')) {
@@ -312,10 +269,10 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   }
 
   const stepTitles = [
-    'What are you building?',
-    "What's included",
-    'About you',
-    'Website readiness',
+    'What type of business are you in?',
+    'Your service package',
+    'Optional add-ons',
+    'Your information',
     'Schedule your call',
   ]
 
@@ -351,7 +308,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 </button>
 
                 <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-                  Start a project · Step {step + 1} of 5
+                  Build your quote · Step {step + 1} of 5
                 </p>
                 <h2
                   id={titleId}
@@ -415,9 +372,36 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 ) : null}
 
                 {step === 2 ? (
+                  <div className="mx-auto mt-8 max-w-2xl">
+                    <p className="text-center text-sm leading-7 text-[#555]">
+                      Customize your quote. Add only what you need — we confirm
+                      everything on your call.
+                    </p>
+                    <div className="mt-6">
+                      <OptionalAddOns
+                        service={draft.service}
+                        selectedIds={optionalAddOnIdsFromSelection(
+                          draft.service,
+                          draft.selectedAddOnIds,
+                        )}
+                        onSelectedIdsChange={syncQuoteFromAddOns}
+                      />
+                    </div>
+                    <div className="mt-8">
+                      <ProjectQuoteSummary
+                        service={draft.service}
+                        optionalAddOnIds={optionalAddOnIdsFromSelection(
+                          draft.service,
+                          draft.selectedAddOnIds,
+                        )}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                {step === 3 ? (
                   <div className="mx-auto mt-8 max-w-xl space-y-5">
                     <p className="text-center text-sm">
-                      Selected service:{' '}
                       <span className="font-semibold text-black">
                         {draft.service}
                       </span>
@@ -428,45 +412,6 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                       </span>
                     </p>
                     <ClientInfoFields draft={draft} patch={patch} />
-                  </div>
-                ) : null}
-
-                {step === 3 ? (
-                  <div className="mx-auto mt-8 max-w-2xl space-y-5">
-                    <ChoiceRow
-                      legend="When do you need the site live?"
-                      options={timelines}
-                      value={draft.timeline}
-                      onChange={(timeline) => patch({ timeline })}
-                    />
-                    <ChoiceRow
-                      legend="Do you have a domain name?"
-                      options={yesNoUnsure}
-                      value={draft.hasDomain}
-                      onChange={(hasDomain) => patch({ hasDomain })}
-                    />
-                    <ChoiceRow
-                      legend="Do you have a logo?"
-                      options={yesNoUnsure}
-                      value={draft.hasLogo}
-                      onChange={(hasLogo) => patch({ hasLogo })}
-                    />
-                    <ChoiceRow
-                      legend="How long have you been in business?"
-                      options={yearsOptions}
-                      value={draft.yearsInBusiness}
-                      onChange={(yearsInBusiness) =>
-                        patch({ yearsInBusiness })
-                      }
-                      columns={2}
-                    />
-                    <ChoiceRow
-                      legend="Do you have a website currently?"
-                      options={websiteOptions}
-                      value={draft.hasWebsite}
-                      onChange={(hasWebsite) => patch({ hasWebsite })}
-                      columns={2}
-                    />
                   </div>
                 ) : null}
 

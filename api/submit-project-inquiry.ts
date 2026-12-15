@@ -5,6 +5,76 @@ import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio'
 import { insertSubmission, upsertClientProject } from './studioDb'
 import { isStudioBackendConfigured } from './supabaseAdmin'
 
+function formatLineItems(payload: Record<string, unknown>) {
+  if (!Array.isArray(payload.quoteLineItems)) return []
+  return payload.quoteLineItems
+    .map((line) =>
+      line &&
+      typeof line === 'object' &&
+      'label' in line &&
+      'price' in line
+        ? `  · ${String((line as { label: string }).label)} — $${Number(
+            (line as { price: number }).price,
+          ).toLocaleString()}`
+        : null,
+    )
+    .filter(Boolean) as string[]
+}
+
+function inquirySummaryText(
+  payload: Record<string, unknown>,
+  savedId: string,
+  options?: { forClient?: boolean },
+) {
+  const lines = formatLineItems(payload)
+  const quoteTotal = Number(payload.quoteTotal)
+  const service = payload.service ?? '—'
+  const callWhen = [payload.callDate, payload.callTime].filter(Boolean).join(' ')
+
+  const intro = options?.forClient
+    ? [
+        'Hi — thanks for building a quote with Project Backlight.',
+        '',
+        'We received your intake and service request. I will get back to you within the next 24 hours.',
+        '',
+      ]
+    : ['New Build your quote intake', '']
+
+  return [
+    ...intro,
+    `Project ID: ${savedId || '—'}`,
+    `Service type: ${service}`,
+    `Name: ${payload.name ?? '—'}`,
+    `Email: ${payload.email ?? '—'}`,
+    `Phone: ${payload.phone ?? '—'}`,
+    payload.businessName ? `Business: ${payload.businessName}` : '',
+    payload.region ? `Region: ${payload.region}` : '',
+    Number.isFinite(quoteTotal)
+      ? `Quote estimate: $${quoteTotal.toLocaleString()}`
+      : '',
+    payload.depositDue
+      ? `Project retainer: $${Number(payload.depositDue).toLocaleString()}`
+      : '',
+    payload.estimatedTimeline
+      ? `Estimated timeline: ${payload.estimatedTimeline}`
+      : '',
+    lines.length ? 'Line items:' : '',
+    ...lines,
+    callWhen ? `Requested call: ${callWhen}` : '',
+    payload.comments ? `Notes: ${payload.comments}` : '',
+    options?.forClient
+      ? [
+          '',
+          'Save your project ID. You will use it to sign the agreement and make payments:',
+          `${publicSiteUrl()}/agreement`,
+          `${publicSiteUrl()}/payment`,
+        ].join('\n')
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requirePost(req, res)) return
   if (!isStudioBackendConfigured()) return backendUnavailable(res)
@@ -63,50 +133,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if ('id' in saved && saved.id) savedId = saved.id
     }
 
-    const lines = Array.isArray(payload.quoteLineItems)
-      ? payload.quoteLineItems
-          .map((line) =>
-            line &&
-            typeof line === 'object' &&
-            'label' in line &&
-            'price' in line
-              ? `${String((line as { label: string }).label)} ($${Number((line as { price: number }).price)})`
-              : null,
-          )
-          .filter(Boolean)
-      : []
+    const summaryForStudio = inquirySummaryText(payload, savedId)
+    const summaryForClient = inquirySummaryText(payload, savedId, {
+      forClient: true,
+    })
 
     await notifyStudio({
-      subject: `Project inquiry — ${payload.service ?? 'site'} — $${quoteTotal || '?'}`,
-      text: [
-        `New Start a project inquiry`,
-        `Project ID: ${savedId || '—'}`,
-        `Name: ${payload.name ?? '—'}`,
-        `Email: ${email}`,
-        `Phone: ${payload.phone ?? '—'}`,
-        `Service: ${payload.service ?? '—'}`,
-        `Quote: $${quoteTotal}`,
-        `Project retainer: $${payload.depositDue ?? '—'}`,
-        `Timeline: ${payload.estimatedTimeline ?? '—'}`,
-        lines.length ? `Line items: ${lines.join('; ')}` : '',
-        `Call: ${payload.callDate ?? '—'} ${payload.callTime ?? ''}`,
-      ]
-        .filter(Boolean)
-        .join('\n'),
+      subject: `Quote intake — ${payload.service ?? 'site'} — $${quoteTotal || '?'}`,
+      text: summaryForStudio,
     })
 
     if (email && savedId) {
-      const site = publicSiteUrl()
       await sendClientEmail(email, {
-        subject: `Your project ID — ${savedId}`,
-        text: [
-          `Your Project Backlight project ID is ${savedId}.`,
-          '',
-          'Save this ID. It is how you open your project to sign the agreement and make a payment. It does not show anyone else’s records.',
-          '',
-          `Sign the agreement: ${site}/agreement`,
-          `Make a payment: ${site}/payment`,
-        ].join('\n'),
+        subject: `We received your quote request — ${savedId}`,
+        text: summaryForClient,
       })
     }
 

@@ -374,7 +374,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
             strokeWidth={1.6}
             aria-hidden
           />
-          Start a project
+          Build your quote
         </button>
         </div>
       </div>

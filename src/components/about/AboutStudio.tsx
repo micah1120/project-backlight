@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+import { useStartProject } from '@/components/layout/StartProject'
 import { siteConfig } from '@/config/site'
 import { useScrollSpyFade } from '@/hooks/useScrollSpyFade'
 
@@ -183,6 +184,7 @@ export function AboutPillarsSection() {
 }
 
 export function AboutFounderSection() {
+  const { openProject } = useStartProject()
   const ref = useScrollSpyFade<HTMLElement>()
 
   return (
@@ -207,11 +209,15 @@ export function AboutFounderSection() {
             direct line to the person building it.
           </p>
           <p className="mt-4 text-base leading-8 text-[#444]">
-            Ready to see what I build? Browse{' '}
-            <Link to="/services" className="text-black underline underline-offset-4">
-              services
-            </Link>{' '}
-            or{' '}
+            Ready to see what I build?{' '}
+            <button
+              type="button"
+              onClick={() => openProject()}
+              className="cursor-pointer text-black underline underline-offset-4"
+            >
+              Build your quote
+            </button>{' '}
+            or browse{' '}
             <Link to="/portfolio" className="text-black underline underline-offset-4">
               client work
             </Link>

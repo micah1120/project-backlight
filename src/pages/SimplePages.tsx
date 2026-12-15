@@ -75,10 +75,10 @@ export function TermsPage() {
           remotely when a project is a good fit.
         </p>
         <p>
-          Services are grouped into packages on this site (presence, connected,
-          and operations tiers). Each package lists typical features for a
-          business type. Optional add-ons, integrations, or work beyond that
-          package are quoted separately before they begin.
+          Packages are grouped by business type (presence, connected, and
+          operations tiers) in the Build your quote flow. Optional add-ons,
+          integrations, or work beyond that package are quoted separately before
+          they begin.
         </p>
         <p>
           The community program (discounted or no-cost sites for qualifying
@@ -257,7 +257,7 @@ export function PolicyPage() {
             form or email
           </li>
           <li>
-            Project information through Start a project, schedule-a-call, quiz,
+            Project information through Build your quote, schedule-a-call, quiz,
             and community inquiry flows
           </li>
           <li>
