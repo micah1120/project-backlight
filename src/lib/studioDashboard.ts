@@ -39,7 +39,17 @@ export async function fetchStudioDashboard(
     throw new Error('SESSION_EXPIRED')
   }
   if (!response.ok) {
-    throw new Error('Could not load dashboard')
+    let detail = ''
+    try {
+      const body = (await response.json()) as { error?: string }
+      if (body?.error) detail = body.error
+    } catch {
+      /* ignore */
+    }
+    if (response.status === 503 && detail) {
+      throw new Error(`STUDIO_BACKEND: ${detail}`)
+    }
+    throw new Error(detail ? `Could not load dashboard (${detail})` : 'Could not load dashboard')
   }
   return (await response.json()) as StudioDashboardData
 }

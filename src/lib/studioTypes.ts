@@ -1,4 +1,5 @@
 import type { QuoteLineItem } from '@/data/projectPricing'
+import type { PipelineStage } from '@/lib/studioPipeline'
 
 export type StudioSignedAgreement = {
   signedAt: string
@@ -48,6 +49,8 @@ export type StudioClientDetail = {
   signedAgreement?: StudioSignedAgreement
   milestone: string
   milestoneLabel: string
+  pipelineStage?: PipelineStage | null
+  clientDashboardNa?: boolean
   liveSiteUrl?: string
   updatedAt?: string
   submissions: StudioSubmissionSummary[]

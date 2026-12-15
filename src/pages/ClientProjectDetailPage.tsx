@@ -17,6 +17,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { ReceiptView } from '@/components/receipt/ReceiptView'
+import { DeleteProjectDialog } from '@/components/dashboard/DeleteProjectDialog'
+import { ProjectPipelineBar } from '@/components/dashboard/ProjectPipelineBar'
 import {
   formatStudioUsd,
   studioCardClass,
@@ -39,6 +41,12 @@ import {
   fetchStudioClient,
   updateStudioClient,
 } from '@/lib/studioClient'
+import {
+  displayPipelineStage,
+  parsePipelineStage,
+  type PipelineStage,
+} from '@/lib/studioPipeline'
+import type { StudioClientDetail } from '@/lib/studioTypes'
 import { cn } from '@/lib/utils'
 
 export function ClientProjectDetailPage() {
@@ -49,6 +57,7 @@ export function ClientProjectDetailPage() {
   const token = session?.access_token ?? ''
 
   const [editing, setEditing] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [previewReceipt, setPreviewReceipt] = useState<ReceiptData | null>(null)
 
   const { data, isLoading, error } = useQuery({
@@ -72,9 +81,24 @@ export function ClientProjectDetailPage() {
     return agreementReceiptFromStoredProject(data)
   }, [data])
 
+  const clientDashboardNa = data?.clientDashboardNa ?? false
+
+  const pipelineStage = useMemo(() => {
+    if (!data) return 'client_intake' as PipelineStage
+    return displayPipelineStage({
+      quoteTotal: data.quoteTotal,
+      amountPaid: data.amountPaid,
+      depositDue: data.depositDue,
+      signedAgreement: data.signedAgreement,
+      pipelineStageStored: parsePipelineStage(data.pipelineStage) ?? null,
+      clientDashboardNa,
+    })
+  }, [data, clientDashboardNa])
+
   const deleteMutation = useMutation({
     mutationFn: () => deleteStudioClient(token, projectId),
     onSuccess: () => {
+      setDeleteOpen(false)
       toast.success('Project removed')
       void queryClient.invalidateQueries({ queryKey: ['studio-dashboard'] })
       void queryClient.invalidateQueries({ queryKey: ['client-book'] })
@@ -95,6 +119,61 @@ export function ClientProjectDetailPage() {
       toast.success('Saved')
     },
     onError: () => toast.error('Could not save changes'),
+  })
+
+  const pipelineMutation = useMutation({
+    mutationFn: (patch: {
+      pipelineStage?: PipelineStage | null
+      clientDashboardNa?: boolean
+    }) =>
+      updateStudioClient(token, projectId, {
+        pipelineStage: patch.pipelineStage,
+        clientDashboardNa: patch.clientDashboardNa,
+      }),
+    onMutate: async (patch) => {
+      await queryClient.cancelQueries({ queryKey: ['studio-client', projectId] })
+      const previous = queryClient.getQueryData<StudioClientDetail>([
+        'studio-client',
+        projectId,
+      ])
+      if (previous) {
+        queryClient.setQueryData<StudioClientDetail>(
+          ['studio-client', projectId],
+          {
+            ...previous,
+            pipelineStage:
+              patch.pipelineStage !== undefined
+                ? patch.pipelineStage
+                : previous.pipelineStage,
+            clientDashboardNa:
+              patch.clientDashboardNa !== undefined
+                ? patch.clientDashboardNa
+                : previous.clientDashboardNa,
+          },
+        )
+      }
+      return { previous }
+    },
+    onSuccess: (project, patch) => {
+      queryClient.setQueryData<StudioClientDetail>(['studio-client', projectId], {
+        ...project,
+        pipelineStage:
+          parsePipelineStage(project.pipelineStage) ??
+          patch.pipelineStage ??
+          project.pipelineStage,
+        clientDashboardNa:
+          patch.clientDashboardNa ?? project.clientDashboardNa ?? false,
+      })
+      void queryClient.invalidateQueries({ queryKey: ['studio-dashboard'] })
+    },
+    onError: (_err, _patch, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['studio-client', projectId], context.previous)
+      }
+      toast.error(
+        'Could not save milestone. Use npm run dev:api locally, or deploy the latest API to production.',
+      )
+    },
   })
 
   if (isLoading || !data) {
@@ -164,21 +243,23 @@ export function ClientProjectDetailPage() {
             variant="outline"
             className="rounded-full text-red-800 hover:text-red-900"
             disabled={deleteMutation.isPending}
-            onClick={() => {
-              if (
-                window.confirm(
-                  `Delete ${data.projectTitle} (${data.id})? This cannot be undone.`,
-                )
-              ) {
-                deleteMutation.mutate()
-              }
-            }}
+            onClick={() => setDeleteOpen(true)}
           >
             <Trash2 className="size-4" aria-hidden />
             Delete
           </Button>
         </div>
       </header>
+
+      <ProjectPipelineBar
+        stage={pipelineStage}
+        clientDashboardNa={clientDashboardNa}
+        saving={pipelineMutation.isPending}
+        onStageChange={(stage) => pipelineMutation.mutate({ pipelineStage: stage })}
+        onClientDashboardNaChange={(na) =>
+          pipelineMutation.mutate({ clientDashboardNa: na })
+        }
+      />
 
       {editing ? (
         <EditProjectForm
@@ -353,6 +434,15 @@ export function ClientProjectDetailPage() {
           </div>
         </div>
       ) : null}
+
+      <DeleteProjectDialog
+        open={deleteOpen}
+        projectId={data.id}
+        projectTitle={data.projectTitle}
+        deleting={deleteMutation.isPending}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={() => deleteMutation.mutate()}
+      />
     </DetailShell>
   )
 }

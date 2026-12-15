@@ -36,6 +36,8 @@ export type ClientProjectRow = {
   amount_paid: number | null
   signed_agreement: unknown
   live_site_url?: string | null
+  pipeline_stage?: string | null
+  client_dashboard_na?: boolean | null
   updated_at: string
 }
 
@@ -483,6 +485,8 @@ export async function updateClientProject(
     quoteLineItems?: unknown[]
     amountPaid?: number
     liveSiteUrl?: string | null
+    pipelineStage?: string | null
+    clientDashboardNa?: boolean
   },
 ) {
   const supabase = getSupabaseAdmin()
@@ -518,6 +522,12 @@ export async function updateClientProject(
   if (input.amountPaid !== undefined) row.amount_paid = input.amountPaid
   if (input.liveSiteUrl !== undefined) {
     row.live_site_url = input.liveSiteUrl?.trim() || null
+  }
+  if (input.pipelineStage !== undefined) {
+    row.pipeline_stage = input.pipelineStage
+  }
+  if (input.clientDashboardNa !== undefined) {
+    row.client_dashboard_na = input.clientDashboardNa
   }
 
   const { error } = await supabase
@@ -700,6 +710,8 @@ export function rowToClientProject(row: ClientProjectRow) {
       row.amount_paid != null ? Number(row.amount_paid) : 0,
     signedAgreement: signedAgreementFromRow(row.signed_agreement),
     liveSiteUrl: row.live_site_url?.trim() || undefined,
+    pipelineStage: row.pipeline_stage ?? null,
+    clientDashboardNa: Boolean(row.client_dashboard_na),
     updatedAt: row.updated_at?.slice(0, 10),
   }
 }

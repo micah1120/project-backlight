@@ -128,7 +128,10 @@ export function DashboardPage() {
       {isLoading ? (
         <p className="mt-8 text-sm text-[#666]">Loading clients…</p>
       ) : isError && !(error instanceof Error && error.message === 'SESSION_EXPIRED') ? (
-        <InputError onRetry={() => void refetch()} />
+        <InputError
+          message={error instanceof Error ? error.message : undefined}
+          onRetry={() => void refetch()}
+        />
       ) : (
         <ul className="mt-8 grid gap-5 sm:grid-cols-2">
           {(data?.clients ?? []).map((client) => (
@@ -207,10 +210,39 @@ export function DashboardPage() {
   )
 }
 
-function InputError({ onRetry }: { onRetry: () => void }) {
+function InputError({
+  message,
+  onRetry,
+}: {
+  message?: string
+  onRetry: () => void
+}) {
+  const backendHint =
+    message?.startsWith('STUDIO_BACKEND:') ?? false
+  const detail = backendHint
+    ? message!.replace(/^STUDIO_BACKEND:\s*/, '')
+    : message
+
   return (
     <div className={cn(studioCardClass, 'mt-8')}>
-      <p className="text-sm text-red-800">Could not load dashboard data.</p>
+      <p className="text-sm text-red-800">
+        {backendHint
+          ? 'Local API is missing studio database config.'
+          : 'Could not load dashboard data.'}
+      </p>
+      {detail && detail !== 'Could not load dashboard' ? (
+        <p className="mt-2 text-sm text-[#666]">{detail}</p>
+      ) : null}
+      {backendHint ? (
+        <p className="mt-2 text-xs leading-relaxed text-[#666]">
+          For <code className="text-[11px]">npm run dev:api</code>, put{' '}
+          <code className="text-[11px]">SUPABASE_URL</code> and{' '}
+          <code className="text-[11px]">SUPABASE_SERVICE_ROLE_KEY</code> in{' '}
+          <code className="text-[11px]">.env.local</code>, then restart. Or run{' '}
+          <code className="text-[11px]">npm run dev:remote-api</code> to use the
+          production API like before.
+        </p>
+      ) : null}
       <button
         type="button"
         onClick={onRetry}

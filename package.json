@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "vercel dev",
+    "dev:remote-api": "VITE_API_PROXY=https://projectbacklight.com vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",

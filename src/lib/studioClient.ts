@@ -48,6 +48,8 @@ export type StudioClientUpdateInput = {
   estimatedTimeline?: string
   amountPaid?: number
   liveSiteUrl?: string | null
+  pipelineStage?: string | null
+  clientDashboardNa?: boolean
 }
 
 export async function updateStudioClient(

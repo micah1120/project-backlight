@@ -7,6 +7,7 @@ import {
   clientMilestoneFromRow,
   milestoneLabel,
 } from './studioMilestone.js'
+import { parsePipelineStage } from './studioPipeline.js'
 import {
   deleteClientProject,
   getClientProjectById,
@@ -124,6 +125,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             : body.liveSiteUrl === null
               ? null
               : undefined,
+        pipelineStage:
+          body.pipelineStage === null
+            ? null
+            : parsePipelineStage(body.pipelineStage) ?? undefined,
+        clientDashboardNa:
+          typeof body.clientDashboardNa === 'boolean'
+            ? body.clientDashboardNa
+            : undefined,
       })
 
       const row = await getClientProjectById(id)

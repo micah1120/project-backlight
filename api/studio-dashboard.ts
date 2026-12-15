@@ -72,13 +72,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const stripeClient = getStripe()
     if (stripeClient) {
-      const balance = await stripeClient.balance.retrieve()
-      const usdAvailable = balance.available.find((b) => b.currency === 'usd')
-      const usdPending = balance.pending.find((b) => b.currency === 'usd')
-      stripe = {
-        availableUsd: (usdAvailable?.amount ?? 0) / 100,
-        pendingUsd: (usdPending?.amount ?? 0) / 100,
-        currency: 'usd',
+      try {
+        const balance = await stripeClient.balance.retrieve()
+        const usdAvailable = balance.available.find((b) => b.currency === 'usd')
+        const usdPending = balance.pending.find((b) => b.currency === 'usd')
+        stripe = {
+          availableUsd: (usdAvailable?.amount ?? 0) / 100,
+          pendingUsd: (usdPending?.amount ?? 0) / 100,
+          currency: 'usd',
+        }
+      } catch (stripeError) {
+        console.warn('[api] studio-dashboard Stripe balance skipped', stripeError)
       }
     }
 
