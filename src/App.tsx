@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { InlineCmsChrome } from '@/lib/inline-cms'
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { SiteLayout } from '@/components/layout/SiteLayout'
@@ -34,6 +35,7 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
+        <InlineCmsChrome />
         <Routes>
           <Route path="portal" element={<CmsPortalPage />} />
           <Route element={<SiteLayout />}>

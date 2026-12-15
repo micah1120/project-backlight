@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider } from '@/contexts/AuthContext'
-import { InlineCmsChrome, InlineCmsProvider } from '@/lib/inline-cms'
+import { InlineCmsProvider } from '@/lib/inline-cms'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -30,7 +30,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
               config={{ storageBucket: 'site-media', loginPath: '/portal' }}
             >
               {children}
-              <InlineCmsChrome />
             </InlineCmsProvider>
           ) : (
             children
