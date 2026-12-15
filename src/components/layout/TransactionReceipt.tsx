@@ -15,6 +15,7 @@ import { ReceiptView } from '@/components/receipt/ReceiptView'
 import { toast } from 'sonner'
 import {
   downloadReceiptPdf,
+  openReceiptDocument,
   printReceiptHtml,
   type ReceiptAction,
   type ReceiptData,
@@ -100,7 +101,7 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 mb-8 flex w-full max-w-lg flex-col rounded-2xl bg-white px-5 py-7 shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:px-8 sm:py-9"
+                className="relative z-10 mb-8 flex w-full max-w-3xl flex-col rounded-2xl bg-white px-5 py-7 shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:px-8 sm:py-9"
               >
                 <button
                   type="button"
@@ -125,15 +126,30 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                       : 'Agreement signed'}
                 </h2>
                 <p className="mt-2 text-center text-sm leading-7 text-[#666]">
-                  View, print, or download a PDF for your records. Database and
-                  email delivery will connect soon.
+                  Scroll to read the full work order. Open in a new tab, print,
+                  or download a PDF for your records.
                 </p>
 
-                <div className="mt-6">
+                <div className="mt-6 max-h-[min(58vh,520px)] overflow-y-auto rounded-xl border border-[#eee] bg-[#ececec] p-3 sm:p-4">
                   <ReceiptView data={data} id="studio-receipt" />
                 </div>
 
                 <div className="mt-6 flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const opened = openReceiptDocument(data)
+                      if (!opened) {
+                        toast.error(
+                          'Allow pop-ups to open the full work order.',
+                        )
+                      }
+                    }}
+                    className={actionClass('secondary')}
+                  >
+                    <Download className="size-4" aria-hidden />
+                    Open full document
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -151,7 +167,23 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                   </button>
                   <button
                     type="button"
-                    onClick={() => downloadReceiptPdf(data)}
+                    onClick={() => {
+                      void (async () => {
+                        const result = await downloadReceiptPdf(data)
+                        if (result.ok) {
+                          toast.success('PDF downloaded')
+                          return
+                        }
+                        if (result.reason === 'opened_tab') {
+                          toast.message('Opened in a new tab', {
+                            description:
+                              'Use Print → Save as PDF if download did not start.',
+                          })
+                          return
+                        }
+                        toast.error('Could not create PDF. Try Open or Print.')
+                      })()
+                    }}
                     className={actionClass('secondary')}
                   >
                     <Download className="size-4" aria-hidden />

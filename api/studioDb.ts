@@ -1,4 +1,4 @@
-import { createClientProjectId } from '../src/lib/clientProjectId'
+import { createClientProjectId } from './clientProjectId'
 import { getSupabaseAdmin } from './supabaseAdmin'
 
 /** Stored on client_projects.signed_agreement — kept local so API handlers don't import frontend @/ modules. */

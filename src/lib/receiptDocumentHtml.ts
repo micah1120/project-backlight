@@ -9,9 +9,9 @@ import { studioContact } from '../data/studio'
 import { siteConfig } from '../config/site'
 import {
   brandWordmarkHtml,
-  logoMarkSvg,
   receiptAccent,
   receiptBorder,
+  receiptLogoUrl,
   receiptMuted,
   receiptSurface,
 } from './receiptBrand'
@@ -194,7 +194,7 @@ function totalsHtml(data: ReceiptData) {
 
 export function buildReceiptDocumentInnerHtml(
   data: ReceiptData,
-  options?: { invertedHeader?: boolean },
+  options?: { invertedHeader?: boolean; siteUrl?: string },
 ) {
   const title = receiptDocumentTitle(data)
   const kindLabel = receiptDocumentKindLabel(data)
@@ -233,7 +233,8 @@ export function buildReceiptDocumentInnerHtml(
     : ''
 
   const headerBg = options?.invertedHeader !== false ? receiptAccent : '#fff'
-  const wordmark = brandWordmarkHtml(true)
+  const logoUrl = receiptLogoUrl(options?.siteUrl)
+  const wordmark = brandWordmarkHtml(true, logoUrl)
 
   return `<div class="pb-receipt-doc" style="font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111;max-width:720px;margin:0 auto;background:#fff;border:1px solid ${receiptBorder};border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.06);">
   <div style="background:${headerBg};color:#fafafa;padding:22px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;">
@@ -301,8 +302,12 @@ export function renderReceiptPrintDocument(data: ReceiptData) {
 </html>`
 }
 
-export function renderReceiptEmailHtml(data: ReceiptData, intro?: string) {
-  const inner = buildReceiptDocumentInnerHtml(data)
+export function renderReceiptEmailHtml(
+  data: ReceiptData,
+  intro?: string,
+  siteUrl?: string,
+) {
+  const inner = buildReceiptDocumentInnerHtml(data, { siteUrl })
   const lead = intro
     ? `<p style="font-family:system-ui,sans-serif;font-size:14px;line-height:1.6;color:#333;max-width:640px;margin:0 auto 16px;">${escapeHtml(intro)}</p>`
     : ''
@@ -316,4 +321,4 @@ ${inner}
 </html>`
 }
 
-export { escapeHtml, money, logoMarkSvg }
+export { escapeHtml, money }

@@ -17,30 +17,65 @@ export {
 } from './receiptTypes'
 export type { ReceiptAction } from './receiptTypes'
 
-export function downloadReceiptPdf(data: ReceiptData) {
-  void downloadReceiptPdfAsync(data)
+function slugForReceipt(data: ReceiptData) {
+  return data.projectTitle.replace(/[^\w]+/g, '-').slice(0, 40)
 }
 
-async function downloadReceiptPdfAsync(data: ReceiptData) {
-  const wrapper = document.createElement('div')
-  wrapper.style.position = 'fixed'
-  wrapper.style.left = '-12000px'
-  wrapper.style.top = '0'
-  wrapper.style.width = '720px'
-  wrapper.style.background = '#fff'
-  wrapper.innerHTML = buildReceiptDocumentInnerHtml(data)
-  document.body.appendChild(wrapper)
+/** Full work order in a new tab — view, print, or Save as PDF from the browser. */
+export function openReceiptDocument(data: ReceiptData) {
+  const win = window.open('', '_blank', 'noopener,noreferrer')
+  if (!win) return false
 
-  const target = wrapper.querySelector('.pb-receipt-doc') as HTMLElement | null
+  win.document.open()
+  win.document.write(renderReceiptPrintDocument(data))
+  win.document.close()
+  win.focus()
+  return true
+}
+
+export async function downloadReceiptPdf(data: ReceiptData) {
+  const slug = slugForReceipt(data)
+  const filename = `${data.receiptId}-${slug}.pdf`
+
+  const fromDom = document.querySelector(
+    '#studio-receipt .pb-receipt-doc',
+  ) as HTMLElement | null
+
+  const wrapper = document.createElement('div')
+  let removeWrapper = false
+  let target = fromDom
+
+  if (!target) {
+    removeWrapper = true
+    wrapper.style.position = 'fixed'
+    wrapper.style.left = '0'
+    wrapper.style.top = '0'
+    wrapper.style.width = '720px'
+    wrapper.style.zIndex = '-1'
+    wrapper.style.opacity = '0'
+    wrapper.style.pointerEvents = 'none'
+    wrapper.style.background = '#fff'
+    wrapper.innerHTML = buildReceiptDocumentInnerHtml(data)
+    document.body.appendChild(wrapper)
+    target = wrapper.querySelector('.pb-receipt-doc') as HTMLElement
+  }
 
   try {
     const { default: html2canvas } = await import('html2canvas')
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
+
     const canvas = await html2canvas(target ?? wrapper, {
-      scale: 2,
+      scale: 1.75,
       useCORS: true,
+      allowTaint: true,
       backgroundColor: '#ffffff',
+      logging: false,
+      width: 720,
+      windowWidth: 720,
+      scrollY: 0,
     })
-    const img = canvas.toDataURL('image/png')
+
+    const img = canvas.toDataURL('image/jpeg', 0.92)
     const doc = new jsPDF({ unit: 'mm', format: 'letter' })
     const pageWidth = doc.internal.pageSize.getWidth()
     const pageHeight = doc.internal.pageSize.getHeight()
@@ -50,25 +85,25 @@ async function downloadReceiptPdfAsync(data: ReceiptData) {
     let heightLeft = imgHeight
     let position = margin
 
-    doc.addImage(img, 'PNG', margin, position, imgWidth, imgHeight)
+    doc.addImage(img, 'JPEG', margin, position, imgWidth, imgHeight)
     heightLeft -= pageHeight - margin * 2
 
     while (heightLeft > 0) {
       position = margin - (imgHeight - heightLeft)
       doc.addPage()
-      doc.addImage(img, 'PNG', margin, position, imgWidth, imgHeight)
+      doc.addImage(img, 'JPEG', margin, position, imgWidth, imgHeight)
       heightLeft -= pageHeight - margin * 2
     }
 
-    const slug = data.projectTitle.replace(/[^\w]+/g, '-').slice(0, 40)
-    doc.save(`${data.receiptId}-${slug}.pdf`)
+    doc.save(filename)
+    return { ok: true as const }
   } catch {
-    const doc = new jsPDF({ unit: 'mm', format: 'letter' })
-    doc.setFontSize(12)
-    doc.text('Could not render PDF. Use Print instead.', 20, 30)
-    doc.save(`${data.receiptId}.pdf`)
+    const opened = openReceiptDocument(data)
+    return opened
+      ? ({ ok: false as const, reason: 'opened_tab' as const })
+      : ({ ok: false as const, reason: 'failed' as const })
   } finally {
-    wrapper.remove()
+    if (removeWrapper) wrapper.remove()
   }
 }
 

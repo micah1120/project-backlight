@@ -7,7 +7,6 @@ import {
 } from './agreementEmailText'
 import { agreementReceiptFromPayload } from './agreementReceiptData'
 import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio'
-import { renderReceiptEmailHtml } from '../src/lib/receiptDocumentHtml'
 import { insertSubmission, upsertClientProject } from './studioDb'
 import { isStudioBackendConfigured } from './supabaseAdmin'
 
@@ -129,14 +128,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       receiptId,
       variant,
     )
-    const studioHtml = renderReceiptEmailHtml(
-      receiptData,
-      'A client signed this agreement. Full work order attached.',
-    )
-    const clientHtml = renderReceiptEmailHtml(
-      receiptData,
-      'Thank you — this is your signed work order and agreement for your records.',
-    )
+    const site = publicSiteUrl()
+    let studioHtml: string | undefined
+    let clientHtml: string | undefined
+    try {
+      const { renderReceiptEmailHtml } = await import(
+        '../src/lib/receiptDocumentHtml'
+      )
+      studioHtml = renderReceiptEmailHtml(
+        receiptData,
+        'A client signed this agreement. Full work order attached.',
+        site,
+      )
+      clientHtml = renderReceiptEmailHtml(
+        receiptData,
+        'Thank you — this is your signed work order and agreement for your records.',
+        site,
+      )
+    } catch (error) {
+      console.error('[api] agreement receipt html', error)
+    }
 
     await notifyStudio({
       subject: `Signed agreement — ${projectTitle || email}`,
@@ -145,7 +156,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
 
     if (email) {
-      const site = publicSiteUrl()
       const paymentNote =
         variant === 'agreement_commercial' && clientProjectId
           ? [

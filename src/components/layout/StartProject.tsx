@@ -35,6 +35,7 @@ import {
 } from '@/lib/projectInquiry'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 
 const times = ['9:00 AM', '10:30 AM', '1:00 PM', '2:30 PM', '4:00 PM']
 
@@ -261,7 +262,15 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
       serviceType: draft.service,
       depositDue: quote.depositDue,
     })
-    await deliverProjectInquiry(payload)
+    const delivered = await deliverProjectInquiry(payload)
+    if (!delivered.stored) {
+      toast.error('Could not reach the studio server', {
+        description:
+          delivered.status === 503
+            ? 'Backend is not configured on this environment. Use the live site or vercel dev.'
+            : 'Your quote is saved in this browser only. Try again on projectbacklight.com.',
+      })
+    }
     setOpen(false)
     setStep(0)
     setDraft(emptyDraft)

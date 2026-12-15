@@ -42,7 +42,7 @@ export function saveProjectInquiry(data: ProjectInquirySubmission) {
 
 export async function deliverProjectInquiry(
   data: ProjectInquirySubmission,
-): Promise<{ stored: boolean }> {
+): Promise<{ stored: boolean; status?: number }> {
   saveProjectInquiry(data)
   try {
     const response = await fetch('/api/submit-project-inquiry', {
@@ -50,11 +50,13 @@ export async function deliverProjectInquiry(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     })
-    if (response.status === 503) return { stored: false }
-    if (!response.ok) throw new Error('Inquiry save failed')
+    if (response.status === 503) return { stored: false, status: 503 }
+    if (!response.ok) {
+      return { stored: false, status: response.status }
+    }
     return { stored: true }
   } catch {
-    return { stored: false }
+    return { stored: false, status: 0 }
   }
 }
 
