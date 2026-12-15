@@ -102,13 +102,16 @@ export async function upsertClientProject(input: {
   const existingById = requestedId
     ? await getClientProjectById(requestedId)
     : null
-  const existingByTitle = existingById
-    ? null
-    : await lookupClientProject(input.email, input.projectTitle)
+  // When the browser assigns a project ID, always keep it so email, lookup, and DB match.
+  const existingByTitle =
+    requestedId || existingById
+      ? null
+      : await lookupClientProject(input.email, input.projectTitle)
   const id =
-    existingById?.id ??
-    existingByTitle?.id ??
-    (requestedId || createClientProjectId())
+    requestedId ||
+    existingById?.id ||
+    existingByTitle?.id ||
+    createClientProjectId()
 
   const row: Record<string, unknown> = {
     id,

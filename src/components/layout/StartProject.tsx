@@ -270,6 +270,18 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
             ? 'Backend is not configured on this environment. Use the live site or vercel dev.'
             : 'Your quote is saved in this browser only. Try again on projectbacklight.com.',
       })
+    } else if (delivered.projectId && delivered.projectId !== clientProjectId) {
+      rememberClientProject({
+        id: delivered.projectId,
+        email: draft.email.trim(),
+        projectTitle,
+        quoteTotal: quote.total,
+        name: draft.name.trim(),
+        phone: draft.phone.trim(),
+        businessName: draft.businessName.trim() || undefined,
+        serviceType: draft.service,
+        depositDue: quote.depositDue,
+      })
     }
     setOpen(false)
     setStep(0)

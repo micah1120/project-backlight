@@ -7,6 +7,7 @@ export type {
   AgreementReceiptData,
   CommunityAgreementReceiptData,
   PaymentReceiptData,
+  QuoteIntakeReceiptData,
   ReceiptData,
 } from './receiptTypes'
 export {

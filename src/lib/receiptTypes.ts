@@ -39,6 +39,26 @@ export type AgreementReceiptData = {
   signatureDataUrl?: string
 }
 
+export type QuoteIntakeReceiptData = {
+  kind: 'quote-intake'
+  receiptId: string
+  issuedAt: string
+  projectId: string
+  name: string
+  phone: string
+  email: string
+  businessName: string
+  serviceType: string
+  projectTitle: string
+  quoteTotal: number
+  setupFee: number
+  estimatedTimeline?: string
+  quoteLineItems?: QuoteLineItem[]
+  depositDue: number
+  callWhen?: string
+  comments?: string
+}
+
 export type CommunityAgreementReceiptData = {
   kind: 'community-agreement'
   receiptId: string
@@ -56,6 +76,7 @@ export type ReceiptData =
   | PaymentReceiptData
   | AgreementReceiptData
   | CommunityAgreementReceiptData
+  | QuoteIntakeReceiptData
 
 export function createReceiptId(kind: ReceiptData['kind']) {
   const stamp = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)
@@ -79,6 +100,7 @@ export function formatReceiptDate(iso: string) {
 export function receiptDocumentTitle(data: ReceiptData) {
   if (data.kind === 'payment') return 'Payment receipt'
   if (data.kind === 'community-agreement') return 'Community work order'
+  if (data.kind === 'quote-intake') return 'Quote work order'
   return 'Signed work order & agreement'
 }
 
@@ -90,5 +112,6 @@ export type ReceiptAction = {
 export function receiptDocumentKindLabel(data: ReceiptData) {
   if (data.kind === 'payment') return 'Payment'
   if (data.kind === 'community-agreement') return 'Community agreement'
+  if (data.kind === 'quote-intake') return 'Quote intake'
   return 'Commercial agreement'
 }

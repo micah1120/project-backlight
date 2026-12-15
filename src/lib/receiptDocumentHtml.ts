@@ -136,6 +136,18 @@ function metaRows(data: ReceiptData) {
   } else if (data.kind === 'community-agreement') {
     rows.push({ label: 'Organization', value: data.organizationName })
     rows.push({ label: 'Signed by', value: data.signedFullName })
+  } else if (data.kind === 'quote-intake') {
+    rows.push({ label: 'Project ID', value: data.projectId })
+    if (data.businessName) {
+      rows.push({ label: 'Business', value: data.businessName })
+    }
+    rows.push({ label: 'Service type', value: data.serviceType })
+    if (data.estimatedTimeline) {
+      rows.push({ label: 'Timeline', value: data.estimatedTimeline })
+    }
+    if (data.callWhen) {
+      rows.push({ label: 'Requested call', value: data.callWhen })
+    }
   }
 
   return rows
@@ -150,7 +162,10 @@ function lineItemsHtml(data: ReceiptData) {
     </tr>`
   }
 
-  if (data.kind === 'agreement' && data.quoteLineItems?.length) {
+  if (
+    (data.kind === 'agreement' || data.kind === 'quote-intake') &&
+    data.quoteLineItems?.length
+  ) {
     return data.quoteLineItems
       .map(
         (line) => `<tr>
@@ -167,6 +182,14 @@ function lineItemsHtml(data: ReceiptData) {
       <td style="padding:12px 14px;border-bottom:1px solid ${receiptBorder};font-size:13px;">Community website program</td>
       <td style="padding:12px 14px;border-bottom:1px solid ${receiptBorder};font-size:13px;color:${receiptMuted};">3–5 pages · CMS · launch</td>
       <td style="padding:12px 14px;border-bottom:1px solid ${receiptBorder};font-size:13px;text-align:right;">$0.00</td>
+    </tr>`
+  }
+
+  if (data.kind === 'quote-intake') {
+    return `<tr>
+      <td style="padding:12px 14px;border-bottom:1px solid ${receiptBorder};font-size:13px;">${escapeHtml(data.serviceType || 'Project package')}</td>
+      <td style="padding:12px 14px;border-bottom:1px solid ${receiptBorder};font-size:13px;color:${receiptMuted};">Build your quote estimate</td>
+      <td style="padding:12px 14px;border-bottom:1px solid ${receiptBorder};font-size:13px;text-align:right;">${money(data.quoteTotal)}</td>
     </tr>`
   }
 
@@ -187,6 +210,15 @@ function totalsHtml(data: ReceiptData) {
       `<tr><td colspan="2" style="padding:8px 14px;font-size:13px;color:${receiptMuted};">Project total</td><td style="padding:8px 14px;text-align:right;font-weight:600;">${money(data.quoteTotal)}</td></tr>`,
       `<tr><td colspan="2" style="padding:8px 14px;font-size:13px;color:${receiptMuted};">Project retainer (50%)</td><td style="padding:8px 14px;text-align:right;">${money(data.depositDue)}</td></tr>`,
       `<tr><td colspan="2" style="padding:8px 14px;font-size:13px;color:${receiptMuted};">Balance at handover (50%)</td><td style="padding:8px 14px;text-align:right;">${money(data.milestoneFinal)}</td></tr>`,
+    ].join('')
+  }
+  if (data.kind === 'quote-intake') {
+    return [
+      `<tr><td colspan="2" style="padding:8px 14px;font-size:13px;color:${receiptMuted};">Project estimate</td><td style="padding:8px 14px;text-align:right;font-weight:600;">${money(data.quoteTotal)}</td></tr>`,
+      data.setupFee > 0
+        ? `<tr><td colspan="2" style="padding:8px 14px;font-size:13px;color:${receiptMuted};">Setup fee (in estimate)</td><td style="padding:8px 14px;text-align:right;">${money(data.setupFee)}</td></tr>`
+        : '',
+      `<tr><td colspan="2" style="padding:8px 14px;font-size:13px;color:${receiptMuted};">Project retainer (50%)</td><td style="padding:8px 14px;text-align:right;">${money(data.depositDue)}</td></tr>`,
     ].join('')
   }
   return ''
@@ -279,7 +311,11 @@ export function buildReceiptDocumentInnerHtml(
   ${agreementBlock}
   ${signature}
   <div style="padding-top:16px;margin-top:16px;border-top:1px solid ${receiptBorder};font-size:11px;line-height:1.5;color:${receiptMuted};">
-    Keep this work order for your records. Terms above were presented in full before signing.
+    ${
+      data.kind === 'quote-intake'
+        ? 'Save or print this email as your quote work order. Use your Project ID on the site to sign the agreement or pay the retainer.'
+        : 'Keep this work order for your records. Terms above were presented in full before signing.'
+    }
   </div>
   </div>
 </div>`

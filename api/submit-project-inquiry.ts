@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 import { backendUnavailable, requirePost } from './http.js'
+import { quoteIntakeReceiptFromPayload } from './inquiryReceiptData.js'
 import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio.js'
 import { insertSubmission, upsertClientProject } from './studioDb.js'
 import { isStudioBackendConfigured } from './supabaseAdmin.js'
@@ -105,12 +106,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       quoteTotal: Number.isFinite(quoteTotal) ? quoteTotal : undefined,
     })
 
-    let savedId = clientProjectId
-    if (email && projectTitle) {
+    let savedId = ''
+    const titleForRow = projectTitle || 'Project quote'
+    if (email) {
       const saved = await upsertClientProject({
         id: clientProjectId || undefined,
         email,
-        projectTitle,
+        projectTitle: titleForRow,
         quoteTotal: Number.isFinite(quoteTotal) ? quoteTotal : 0,
         name: typeof payload.name === 'string' ? payload.name : undefined,
         phone: typeof payload.phone === 'string' ? payload.phone : undefined,
@@ -130,7 +132,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ? payload.quoteLineItems
           : [],
       })
-      if ('id' in saved && saved.id) savedId = saved.id
+      if (!('id' in saved) || !saved.id) {
+        throw new Error('Could not save client project record')
+      }
+      savedId = saved.id
     }
 
     const summaryForStudio = inquirySummaryText(payload, savedId)
@@ -147,13 +152,36 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
 
     if (email && savedId) {
+      const site = publicSiteUrl()
+      let clientHtml: string | undefined
+      try {
+        const { renderReceiptEmailHtml } = await import(
+          '../src/lib/receiptDocumentHtml.js'
+        )
+        const receiptData = quoteIntakeReceiptFromPayload(payload, savedId)
+        receiptData.projectTitle = titleForRow
+        clientHtml = renderReceiptEmailHtml(
+          receiptData,
+          'Thanks for building a quote with Project Backlight. Below is your quote work order — you can print this email or save it as a PDF from your mail app.',
+          site,
+        )
+      } catch (error) {
+        console.error('[api] quote receipt html', error)
+      }
+
       await sendClientEmail(email, {
-        subject: `We received your quote request — ${savedId}`,
-        text: summaryForClient,
+        subject: `Your quote work order — ${savedId}`,
+        text: [
+          summaryForClient,
+          '',
+          'Your quote work order is included in the HTML version of this email. Print or save as PDF from your mail app.',
+          `Look up this project: ${site}/payment`,
+        ].join('\n'),
+        html: clientHtml,
       })
     }
 
-    return res.status(200).json({ ok: true, stored: true })
+    return res.status(200).json({ ok: true, stored: true, projectId: savedId })
   } catch (error) {
     console.error('[api] submit-project-inquiry', error)
     return res.status(500).json({ error: 'Could not save inquiry' })
