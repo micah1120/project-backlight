@@ -1,5 +1,5 @@
 import { DEPOSIT_PERCENT } from '../src/data/projectPricing.js'
-import type { ClientProjectRow } from './studioDb.js'
+import { rowHasSignedAgreement, type ClientProjectRow } from './studioDb.js'
 
 export type StudioClientMilestone =
   | 'quote'
@@ -33,7 +33,7 @@ export function clientMilestoneFromRow(row: ClientProjectRow): StudioClientMiles
     row.deposit_due != null
       ? Number(row.deposit_due)
       : Math.round(quoteTotal * DEPOSIT_PERCENT * 100) / 100
-  const signed = row.signed_agreement != null
+  const signed = rowHasSignedAgreement(row)
 
   if (quoteTotal > 0 && paid >= quoteTotal - 0.01) return 'paid_in_full'
   if (!signed) {

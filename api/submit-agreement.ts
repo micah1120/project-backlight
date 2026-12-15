@@ -4,10 +4,16 @@ import { backendUnavailable, requirePost } from './http.js'
 import {
   commercialAgreementEmailBody,
   communityAgreementEmailBody,
+  retainerPayCtaHtml,
+  retainerPayCtaPlainText,
 } from './agreementEmailText.js'
 import { agreementReceiptFromPayload } from './agreementReceiptData.js'
 import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio.js'
-import { insertSubmission, upsertClientProject } from './studioDb.js'
+import {
+  getClientProjectById,
+  insertSubmission,
+  upsertClientProject,
+} from './studioDb.js'
 import { isStudioBackendConfigured } from './supabaseAdmin.js'
 import { renderReceiptEmailHtml } from '../src/lib/receiptDocumentHtml.js'
 import { receiptPdfBase64, receiptPdfFilename } from './receiptPdf.js'
@@ -132,6 +138,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       variant,
     )
     const site = publicSiteUrl()
+
+    let retainerDueNow = 0
+    if (
+      variant === 'agreement_commercial' &&
+      clientProjectId &&
+      Number.isFinite(quoteTotal)
+    ) {
+      const row = await getClientProjectById(clientProjectId)
+      const paid = row?.amount_paid != null ? Number(row.amount_paid) : 0
+      const deposit =
+        row?.deposit_due != null
+          ? Number(row.deposit_due)
+          : Math.round(quoteTotal * RETAINER_PERCENT * 100) / 100
+      if (deposit > 0 && paid < deposit - 0.01) {
+        retainerDueNow = Math.round((deposit - paid) * 100) / 100
+      }
+    }
+
+    const clientRetainerCta =
+      retainerDueNow > 0 && clientProjectId
+        ? retainerPayCtaHtml(site, clientProjectId, retainerDueNow)
+        : ''
+
     let studioHtml: string | undefined
     let clientHtml: string | undefined
     try {
@@ -144,6 +173,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         receiptData,
         'Thank you — this is your signed work order and agreement for your records.',
         site,
+        clientRetainerCta,
       )
     } catch (error) {
       console.error('[api] agreement receipt html', error)
@@ -166,12 +196,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (email) {
       const paymentNote =
-        variant === 'agreement_commercial' && clientProjectId
-          ? [
-              '',
-              `Pay the project retainer when you are ready: ${site}/payment`,
-              `Project ID: ${clientProjectId}`,
-            ].join('\n')
+        retainerDueNow > 0 && clientProjectId
+          ? retainerPayCtaPlainText(site, clientProjectId, retainerDueNow)
           : ''
       await sendClientEmail(email, {
         subject: `Your signed agreement — ${projectTitle || receiptId}`,

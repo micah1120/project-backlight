@@ -120,3 +120,54 @@ export function communityAgreementEmailBody(
     signedAt: typeof payload.signedAt === 'string' ? payload.signedAt : '',
   })
 }
+
+export function retainerPaymentPageUrl(site: string, projectId: string) {
+  const base = site.replace(/\/$/, '')
+  const params = new URLSearchParams({
+    project: projectId.trim().toUpperCase(),
+    kind: 'retainer',
+  })
+  return `${base}/payment?${params.toString()}`
+}
+
+export function retainerPayCtaHtml(
+  site: string,
+  projectId: string,
+  amountUsd: number,
+) {
+  const url = retainerPaymentPageUrl(site, projectId)
+  const amount = amountUsd.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+    minimumFractionDigits: amountUsd % 1 === 0 ? 0 : 2,
+  })
+  return `<div style="max-width:640px;margin:0 auto 20px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:20px 22px;">
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#222;">Your agreement is signed. When you are ready for work to begin, pay the project retainer <strong>${amount}</strong> securely online.</p>
+    <a href="${url}" style="display:inline-block;background:#111;color:#fafafa;text-decoration:none;padding:13px 24px;border-radius:999px;font-size:14px;font-weight:600;">Pay retainer</a>
+    <p style="margin:14px 0 0;font-size:12px;line-height:1.5;color:#666;">This link opens checkout with your project details filled in. Project ID: <strong>${projectId}</strong></p>
+  </div>
+</div>`
+}
+
+export function retainerPayCtaPlainText(
+  site: string,
+  projectId: string,
+  amountUsd: number,
+) {
+  const url = retainerPaymentPageUrl(site, projectId)
+  const amount = amountUsd.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+    minimumFractionDigits: amountUsd % 1 === 0 ? 0 : 2,
+  })
+  return [
+    '',
+    `Pay your project retainer (${amount}) when you are ready:`,
+    url,
+    '',
+    `Project ID: ${projectId}`,
+  ].join('\n')
+}

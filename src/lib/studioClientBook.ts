@@ -1,4 +1,7 @@
-import { clientBookEntriesFromDashboardClients } from '@/lib/clientBookFromDashboard'
+import {
+  clientBookEntriesFromDashboardClients,
+  mergeClientBookEntries,
+} from '@/lib/clientBookFromDashboard'
 import { fetchStudioDashboard } from '@/lib/studioDashboard'
 import type { ClientBookEntry } from '@/lib/studioTypes'
 
@@ -23,19 +26,25 @@ async function studioFetch(
 export async function fetchClientBook(
   accessToken: string,
 ): Promise<ClientBookEntry[]> {
+  const dashboard = await fetchStudioDashboard(accessToken, '')
+  const fromProjects = clientBookEntriesFromDashboardClients(
+    dashboard.clients,
+  )
+
   try {
     const response = await studioFetch(accessToken, '/api/studio-client-book')
     if (response.ok) {
       const data = (await response.json()) as { entries?: ClientBookEntry[] }
-      const entries = data.entries ?? []
-      if (entries.length > 0) return entries
+      const fromBookApi = data.entries ?? []
+      if (fromBookApi.length > 0) {
+        return mergeClientBookEntries(fromProjects, fromBookApi)
+      }
     }
   } catch {
-    /* fall through to projects list */
+    /* use projects list only */
   }
 
-  const dashboard = await fetchStudioDashboard(accessToken, '')
-  return clientBookEntriesFromDashboardClients(dashboard.clients)
+  return fromProjects
 }
 
 export type ClientBookInput = {

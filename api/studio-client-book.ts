@@ -130,7 +130,10 @@ function mergeBookEntries(
     current.notes = row.notes ?? current.notes
     current.status = (row.status as BookStatus) || current.status
   if (row.milestone_stage) {
-    current.milestoneStage = row.milestone_stage as BookMilestoneStage
+    current.milestoneStage = maxBookStage(
+      current.milestoneStage,
+      row.milestone_stage as BookMilestoneStage,
+    )
   }
     current.fromProjectsOnly = current.projectIds.length === 0
     map.set(key, current)

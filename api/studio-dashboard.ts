@@ -11,6 +11,7 @@ import {
 } from './studioMilestone.js'
 import {
   listClientProjects,
+  rowHasSignedAgreement,
   rowToClientProject,
   type ClientProjectRow,
 } from './studioDb.js'
@@ -57,8 +58,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const project = rowToClientProject(row)
       const milestone = clientMilestoneFromRow(row)
       const paid = project.amountPaid ?? 0
+      const hasSignedAgreement = rowHasSignedAgreement(row)
       return {
         ...project,
+        signedAgreement: hasSignedAgreement ? project.signedAgreement : undefined,
+        hasSignedAgreement,
         milestone,
         milestoneLabel: milestoneLabel(milestone),
         milestoneStage: bookStageFromProjectRow(row),

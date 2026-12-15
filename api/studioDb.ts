@@ -1,4 +1,5 @@
 import { createClientProjectId } from './clientProjectId.js'
+import { parsePipelineStage } from './studioPipeline.js'
 import {
   bookStageFromProjectRow,
   maxBookStage,
@@ -714,6 +715,32 @@ export function rowToClientProject(row: ClientProjectRow) {
     clientDashboardNa: Boolean(row.client_dashboard_na),
     updatedAt: row.updated_at?.slice(0, 10),
   }
+}
+
+function pipelineImpliesAgreementSigned(row: ClientProjectRow) {
+  const stored = parsePipelineStage(row.pipeline_stage)
+  if (!stored) return false
+  const order = [
+    'client_intake',
+    'signed_agreement',
+    'retainer_paid',
+    'project_design',
+    'frontend_development',
+    'backend_development',
+    'client_dashboard',
+    'project_completed',
+  ]
+  return order.indexOf(stored) >= order.indexOf('signed_agreement')
+}
+
+/** Signed JSON on the row, partial legacy payload, or pipeline past agreement. */
+export function rowHasSignedAgreement(row: ClientProjectRow): boolean {
+  if (signedAgreementFromRow(row.signed_agreement)) return true
+  if (row.signed_agreement != null && typeof row.signed_agreement === 'object') {
+    const partial = row.signed_agreement as Record<string, unknown>
+    if (partial.signedAt || partial.signedFullName) return true
+  }
+  return pipelineImpliesAgreementSigned(row)
 }
 
 function signedAgreementFromRow(value: unknown): SignedAgreement | undefined {

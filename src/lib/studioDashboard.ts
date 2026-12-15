@@ -13,6 +13,7 @@ export type StudioDashboardClient = {
   milestone: string
   milestoneLabel: string
   milestoneStage?: 'pending' | 'in_progress' | 'completed'
+  hasSignedAgreement?: boolean
   pipelineStage?: string | null
   signedAgreement?: unknown
   updatedAt?: string

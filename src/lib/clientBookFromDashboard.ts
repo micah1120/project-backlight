@@ -1,4 +1,7 @@
-import { bookStageFromPipelineProject } from '@/lib/bookMilestone'
+import {
+  bookStageFromPipelineProject,
+  maxBookStage,
+} from '@/lib/bookMilestone'
 import type { BookMilestoneStage, ClientBookEntry } from '@/lib/studioTypes'
 import type { StudioDashboardClient } from '@/lib/studioDashboard'
 
@@ -13,9 +16,53 @@ function dashboardClientBookStage(client: StudioDashboardClient): BookMilestoneS
     amountPaid: client.amountPaid,
     depositDue: client.depositDue,
     signedAgreement: client.signedAgreement,
+    hasSignedAgreement: client.hasSignedAgreement,
     pipelineStage: client.pipelineStage,
     financialMilestone: client.milestone,
   })
+}
+
+/** Union book API rows with the projects dashboard so every project appears. */
+export function mergeClientBookEntries(
+  fromProjects: ClientBookEntry[],
+  fromBookApi: ClientBookEntry[],
+): ClientBookEntry[] {
+  const map = new Map(fromProjects.map((entry) => [entry.key, { ...entry }]))
+
+  for (const book of fromBookApi) {
+    const existing = map.get(book.key)
+    if (existing) {
+      const projectIds = [
+        ...new Set([...existing.projectIds, ...book.projectIds]),
+      ]
+      map.set(book.key, {
+        ...existing,
+        bookId: book.bookId ?? existing.bookId,
+        notes: book.notes ?? existing.notes,
+        status: book.bookId ? book.status : existing.status,
+        name: existing.name || book.name,
+        phone: existing.phone || book.phone,
+        businessName: existing.businessName ?? book.businessName,
+        milestoneStage: maxBookStage(
+          existing.milestoneStage,
+          book.milestoneStage,
+        ),
+        primaryProjectId:
+          existing.primaryProjectId ?? book.primaryProjectId ?? projectIds[0] ?? null,
+        projectIds,
+        projectCount: projectIds.length,
+        totalQuoted: Math.max(existing.totalQuoted, book.totalQuoted),
+        totalPaid: Math.max(existing.totalPaid, book.totalPaid),
+        fromProjectsOnly: existing.fromProjectsOnly && book.fromProjectsOnly,
+      })
+      continue
+    }
+    if (book.bookId || book.projectCount > 0) {
+      map.set(book.key, { ...book })
+    }
+  }
+
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
 
 /** Build client book rows from the projects list when the book API is unavailable. */

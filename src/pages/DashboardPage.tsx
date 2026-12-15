@@ -165,6 +165,7 @@ export function DashboardPage() {
                         amountPaid: client.amountPaid,
                         depositDue: client.depositDue,
                         signedAgreement: client.signedAgreement,
+                        hasSignedAgreement: client.hasSignedAgreement,
                         pipelineStage: client.pipelineStage,
                         financialMilestone: client.milestone,
                       })

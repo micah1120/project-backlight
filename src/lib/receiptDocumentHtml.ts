@@ -312,7 +312,12 @@ export function buildReceiptDocumentInnerHtml(
     ${
       data.kind === 'quote-intake'
         ? 'Save or print this email as your quote work order. Use your Project ID on the site to sign the agreement or pay the retainer.'
-        : 'Keep this work order for your records. Terms above were presented in full before signing.'
+        : 'kind' in data &&
+            data.kind === 'agreement' &&
+            'depositDue' in data &&
+            data.depositDue > 0
+          ? 'Keep this work order for your records. If your confirmation email includes a Pay retainer button, use it when you are ready for work to begin.'
+          : 'Keep this work order for your records. Terms above were presented in full before signing.'
     }
   </div>
   </div>
@@ -352,16 +357,19 @@ export function renderReceiptEmailHtml(
   data: ReceiptData,
   intro?: string,
   siteUrl?: string,
+  extraBeforeReceipt?: string,
 ) {
   const inner = buildReceiptDocumentInnerHtml(data, { siteUrl })
   const lead = intro
     ? `<p style="font-family:system-ui,sans-serif;font-size:14px;line-height:1.6;color:#333;max-width:640px;margin:0 auto 16px;">${escapeHtml(intro)}</p>`
     : ''
+  const extra = extraBeforeReceipt ?? ''
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /></head>
 <body style="margin:0;padding:24px 12px;background:#ececec;">
 ${lead}
+${extra}
 ${inner}
 </body>
 </html>`

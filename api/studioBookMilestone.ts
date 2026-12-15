@@ -3,7 +3,7 @@ import {
   type StudioClientMilestone,
 } from './studioMilestone.js'
 import { displayPipelineStageFromRow } from './studioPipeline.js'
-import type { ClientProjectRow } from './studioDb.js'
+import { rowHasSignedAgreement, type ClientProjectRow } from './studioDb.js'
 
 export type BookMilestoneStage = 'pending' | 'in_progress' | 'completed'
 
@@ -17,15 +17,11 @@ export function bookStageFromProjectMilestone(
   return 'in_progress'
 }
 
-function agreementIsComplete(row: ClientProjectRow) {
-  return row.signed_agreement != null && typeof row.signed_agreement === 'object'
-}
-
 export function bookStageFromProjectRow(row: ClientProjectRow): BookMilestoneStage {
   const financial = clientMilestoneFromRow(row)
   const effective = displayPipelineStageFromRow(row)
   if (effective === 'project_completed') return 'completed'
-  if (!agreementIsComplete(row)) return 'pending'
+  if (!rowHasSignedAgreement(row)) return 'pending'
   if (financial === 'quote' || financial === 'awaiting_signature') {
     return 'pending'
   }

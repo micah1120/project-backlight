@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 
 import { useClientAgreement } from '@/components/layout/ClientAgreement'
 import { useMakePayment } from '@/components/layout/MakePayment'
@@ -8,6 +9,8 @@ import { siteConfig } from '@/config/site'
 import { DEPOSIT_PERCENT } from '@/data/projectPricing'
 import { studioContact } from '@/data/studio'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { findClientProjectById } from '@/lib/clientProjectsDb'
+import { clientProjectToRetainerPreset } from '@/lib/clientProjectPayment'
 
 function LegalSection({
   title,
@@ -397,6 +400,32 @@ export function PaymentPage() {
     if (status === 'cancelled') {
       flowStarted.current = true
       navigate('/?payment=cancelled', { replace: true })
+      return
+    }
+
+    const projectId =
+      searchParams.get('project')?.trim() ||
+      searchParams.get('projectId')?.trim() ||
+      ''
+    const kind = searchParams.get('kind')?.trim().toLowerCase()
+
+    if (projectId && kind === 'retainer') {
+      flowStarted.current = true
+      void (async () => {
+        const project = await findClientProjectById(projectId)
+        const preset = project ? clientProjectToRetainerPreset(project) : null
+        if (preset) {
+          openPayment(preset)
+          return
+        }
+        if (project) {
+          toast.success('Your retainer is already on file — thank you.')
+          navigate('/', { replace: true })
+          return
+        }
+        toast.error('Could not find that project ID. Use lookup to pay manually.')
+        openPayment()
+      })()
       return
     }
 
