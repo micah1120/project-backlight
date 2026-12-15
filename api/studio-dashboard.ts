@@ -10,6 +10,7 @@ import {
   milestoneLabel,
 } from './studioMilestone.js'
 import {
+  listAgreementSubmissionKeys,
   listClientProjects,
   rowHasSignedAgreement,
   rowToClientProject,
@@ -54,18 +55,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let rows = (await listClientProjects(250)) ?? []
     if (q) rows = rows.filter((row) => matchesSearch(row, q))
 
+    const agreementSubmissionKeys = await listAgreementSubmissionKeys()
+
     const clients = rows.map((row) => {
       const project = rowToClientProject(row)
-      const milestone = clientMilestoneFromRow(row)
+      const milestone = clientMilestoneFromRow(row, agreementSubmissionKeys)
       const paid = project.amountPaid ?? 0
-      const hasSignedAgreement = rowHasSignedAgreement(row)
+      const hasSignedAgreement = rowHasSignedAgreement(
+        row,
+        agreementSubmissionKeys,
+      )
       return {
         ...project,
         signedAgreement: hasSignedAgreement ? project.signedAgreement : undefined,
         hasSignedAgreement,
         milestone,
         milestoneLabel: milestoneLabel(milestone),
-        milestoneStage: bookStageFromProjectRow(row),
+        milestoneStage: bookStageFromProjectRow(row, agreementSubmissionKeys),
         amountOwed: amountOwed(project.quoteTotal, paid),
       }
     })

@@ -17,11 +17,14 @@ export function bookStageFromProjectMilestone(
   return 'in_progress'
 }
 
-export function bookStageFromProjectRow(row: ClientProjectRow): BookMilestoneStage {
-  const financial = clientMilestoneFromRow(row)
+export function bookStageFromProjectRow(
+  row: ClientProjectRow,
+  agreementSubmissionKeys?: Set<string>,
+): BookMilestoneStage {
+  const financial = clientMilestoneFromRow(row, agreementSubmissionKeys)
   const effective = displayPipelineStageFromRow(row)
   if (effective === 'project_completed') return 'completed'
-  if (!rowHasSignedAgreement(row)) return 'pending'
+  if (!rowHasSignedAgreement(row, agreementSubmissionKeys)) return 'pending'
   if (financial === 'quote' || financial === 'awaiting_signature') {
     return 'pending'
   }

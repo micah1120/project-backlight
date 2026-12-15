@@ -65,6 +65,7 @@ export type ClientBookEntry = {
   name: string
   email: string
   phone: string
+  projectTitle?: string
   businessName?: string
   notes?: string
   status: 'lead' | 'active' | 'past' | 'partner'

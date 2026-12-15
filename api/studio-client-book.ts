@@ -11,6 +11,7 @@ import {
   deleteClientBookRow,
   insertClientBookRow,
   listClientBookRows,
+  listAgreementSubmissionKeys,
   listClientProjects,
   rowToClientProject,
   syncClientBookFromProject,
@@ -29,6 +30,7 @@ function normalizeEmail(value: string) {
 function mergeBookEntries(
   projectRows: ClientProjectRow[],
   manualRows: ClientBookRow[],
+  agreementSubmissionKeys?: Set<string>,
 ) {
   const projects = projectRows.map((row) => rowToClientProject(row))
   const map = new Map<
@@ -72,7 +74,7 @@ function mergeBookEntries(
     const row = projectRows[i]!
     const email = project.email.trim()
     const key = email ? `email:${normalizeEmail(email)}` : `project:${project.id}`
-    const projectStage = bookStageFromProjectRow(row)
+    const projectStage = bookStageFromProjectRow(row, agreementSubmissionKeys)
     const current = map.get(key) ?? {
       bookId: null,
       name: project.name || project.businessName || email || 'Client',
@@ -172,6 +174,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
     try {
       const projectRows = (await listClientProjects(500)) ?? []
+      const agreementSubmissionKeys = await listAgreementSubmissionKeys()
 
       void Promise.all(
         projectRows.map((row) =>
@@ -180,7 +183,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       )
 
       const manualRows = (await listClientBookRows()) ?? []
-      const entries = mergeBookEntries(projectRows, manualRows).filter(
+      const entries = mergeBookEntries(
+        projectRows,
+        manualRows,
+        agreementSubmissionKeys,
+      ).filter(
         (entry) => entry.projectCount > 0 || entry.bookId,
       )
 

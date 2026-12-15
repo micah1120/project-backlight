@@ -197,16 +197,18 @@ export function ClientBookPage() {
                           to={`/dashboard/clients/${openId}`}
                           className="font-heading text-xl text-black hover:underline"
                         >
-                          {entry.name}
+                          {entry.projectTitle ?? entry.name}
                         </Link>
                       ) : (
                         <h2 className="font-heading text-xl text-black">
-                          {entry.name}
+                          {entry.projectTitle ?? entry.name}
                         </h2>
                       )}
-                      {entry.businessName ? (
-                        <p className="text-sm text-[#666]">{entry.businessName}</p>
-                      ) : null}
+                      <p className="text-sm text-[#666]">
+                        {[entry.name, entry.businessName].filter(Boolean).join(
+                          ' · ',
+                        )}
+                      </p>
                     </div>
                   </div>
                   <BookMilestonePicker
@@ -229,44 +231,32 @@ export function ClientBookPage() {
                   </p>
                 ) : null}
 
-                <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#eee] pt-4 text-sm">
+                <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-[#eee] pt-4 text-sm">
                   <div>
-                    <p className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
-                      Projects
-                    </p>
-                    <p className="mt-1 font-semibold text-black">
-                      {entry.projectCount}
-                    </p>
+                    <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+                      Project ID
+                    </dt>
+                    <dd className="mt-1 font-mono text-xs font-semibold text-black">
+                      {entry.primaryProjectId ?? entry.projectIds[0] ?? '—'}
+                    </dd>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+                    <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
                       Quoted
-                    </p>
-                    <p className="mt-1 font-semibold text-black">
+                    </dt>
+                    <dd className="mt-1 font-semibold text-black">
                       {formatStudioUsd(entry.totalQuoted)}
-                    </p>
+                    </dd>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+                    <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
                       Paid
-                    </p>
-                    <p className="mt-1 font-semibold text-emerald-800">
+                    </dt>
+                    <dd className="mt-1 font-semibold text-emerald-800">
                       {formatStudioUsd(entry.totalPaid)}
-                    </p>
+                    </dd>
                   </div>
-                </div>
-
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {entry.projectIds.map((id) => (
-                    <Link
-                      key={id}
-                      to={`/dashboard/clients/${id}`}
-                      className="rounded-full border border-[#ddd] px-3 py-1 font-mono text-xs font-semibold text-black hover:border-black"
-                    >
-                      {id}
-                    </Link>
-                  ))}
-                </div>
+                </dl>
 
                 <div className="mt-5 flex flex-wrap gap-2">
                   {openId ? (

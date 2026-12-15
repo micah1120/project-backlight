@@ -26,14 +26,17 @@ export function milestoneLabel(milestone: StudioClientMilestone): string {
   }
 }
 
-export function clientMilestoneFromRow(row: ClientProjectRow): StudioClientMilestone {
+export function clientMilestoneFromRow(
+  row: ClientProjectRow,
+  agreementSubmissionKeys?: Set<string>,
+): StudioClientMilestone {
   const quoteTotal = Number(row.quote_total) || 0
   const paid = Number(row.amount_paid) || 0
   const depositDue =
     row.deposit_due != null
       ? Number(row.deposit_due)
       : Math.round(quoteTotal * DEPOSIT_PERCENT * 100) / 100
-  const signed = rowHasSignedAgreement(row)
+  const signed = rowHasSignedAgreement(row, agreementSubmissionKeys)
 
   if (quoteTotal > 0 && paid >= quoteTotal - 0.01) return 'paid_in_full'
   if (!signed) {

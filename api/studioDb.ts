@@ -733,12 +733,52 @@ function pipelineImpliesAgreementSigned(row: ClientProjectRow) {
   return order.indexOf(stored) >= order.indexOf('signed_agreement')
 }
 
-/** Signed JSON on the row, partial legacy payload, or pipeline past agreement. */
-export function rowHasSignedAgreement(row: ClientProjectRow): boolean {
+export function agreementSubmissionKey(email: string, projectTitle: string) {
+  return `${email.trim().toLowerCase()}|${projectTitle.trim().toLowerCase()}`
+}
+
+/** Keys `email|project_title` with a stored agreement submission. */
+export async function listAgreementSubmissionKeys() {
+  const supabase = getSupabaseAdmin()
+  const keys = new Set<string>()
+  if (!supabase) return keys
+
+  const { data, error } = await supabase
+    .from('studio_submissions')
+    .select('client_email, project_title, kind')
+    .in('kind', ['agreement_commercial', 'agreement_community'])
+    .order('created_at', { ascending: false })
+    .limit(800)
+
+  if (error) {
+    console.error('[studio-db] list agreement submissions', error)
+    return keys
+  }
+
+  for (const row of data ?? []) {
+    const email =
+      typeof row.client_email === 'string' ? row.client_email.trim() : ''
+    const title =
+      typeof row.project_title === 'string' ? row.project_title.trim() : ''
+    if (email && title) keys.add(agreementSubmissionKey(email, title))
+  }
+
+  return keys
+}
+
+/** Signed JSON on the row, submission on file, partial legacy payload, or pipeline past agreement. */
+export function rowHasSignedAgreement(
+  row: ClientProjectRow,
+  agreementSubmissionKeys?: Set<string>,
+): boolean {
   if (signedAgreementFromRow(row.signed_agreement)) return true
   if (row.signed_agreement != null && typeof row.signed_agreement === 'object') {
     const partial = row.signed_agreement as Record<string, unknown>
     if (partial.signedAt || partial.signedFullName) return true
+  }
+  if (agreementSubmissionKeys?.size) {
+    const key = agreementSubmissionKey(row.email, row.project_title)
+    if (agreementSubmissionKeys.has(key)) return true
   }
   return pipelineImpliesAgreementSigned(row)
 }
