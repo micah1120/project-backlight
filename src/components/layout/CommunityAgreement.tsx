@@ -10,7 +10,9 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 
+import { AgreementDocumentView } from '@/components/agreement/AgreementDocumentView'
 import { SignaturePad } from '@/components/agreement/SignaturePad'
+import { buildCommunityAgreementSections } from '@/lib/agreementDocument'
 import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { siteConfig } from '@/config/site'
 import { submitSignedAgreement } from '@/lib/agreementSubmit'
@@ -66,71 +68,10 @@ const inputClass =
 
 function CommunityAgreementBody() {
   return (
-    <div className="space-y-4 text-left text-sm leading-7">
-      <p className="font-display text-xs font-bold tracking-[0.18em] text-[#7a7a7a] uppercase">
-        Community nonprofit website agreement
-      </p>
-      <p>
-        This agreement is between {siteConfig.name} (the studio) and the
-        organization representative named in this form. It covers a{' '}
-        <strong className="text-black">free website</strong> for a qualifying
-        nonprofit or community organization whose work raises awareness or
-        serves a public good.
-      </p>
-
-      <h3 className="font-heading text-lg text-black">What the studio provides</h3>
-      <ul className="list-disc space-y-2 pl-5">
-        <li>
-          A simple <strong className="text-black">3–5 page</strong> website:
-          Home, About, News or Events, Contact (with a contact form), and an
-          optional donations page or button if you want one.
-        </li>
-        <li>
-          <strong className="text-black">Domain</strong> purchase and
-          configuration at no studio charge for the initial setup.
-        </li>
-        <li>
-          <strong className="text-black">Database</strong> configuration for the
-          site.
-        </li>
-        <li>
-          <strong className="text-black">Web hosting</strong> setup and launch
-          support.
-        </li>
-        <li>
-          A <strong className="text-black">simple CMS</strong> so your staff can
-          update copy, photos, and posts after launch.
-        </li>
-      </ul>
-
-      <h3 className="font-heading text-lg text-black">Your responsibilities</h3>
-      <p>
-        Ongoing third-party costs remain the organization&apos;s responsibility.
-        These may include:
-      </p>
-      <ul className="list-disc space-y-2 pl-5">
-        <li>Yearly domain renewal</li>
-        <li>Monthly database service fees</li>
-        <li>Monthly hosting fees</li>
-      </ul>
-      <p>
-        You agree to keep those accounts in good standing and provide timely
-        access when the studio needs it for maintenance or handover.
-      </p>
-
-      <h3 className="font-heading text-lg text-black">Content &amp; eligibility</h3>
-      <p>
-        You confirm the organization is a registered nonprofit or an established
-        community group for a good cause, not a commercial venture. You will
-        supply accurate text, photos, and permissions needed to publish the site.
-      </p>
-
-      <h3 className="font-heading text-lg text-black">Acceptance</h3>
-      <p>
-        By signing below, you agree to these terms and authorize {siteConfig.name}{' '}
-        to begin the community website project under this scope.
-      </p>
-    </div>
+    <AgreementDocumentView
+      title="Community nonprofit website agreement"
+      sections={buildCommunityAgreementSections()}
+    />
   )
 }
 
@@ -226,8 +167,11 @@ export function CommunityAgreementProvider({ children }: { children: ReactNode }
 
     sessionStorage.setItem(COMMUNITY_AGREEMENT_KEY, JSON.stringify(record))
 
+    const receiptId = createReceiptId('community-agreement')
+
     await submitSignedAgreement({
       variant: 'community',
+      receiptId,
       ...record,
     })
 
@@ -239,7 +183,7 @@ export function CommunityAgreementProvider({ children }: { children: ReactNode }
     showReceipt({
       data: {
         kind: 'community-agreement',
-        receiptId: createReceiptId('community-agreement'),
+        receiptId,
         issuedAt: signedAt,
         name: record.name,
         phone: record.phone,

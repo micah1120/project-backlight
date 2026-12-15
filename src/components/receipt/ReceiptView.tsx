@@ -1,5 +1,12 @@
+import { AgreementDocumentView } from '@/components/agreement/AgreementDocumentView'
 import { siteConfig } from '@/config/site'
+import { DEFAULT_CARE_PLAN_ID } from '@/data/carePlans'
 import { studioContact } from '@/data/studio'
+import {
+  buildCommercialAgreementSections,
+  buildCommunityAgreementSections,
+  carePlanIdFromName,
+} from '@/lib/agreementDocument'
 import {
   formatReceiptDate,
   type ReceiptData,
@@ -25,7 +32,29 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
     ? 'Payment receipt'
     : data.kind === 'community-agreement'
       ? 'Community website agreement'
-      : 'Agreement confirmation'
+      : 'Signed agreement'
+
+  const commercialSections =
+    data.kind === 'agreement'
+      ? buildCommercialAgreementSections({
+          serviceType: data.serviceType,
+          quoteTotal: data.quoteTotal,
+          setupFee: data.setupFee,
+          quoteLineItems: data.quoteLineItems ?? [],
+          estimatedTimeline: data.estimatedTimeline ?? '',
+          carePlanId:
+            data.carePlanId ??
+            carePlanIdFromName(data.carePlanName) ??
+            DEFAULT_CARE_PLAN_ID,
+          deposit: data.depositDue,
+          balanceDue: data.milestoneFinal,
+        })
+      : null
+
+  const communitySections =
+    data.kind === 'community-agreement'
+      ? buildCommunityAgreementSections()
+      : null
 
   return (
     <article
@@ -44,7 +73,7 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
         </p>
         <h3 className="font-heading mt-5 text-2xl text-black">{title}</h3>
         <p className="mt-2 text-xs leading-5 text-[#888]">
-          Receipt #{data.receiptId}
+          Confirmation #{data.receiptId}
           <br />
           {formatReceiptDate(data.issuedAt)}
         </p>
@@ -92,18 +121,6 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
         ) : data.kind === 'community-agreement' ? (
           <>
             <Row label="Organization" value={data.organizationName} />
-            <Row
-              label="Program"
-              value="Free community nonprofit website"
-            />
-            <Row
-              label="Scope"
-              value="3–5 pages · Home, About, News/Events, Contact, optional donations"
-            />
-            <Row
-              label="Ongoing costs"
-              value="Domain, database, and hosting — paid by the organization"
-            />
             <Row label="Signed by" value={data.signedFullName} />
           </>
         ) : (
@@ -116,6 +133,32 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
           </>
         )}
       </dl>
+
+      {commercialSections ? (
+        <div className="mt-8 border-t border-[#ddd] pt-6">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
+            Agreement as read and signed
+          </p>
+          <AgreementDocumentView
+            className="mt-4"
+            title="Web design & development agreement"
+            sections={commercialSections}
+          />
+        </div>
+      ) : null}
+
+      {communitySections ? (
+        <div className="mt-8 border-t border-[#ddd] pt-6">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
+            Agreement as read and signed
+          </p>
+          <AgreementDocumentView
+            className="mt-4"
+            title="Community nonprofit website agreement"
+            sections={communitySections}
+          />
+        </div>
+      ) : null}
 
       {(data.kind === 'agreement' || data.kind === 'community-agreement') &&
       data.signatureDataUrl ? (
@@ -132,8 +175,8 @@ export function ReceiptView({ data, className, id }: ReceiptViewProps) {
       ) : null}
 
       <p className="mt-6 text-xs leading-5 text-[#999]">
-        Save, print, or download a PDF for your records. Email copies to you and
-        the studio will send once delivery is connected.
+        Save, print, or download a PDF for your records. A matching copy is
+        emailed to you and the studio after you sign.
       </p>
     </article>
   )

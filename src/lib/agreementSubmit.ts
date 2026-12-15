@@ -31,6 +31,7 @@ export type AgreementDeliveryPayload =
       email: string
       organizationName: string
       projectTitle: string
+      receiptId?: string
       signedFullName: string
       signatureDataUrl: string
     }

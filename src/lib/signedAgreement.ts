@@ -1,3 +1,4 @@
+import type { CarePlanId } from '@/data/carePlans'
 import { BALANCE_PERCENT, DEPOSIT_PERCENT } from '@/data/projectPricing'
 import type { QuoteLineItem } from '@/data/projectPricing'
 import type { ClientProject } from '@/lib/clientProjectsDb'
@@ -14,6 +15,7 @@ export type SignedAgreement = {
   quoteLineItems: QuoteLineItem[]
   carePlanName: string
   carePlanMonthly: number
+  carePlanId?: CarePlanId
 }
 
 export function agreementReceiptFromProject(
@@ -46,6 +48,7 @@ export function agreementReceiptFromProject(
     milestoneFinal: balanceDue,
     carePlanName: signed.carePlanName,
     carePlanMonthly: signed.carePlanMonthly,
+    carePlanId: signed.carePlanId,
     signedFullName: signed.signedFullName,
     signatureDataUrl: signed.signatureDataUrl,
   }

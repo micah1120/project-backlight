@@ -138,8 +138,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       forClient: true,
     })
 
+    const callWhen = [payload.callDate, payload.callTime].filter(Boolean).join(' ')
     await notifyStudio({
-      subject: `Quote intake — ${payload.service ?? 'site'} — $${quoteTotal || '?'}`,
+      subject: callWhen
+        ? `Quote intake + call — ${payload.service ?? 'site'} — ${email}`
+        : `Quote intake — ${payload.service ?? 'site'} — $${quoteTotal || '?'}`,
       text: summaryForStudio,
     })
 

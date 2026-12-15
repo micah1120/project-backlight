@@ -12,18 +12,14 @@ import { createPortal } from 'react-dom'
 import { SignaturePad } from '@/components/agreement/SignaturePad'
 import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { siteConfig } from '@/config/site'
+import { AgreementDocumentView } from '@/components/agreement/AgreementDocumentView'
 import {
-  carePlanAgreementText,
   DEFAULT_CARE_PLAN_ID,
   getCarePlan,
   type CarePlanId,
 } from '@/data/carePlans'
-import {
-  scopeNotesForIncludedFeatures,
-  scopeNotesForLineItems,
-} from '@/data/addOnScope'
-import { shopsAgreementCommerceSection } from '@/data/shopCommerce'
 import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
+import { buildCommercialAgreementSections } from '@/lib/agreementDocument'
 import { CarePlanPicker } from '@/components/project/ProjectQuotePanels'
 import {
   BALANCE_PERCENT,
@@ -123,16 +119,7 @@ export function useClientAgreement() {
 const inputClass =
   'w-full border-0 border-b border-[#ddd] bg-transparent py-2.5 text-sm text-black outline-none placeholder:text-[#999] focus:border-black'
 
-function AgreementSections({
-  quoteTotal,
-  deposit,
-  balanceDue,
-  serviceType,
-  setupFee,
-  quoteLineItems,
-  estimatedTimeline,
-  carePlanId,
-}: {
+function AgreementSections(props: {
   quoteTotal: number
   deposit: number
   balanceDue: number
@@ -142,186 +129,21 @@ function AgreementSections({
   estimatedTimeline: string
   carePlanId: CarePlanId
 }) {
-  const carePlan = getCarePlan(carePlanId)
-  const scopeNotes = scopeNotesForLineItems(quoteLineItems)
-  const includedScope =
-    serviceType && serviceTypes.includes(serviceType as ServiceType)
-      ? scopeNotesForIncludedFeatures(serviceType as ServiceType)
-      : []
-
+  const sections = buildCommercialAgreementSections({
+    serviceType: props.serviceType,
+    quoteTotal: props.quoteTotal,
+    setupFee: props.setupFee,
+    quoteLineItems: props.quoteLineItems,
+    estimatedTimeline: props.estimatedTimeline,
+    carePlanId: props.carePlanId,
+    deposit: props.deposit,
+    balanceDue: props.balanceDue,
+  })
   return (
-    <div className="space-y-4 text-left text-sm leading-7">
-      <p className="font-display text-xs font-bold tracking-[0.18em] text-[#7a7a7a] uppercase">
-        Web design &amp; development agreement
-      </p>
-      <p>
-        This agreement is between {siteConfig.name} (the studio) and the client named in
-        this form. It covers design and development for a{' '}
-        {serviceType || 'selected'} website or application project.
-      </p>
-
-      <h3 className="font-heading text-lg text-black">Project scope</h3>
-      <p>
-        Base delivery is a <strong className="text-black">5-view React</strong>{' '}
-        responsive web application (marketing pages, contact, and core flows),
-        hosted on <strong className="text-black">Vercel</strong> with{' '}
-        <strong className="text-black">Supabase</strong> or a headless CMS when
-        appropriate.         Typical timeline for this quote:{' '}
-        <strong className="text-black">{estimatedTimeline}</strong> with good
-        consistent client communication.
-      </p>
-      {quoteLineItems.length > 0 ? (
-        <div>
-          <p className="font-semibold text-black">Quoted line items</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            {quoteLineItems.map((line) => (
-              <li key={line.id}>
-                {line.label} — ${line.price.toLocaleString()}
-              </li>
-            ))}
-          </ul>
-          {scopeNotes.length > 0 ? (
-            <>
-              <p className="mt-3 font-semibold text-black">Package scope</p>
-              <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6">
-                {scopeNotes.map((note) => (
-                  <li key={note.id}>
-                    <strong className="text-black">{note.label}:</strong>{' '}
-                    {note.scope}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-          {includedScope.length > 0 ? (
-            <>
-              <p className="mt-3 font-semibold text-black">
-                Included for this business type
-              </p>
-              <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6">
-                {includedScope.map((note) => (
-                  <li key={note.id}>
-                    <strong className="text-black">{note.label}:</strong>{' '}
-                    {note.scope}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-        </div>
-      ) : null}
-      {quoteTotal > 0 ? (
-        <p>
-          Total project quote:{' '}
-          <span className="font-semibold text-black">
-            ${quoteTotal.toLocaleString()}
-          </span>
-          {setupFee > 0 ? (
-            <>
-              {' '}
-              (includes ${setupFee.toLocaleString()} one-time database &amp;
-              hosting setup).
-            </>
-          ) : (
-            '.'
-          )}
-        </p>
-      ) : (
-        <p>
-          Enter your project quote on this form if one was not already loaded
-          from your project ID.
-        </p>
-      )}
-
-      <h3 className="font-heading text-lg text-black">Project retainer</h3>
-      <p>
-        A{' '}
-        <strong className="text-black">
-          project retainer of {Math.round(DEPOSIT_PERCENT * 100)}%
-        </strong>
-        {deposit > 0 ? ` ($${agreementMoney(deposit)})` : ''} is due before
-        work begins. It is part of the project total, not a fee on top. The
-        setup fee is included in the quote. Work does not start until the
-        retainer is received.
-      </p>
-      <p>
-        The retainer holds your start date. It compensates the studio for
-        other work set aside while this project is on the calendar.
-      </p>
-      <p>
-        Once the project has started,{' '}
-        <strong className="text-black">none of the retainer is refunded</strong>.
-        If the project stops, the studio may refund up to{' '}
-        <strong className="text-black">
-          {Math.round(RETAINER_REFUND_CAP_PERCENT * 100)}%
-        </strong>{' '}
-        of the retainer, depending on the milestone reached and how far the
-        work has gone. That refund is not guaranteed.
-      </p>
-      <p>
-        If you cancel before any work has started, the retainer is refunded,
-        less any time already spent preparing the project.
-      </p>
-      <p>
-        The remaining{' '}
-        <strong className="text-black">
-          {Math.round(BALANCE_PERCENT * 100)}%
-        </strong>
-        {balanceDue > 0 ? ` ($${agreementMoney(balanceDue)})` : ''} is due at
-        handover, when the project is complete.
-      </p>
-
-      <h3 className="font-heading text-lg text-black">Technology</h3>
-      <p>
-        Projects are built on a modern stack: <strong className="text-black">React</strong>,{' '}
-        <strong className="text-black">Supabase</strong>, and{' '}
-        <strong className="text-black">Vercel</strong>. When appropriate, a{' '}
-        <strong className="text-black">headless CMS</strong> is used so you can
-        manage content after launch. If a headless CMS is not the right fit, a
-        simplified custom client portal will be built so you can log in and
-        update content easily.
-      </p>
-      <p>
-        For <strong className="text-black">e-commerce</strong>, the studio uses
-        a <strong className="text-black">custom React storefront with Stripe</strong>{' '}
-        and a client admin dashboard for smaller catalogs, or{' '}
-        <strong className="text-black">Shopify</strong> when inventory and store
-        operations exceed the standard shop scope.
-      </p>
-      {serviceType === 'Shops' ? (
-        <p>{shopsAgreementCommerceSection()}</p>
-      ) : null}
-
-      <h3 className="font-heading text-lg text-black">
-        Hosting, accounts &amp; care plan
-      </h3>
-      <p>{carePlanAgreementText(carePlan)}</p>
-
-      <h3 className="font-heading text-lg text-black">Domains &amp; integrations</h3>
-      <p>
-        When applicable, a domain may be purchased and configured on your
-        behalf. You authorize the studio to complete registrations, DNS, hosting,
-        and third-party connections needed for the project.
-      </p>
-
-      <h3 className="font-heading text-lg text-black">
-        Sensitive information
-      </h3>
-      <p>
-        You understand that completing the project may require sharing
-        credentials or sensitive details (including banking, payment processor,
-        or platform passwords) so financial setups and integrations can be
-        initialized. You agree to provide accurate information and accept that
-        the studio will use it only to complete the agreed scope. Handle
-        credentials through secure channels when the studio requests them.
-      </p>
-
-      <h3 className="font-heading text-lg text-black">Acceptance</h3>
-      <p>
-        By signing below, you agree to these terms, the project retainer, and
-        the payment schedule.
-      </p>
-    </div>
+    <AgreementDocumentView
+      title="Web design & development agreement"
+      sections={sections}
+    />
   )
 }
 
@@ -471,6 +293,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
       quoteLineItems: record.quoteLineItems,
       carePlanName: carePlan.name,
       carePlanMonthly: carePlan.monthlyPrice,
+      carePlanId: record.carePlanId,
     }
 
     saveClientAgreement(record)
@@ -545,6 +368,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
         quoteLineItems: record.quoteLineItems,
         carePlanName: carePlan.name,
         carePlanMonthly: carePlan.monthlyPrice,
+        carePlanId: record.carePlanId,
         depositDue: deposit,
         milestoneMid: 0,
         milestoneFinal: balanceDue,
@@ -876,13 +700,6 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
         : null}
     </ClientAgreementContext.Provider>
   )
-}
-
-function agreementMoney(amount: number) {
-  return amount.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
 }
 
 function AlreadySignedPanel({

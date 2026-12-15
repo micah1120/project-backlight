@@ -1,7 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 import { backendUnavailable, requirePost } from './http'
-import { notifyStudio } from './notifyStudio'
+import { notifyStudio, sendClientEmail } from './notifyStudio'
+import { scheduleCallSummaryText } from './scheduleCallSummary'
 import { insertSubmission } from './studioDb'
 import { isStudioBackendConfigured } from './supabaseAdmin'
 
@@ -16,58 +17,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const payload = body as Record<string, unknown>
   const email = typeof payload.email === 'string' ? payload.email : ''
-  const quote =
-    payload.quote &&
-    typeof payload.quote === 'object' &&
-    !Array.isArray(payload.quote)
-      ? (payload.quote as Record<string, unknown>)
-      : null
-  const quoteTotal = quote ? Number(quote.quoteTotal) : undefined
-
-  const quiz =
-    payload.quiz &&
-    typeof payload.quiz === 'object' &&
-    !Array.isArray(payload.quiz)
-      ? (payload.quiz as Record<string, unknown>)
-      : null
+  const quoteTotal = (() => {
+    const quote = payload.quote
+    if (!quote || typeof quote !== 'object' || Array.isArray(quote)) return undefined
+    const value = Number((quote as Record<string, unknown>).quoteTotal)
+    return Number.isFinite(value) ? value : undefined
+  })()
 
   try {
     await insertSubmission({
       kind: 'schedule_call',
       payload,
       clientEmail: email,
-      quoteTotal: Number.isFinite(quoteTotal) ? quoteTotal : undefined,
+      quoteTotal,
     })
 
-    const quizAnswers = quiz && Array.isArray(quiz.answers) ? quiz.answers : []
-    const quizLines = quizAnswers
-      .map((item) => {
-        if (!item || typeof item !== 'object') return null
-        const row = item as Record<string, unknown>
-        const prompt = typeof row.prompt === 'string' ? row.prompt : ''
-        const answer = typeof row.answer === 'string' ? row.answer : ''
-        return prompt ? `• ${prompt} ${answer}` : null
-      })
-      .filter(Boolean)
+    const summaryForStudio = scheduleCallSummaryText(payload)
+    const summaryForClient = scheduleCallSummaryText(payload, {
+      forClient: true,
+    })
 
     await notifyStudio({
       subject: `Schedule call — ${payload.service ?? 'site'} — ${email}`,
-      text: [
-        `Name: ${payload.name ?? '—'}`,
-        `Email: ${email}`,
-        `Service: ${payload.service ?? '—'}`,
-        `When: ${payload.date ?? '—'} ${payload.time ?? ''}`,
-        quote
-          ? `Quote attached: $${quote.quoteTotal ?? '—'} (${quote.estimatedTimeline ?? '—'})`
-          : 'No quote attached',
-        quiz
-          ? `Quiz: ${quiz.readinessTitle ?? '—'} (score ${quiz.totalScore ?? '—'})`
-          : 'No quiz attached',
-        ...(quizLines.length ? ['', ...quizLines] : []),
-        '',
-        `Message: ${payload.question ?? '—'}`,
-      ].join('\n'),
+      text: summaryForStudio,
     })
+
+    if (email.includes('@')) {
+      await sendClientEmail(email, {
+        subject: `We received your call request — ${payload.service ?? 'Project Backlight'}`,
+        text: summaryForClient,
+      })
+    }
 
     return res.status(200).json({ ok: true, stored: true })
   } catch (error) {

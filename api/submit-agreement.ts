@@ -1,6 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 import { backendUnavailable, requirePost } from './http'
+import {
+  commercialAgreementEmailBody,
+  communityAgreementEmailBody,
+} from './agreementEmailText'
 import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio'
 import { insertSubmission, upsertClientProject } from './studioDb'
 import { isStudioBackendConfigured } from './supabaseAdmin'
@@ -72,6 +76,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                   ? payload.carePlanName
                   : '',
               carePlanMonthly: Number(payload.carePlanMonthly) || 0,
+              carePlanId:
+                typeof payload.carePlanId === 'string'
+                  ? payload.carePlanId
+                  : undefined,
             }
           : undefined
       const saved = await upsertClientProject({
@@ -103,41 +111,38 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if ('id' in saved && saved.id) clientProjectId = saved.id
     }
 
+    const receiptId =
+      typeof payload.receiptId === 'string' && payload.receiptId
+        ? payload.receiptId
+        : `AGR-${clientProjectId || 'SIGNED'}`
+
+    const agreementCopy =
+      variant === 'agreement_commercial'
+        ? commercialAgreementEmailBody(payload, clientProjectId, receiptId)
+        : communityAgreementEmailBody(payload, receiptId)
+
     await notifyStudio({
       subject: `Signed agreement — ${projectTitle || email}`,
-      text: [
-        `Variant: ${payload.variant ?? 'commercial'}`,
-        `Signed by: ${payload.signedFullName ?? '—'}`,
-        `Client: ${payload.name ?? '—'} <${email}>`,
-        `Project: ${projectTitle}`,
-        variant === 'agreement_commercial'
-          ? `Project ID: ${clientProjectId || '—'}`
-          : '',
-        variant === 'agreement_commercial'
-          ? `Quote: $${quoteTotal}`
-          : `Org: ${payload.organizationName ?? '—'}`,
-        variant === 'agreement_commercial' && Number.isFinite(quoteTotal)
-          ? `Project retainer: $${Math.round(quoteTotal * RETAINER_PERCENT * 100) / 100}`
-          : '',
-      ].join('\n'),
+      text: agreementCopy,
     })
 
-    if (variant === 'agreement_commercial' && email && clientProjectId) {
+    if (email) {
       const site = publicSiteUrl()
-      const retainer = Number.isFinite(quoteTotal)
-        ? Math.round(quoteTotal * RETAINER_PERCENT * 100) / 100
-        : 0
+      const paymentNote =
+        variant === 'agreement_commercial' && clientProjectId
+          ? [
+              '',
+              `Pay the project retainer when you are ready: ${site}/payment`,
+              `Project ID: ${clientProjectId}`,
+            ].join('\n')
+          : ''
       await sendClientEmail(email, {
-        subject: `Agreement signed — ${clientProjectId}`,
+        subject: `Your signed agreement — ${projectTitle || receiptId}`,
         text: [
-          `Your agreement for ${projectTitle || 'your project'} is signed.`,
+          `Thank you — this is your full copy of the agreement as signed.`,
           '',
-          `Project ID: ${clientProjectId}`,
-          `Project retainer due before work starts: $${retainer.toLocaleString()}`,
-          '',
-          'The retainer is 50% of the project total. It holds your start date and compensates the studio for other work set aside. Once the project has started, none of it is refunded. Up to 25% may be refunded depending on the milestone.',
-          '',
-          `Pay the retainer: ${site}/payment`,
+          agreementCopy,
+          paymentNote,
         ].join('\n'),
       })
     }

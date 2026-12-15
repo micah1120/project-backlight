@@ -1,9 +1,16 @@
 import { jsPDF } from 'jspdf'
 
 import { siteBrandLine, siteConfig } from '@/config/site'
+import type { CarePlanId } from '@/data/carePlans'
+import { DEFAULT_CARE_PLAN_ID } from '@/data/carePlans'
 import type { QuoteLineItem } from '@/data/projectPricing'
-import { BALANCE_PERCENT, DEPOSIT_PERCENT } from '@/data/projectPricing'
 import { studioContact } from '@/data/studio'
+import {
+  buildCommercialAgreementSections,
+  buildCommunityAgreementSections,
+  carePlanIdFromName,
+  sectionsToPlainText,
+} from '@/lib/agreementDocument'
 
 export type PaymentReceiptData = {
   kind: 'payment'
@@ -38,6 +45,7 @@ export type AgreementReceiptData = {
   milestoneFinal: number
   carePlanName?: string
   carePlanMonthly?: number
+  carePlanId?: CarePlanId
   signedFullName: string
   signatureDataUrl?: string
 }
@@ -92,6 +100,70 @@ function studioLines(doc: jsPDF, y: number) {
   doc.text(studioContact.email, 20, y + 10)
   doc.text(studioContact.phone, 20, y + 15)
   doc.setTextColor(0)
+}
+
+function agreementPlainText(data: AgreementReceiptData) {
+  const carePlanId =
+    data.carePlanId ?? carePlanIdFromName(data.carePlanName) ?? DEFAULT_CARE_PLAN_ID
+  const sections = buildCommercialAgreementSections({
+    serviceType: data.serviceType,
+    quoteTotal: data.quoteTotal,
+    setupFee: data.setupFee,
+    quoteLineItems: data.quoteLineItems ?? [],
+    estimatedTimeline: data.estimatedTimeline ?? '',
+    carePlanId,
+    deposit: data.depositDue,
+    balanceDue: data.milestoneFinal,
+  })
+  return sectionsToPlainText('Web design & development agreement', sections, {
+    name: data.name,
+    email: data.email,
+    phone: data.phone,
+    businessName: data.businessName,
+    projectTitle: data.projectTitle,
+    projectId: data.projectId,
+    receiptId: data.receiptId,
+    signedFullName: data.signedFullName,
+    signedAt: data.issuedAt,
+  })
+}
+
+function communityPlainText(data: CommunityAgreementReceiptData) {
+  return sectionsToPlainText(
+    'Community nonprofit website agreement',
+    buildCommunityAgreementSections(),
+    {
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      organizationName: data.organizationName,
+      projectTitle: data.projectTitle,
+      receiptId: data.receiptId,
+      signedFullName: data.signedFullName,
+      signedAt: data.issuedAt,
+    },
+  )
+}
+
+function addPdfWrappedText(
+  doc: jsPDF,
+  y: number,
+  text: string,
+  maxY = 270,
+): number {
+  const lines = doc.splitTextToSize(text, 170)
+  doc.setFontSize(9)
+  doc.setFont('helvetica', 'normal')
+  let cursor = y
+  for (const line of lines) {
+    if (cursor > maxY) {
+      doc.addPage()
+      cursor = 20
+    }
+    doc.text(line, 20, cursor)
+    cursor += 4.5
+  }
+  return cursor + 4
 }
 
 function addPdfSection(
@@ -166,25 +238,13 @@ export function downloadReceiptPdf(data: ReceiptData) {
       `Status: ${data.paymentStatus ?? 'Paid via Stripe Checkout'}`,
     ])
   } else if (data.kind === 'agreement') {
-    y = addPdfSection(doc, y, 'Agreement summary', [
-      `Project quote: $${data.quoteTotal.toLocaleString()}`,
-      `Setup fee included: $${data.setupFee.toLocaleString()}`,
-      ...(data.estimatedTimeline
-        ? [`Timeline: ${data.estimatedTimeline}`]
-        : []),
-      ...(data.carePlanName
-        ? [
-            `After launch: ${data.carePlanName}${data.carePlanMonthly && data.carePlanMonthly > 0 ? ` ($${data.carePlanMonthly}/mo)` : ''}`,
-          ]
-        : []),
-      `Project retainer (${Math.round(DEPOSIT_PERCENT * 100)}%): $${data.depositDue.toLocaleString()}`,
-      'Retainer holds the start date and covers other work set aside.',
-      'Not refunded once work starts. Up to 25% may be refunded by milestone.',
-      `Balance at handover (${Math.round(BALANCE_PERCENT * 100)}%): $${data.milestoneFinal.toLocaleString()}`,
-      `Signed by: ${data.signedFullName}`,
-    ])
+    y = addPdfWrappedText(doc, y, agreementPlainText(data))
     if (data.signatureDataUrl) {
       try {
+        if (y > 240) {
+          doc.addPage()
+          y = 20
+        }
         doc.addImage(data.signatureDataUrl, 'PNG', 20, y + 2, 55, 22)
         y += 30
       } catch {
@@ -192,14 +252,13 @@ export function downloadReceiptPdf(data: ReceiptData) {
       }
     }
   } else {
-    y = addPdfSection(doc, y, 'Agreement summary', [
-      'Scope: 3–5 page site — Home, About, News/Events, Contact, optional donations',
-      'Studio provides: domain setup, database config, hosting setup, simple CMS',
-      'Organization pays ongoing domain, database, and hosting fees',
-      `Signed by: ${data.signedFullName}`,
-    ])
+    y = addPdfWrappedText(doc, y, communityPlainText(data))
     if (data.signatureDataUrl) {
       try {
+        if (y > 240) {
+          doc.addPage()
+          y = 20
+        }
         doc.addImage(data.signatureDataUrl, 'PNG', 20, y + 2, 55, 22)
         y += 30
       } catch {
@@ -210,10 +269,11 @@ export function downloadReceiptPdf(data: ReceiptData) {
 
   doc.setFontSize(9)
   doc.setTextColor(120)
+  const footerY = Math.min(y + 8, 280)
   doc.text(
-    'This document is your studio copy. Keep it for your records.',
+    'Full agreement text as read and signed. Keep this copy for your records.',
     20,
-    265,
+    footerY,
   )
 
   const slug = data.projectTitle.replace(/[^\w]+/g, '-').slice(0, 40)
@@ -257,28 +317,11 @@ function renderReceiptPrintDocument(data: ReceiptData): string {
       ? `<img src="${data.signatureDataUrl}" alt="Signature" width="220" height="88" style="display:block;margin-top:8px;" />`
       : ''
 
-  const agreementExtra =
+  const agreementBody =
     data.kind === 'agreement'
-      ? `
-        ${data.projectId ? `<tr><td>Project ID</td><td>${escapeHtml(data.projectId)}</td></tr>` : ''}
-        <tr><td>Business</td><td>${escapeHtml(data.businessName || '—')}</td></tr>
-        <tr><td>Project type</td><td>${escapeHtml(data.serviceType)}</td></tr>
-        <tr><td>Project quote</td><td>${money(data.quoteTotal)}</td></tr>
-        <tr><td>Setup fee (included)</td><td>${money(data.setupFee)}</td></tr>
-        ${data.estimatedTimeline ? `<tr><td>Timeline</td><td>${escapeHtml(data.estimatedTimeline)}</td></tr>` : ''}
-        <tr><td>Project retainer (${Math.round(DEPOSIT_PERCENT * 100)}%)</td><td>${money(data.depositDue)}</td></tr>
-        <tr><td>Retainer terms</td><td>Holds the start date and covers other work set aside. Not refunded once work has started. Up to 25% may be refunded depending on the milestone.</td></tr>
-        <tr><td>Balance at handover (${Math.round(BALANCE_PERCENT * 100)}%)</td><td>${money(data.milestoneFinal)}</td></tr>
-        <tr><td>Signed by</td><td>${escapeHtml(data.signedFullName)}</td></tr>
-      `
+      ? `<pre class="agreement">${escapeHtml(agreementPlainText(data))}</pre>`
       : data.kind === 'community-agreement'
-        ? `
-        <tr><td>Organization</td><td>${escapeHtml(data.organizationName)}</td></tr>
-        <tr><td>Program</td><td>Free community nonprofit website</td></tr>
-        <tr><td>Scope</td><td>3–5 pages with optional donations; CMS included</td></tr>
-        <tr><td>Ongoing costs</td><td>Domain, database, and hosting paid by the organization</td></tr>
-        <tr><td>Signed by</td><td>${escapeHtml(data.signedFullName)}</td></tr>
-      `
+        ? `<pre class="agreement">${escapeHtml(communityPlainText(data))}</pre>`
         : ''
 
   const paymentExtra = isPayment
@@ -300,6 +343,7 @@ function renderReceiptPrintDocument(data: ReceiptData): string {
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     td { padding: 8px 0; vertical-align: top; border-bottom: 1px solid #eee; }
     td:first-child { width: 38%; color: #666; padding-right: 12px; }
+    pre.agreement { font-family: Georgia, 'Times New Roman', serif; font-size: 12px; line-height: 1.55; white-space: pre-wrap; margin: 24px 0 0; padding: 16px 0; border-top: 2px solid #111; }
     .footer { margin-top: 32px; font-size: 11px; color: #999; }
     @media print {
       body { padding: 16px; }
@@ -319,11 +363,11 @@ function renderReceiptPrintDocument(data: ReceiptData): string {
     <tr><td>Email</td><td>${escapeHtml(data.email)}</td></tr>
     <tr><td>Phone</td><td>${escapeHtml(data.phone)}</td></tr>
     <tr><td>Project</td><td>${escapeHtml(data.projectTitle)}</td></tr>
-    ${agreementExtra}
     ${paymentExtra}
   </table>
-  ${signatureBlock}
-  <p class="footer">Keep this copy for your records.</p>
+  ${agreementBody}
+  ${signatureBlock && !agreementBody ? signatureBlock : agreementBody && (data.kind === 'agreement' || data.kind === 'community-agreement') && data.signatureDataUrl ? `<p style="margin-top:16px;"><strong>Signature on file</strong><br/><img src="${data.signatureDataUrl}" alt="Signature" width="220" height="88" style="display:block;margin-top:8px;" /></p>` : signatureBlock}
+  <p class="footer">Full agreement text as read and signed. Keep this copy for your records.</p>
 </body>
 </html>`
 }

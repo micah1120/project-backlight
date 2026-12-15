@@ -306,5 +306,6 @@ function signedAgreementFromRow(value: unknown): SignedAgreement | undefined {
     quoteLineItems: Array.isArray(row.quoteLineItems) ? row.quoteLineItems : [],
     carePlanName: row.carePlanName || '',
     carePlanMonthly: Number(row.carePlanMonthly) || 0,
+    carePlanId: row.carePlanId as SignedAgreement['carePlanId'],
   }
 }
