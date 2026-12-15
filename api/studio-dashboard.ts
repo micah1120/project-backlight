@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 
 import { methodNotAllowed } from './http.js'
 import { requireStudioSession } from './studioAuth.js'
+import { bookStageFromProjectRow } from './studioBookMilestone.js'
 import {
   amountOwed,
   clientMilestoneFromRow,
@@ -60,6 +61,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ...project,
         milestone,
         milestoneLabel: milestoneLabel(milestone),
+        milestoneStage: bookStageFromProjectRow(row),
         amountOwed: amountOwed(project.quoteTotal, paid),
       }
     })

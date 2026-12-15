@@ -1,3 +1,4 @@
+import { bookStageFromPipelineProject } from '@/lib/bookMilestone'
 import type { BookMilestoneStage, ClientBookEntry } from '@/lib/studioTypes'
 import type { StudioDashboardClient } from '@/lib/studioDashboard'
 
@@ -5,12 +6,16 @@ function normalizeEmail(value: string) {
   return value.trim().toLowerCase()
 }
 
-function milestoneToBookStage(milestone: string): BookMilestoneStage {
-  if (milestone === 'paid_in_full') return 'completed'
-  if (milestone === 'quote' || milestone === 'awaiting_signature') {
-    return 'pending'
-  }
-  return 'in_progress'
+function dashboardClientBookStage(client: StudioDashboardClient): BookMilestoneStage {
+  if (client.milestoneStage) return client.milestoneStage
+  return bookStageFromPipelineProject({
+    quoteTotal: client.quoteTotal,
+    amountPaid: client.amountPaid,
+    depositDue: client.depositDue,
+    signedAgreement: client.signedAgreement,
+    pipelineStage: client.pipelineStage,
+    financialMilestone: client.milestone,
+  })
 }
 
 /** Build client book rows from the projects list when the book API is unavailable. */
@@ -27,7 +32,7 @@ export function clientBookEntriesFromDashboardClients(
   for (const client of clients) {
     const email = client.email.trim()
     const key = email ? `email:${normalizeEmail(email)}` : `project:${client.id}`
-    const stage = milestoneToBookStage(client.milestone)
+    const stage = dashboardClientBookStage(client)
     const existing = map.get(key) ?? {
       bookId: null,
       name: client.name || client.businessName || email || 'Client',

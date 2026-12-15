@@ -12,6 +12,9 @@ export type StudioDashboardClient = {
   depositDue?: number
   milestone: string
   milestoneLabel: string
+  milestoneStage?: 'pending' | 'in_progress' | 'completed'
+  pipelineStage?: string | null
+  signedAgreement?: unknown
   updatedAt?: string
 }
 

@@ -7,15 +7,26 @@ import {
   formatStudioUsd,
   studioCardClass,
 } from '@/components/dashboard/dashboardUi'
+import { ProjectStageIndicator } from '@/components/dashboard/ProjectStageIndicator'
 import { useAuth } from '@/contexts/AuthContext'
+import { bookStageFromPipelineProject } from '@/lib/bookMilestone'
 import { fetchStudioDashboard } from '@/lib/studioDashboard'
 import { cn } from '@/lib/utils'
 
-function MilestonePill({ label }: { label: string }) {
+function ProjectCardStatus({
+  label,
+  stage,
+}: {
+  label: string
+  stage: 'pending' | 'in_progress' | 'completed'
+}) {
   return (
-    <span className="inline-block rounded-full bg-[#f0f0ee] px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-[#555] uppercase">
-      {label}
-    </span>
+    <div className="flex flex-col gap-1.5">
+      <ProjectStageIndicator stage={stage} />
+      <span className="inline-block w-fit rounded-full bg-[#f0f0ee] px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-[#555] uppercase">
+        {label}
+      </span>
+    </div>
   )
 }
 
@@ -145,7 +156,20 @@ export function DashboardPage() {
               >
               <article>
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <MilestonePill label={client.milestoneLabel} />
+                  <ProjectCardStatus
+                    label={client.milestoneLabel}
+                    stage={
+                      client.milestoneStage ??
+                      bookStageFromPipelineProject({
+                        quoteTotal: client.quoteTotal,
+                        amountPaid: client.amountPaid,
+                        depositDue: client.depositDue,
+                        signedAgreement: client.signedAgreement,
+                        pipelineStage: client.pipelineStage,
+                        financialMilestone: client.milestone,
+                      })
+                    }
+                  />
                   <span className="font-mono text-xs font-semibold text-black">
                     {client.id}
                   </span>

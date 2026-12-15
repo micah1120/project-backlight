@@ -1,4 +1,8 @@
 import {
+  displayPipelineStage,
+  parsePipelineStage,
+} from '../src/lib/studioPipeline.js'
+import {
   clientMilestoneFromRow,
   type StudioClientMilestone,
 } from './studioMilestone.js'
@@ -16,8 +20,27 @@ export function bookStageFromProjectMilestone(
   return 'in_progress'
 }
 
+function agreementIsComplete(row: ClientProjectRow) {
+  return row.signed_agreement != null && typeof row.signed_agreement === 'object'
+}
+
 export function bookStageFromProjectRow(row: ClientProjectRow): BookMilestoneStage {
-  return bookStageFromProjectMilestone(clientMilestoneFromRow(row))
+  const financial = clientMilestoneFromRow(row)
+  const pipelineStageStored = parsePipelineStage(row.pipeline_stage)
+  const effective = displayPipelineStage({
+    quoteTotal: Number(row.quote_total) || 0,
+    amountPaid: row.amount_paid != null ? Number(row.amount_paid) : 0,
+    depositDue:
+      row.deposit_due != null ? Number(row.deposit_due) : undefined,
+    signedAgreement: row.signed_agreement,
+    pipelineStageStored,
+  })
+  if (effective === 'project_completed') return 'completed'
+  if (!agreementIsComplete(row)) return 'pending'
+  if (financial === 'quote' || financial === 'awaiting_signature') {
+    return 'pending'
+  }
+  return 'in_progress'
 }
 
 const stageRank: Record<BookMilestoneStage, number> = {
