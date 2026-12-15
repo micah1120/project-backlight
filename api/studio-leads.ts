@@ -16,6 +16,7 @@ export type StudioLead = {
   name: string
   email: string
   phone: string
+  businessName?: string
   serviceType?: string
   projectTitle: string
   message?: string
@@ -51,13 +52,42 @@ function projectIdFromPayload(payload: Record<string, unknown>) {
   return typeof raw === 'string' && raw.trim() ? raw.trim() : undefined
 }
 
-function leadFromSubmission(row: StudioSubmissionListRow): StudioLead | null {
+function inquiryContactLookup(rows: StudioSubmissionListRow[]) {
+  const phoneByEmail = new Map<string, string>()
+  const businessByEmail = new Map<string, string>()
+  for (const row of rows) {
+    if (row.kind !== 'project_inquiry') continue
+    const payload = row.payload
+    const email = str(payload.email).toLowerCase()
+    if (!email) continue
+    const phone = str(payload.phone)
+    if (phone && !phoneByEmail.has(email)) phoneByEmail.set(email, phone)
+    const business = str(payload.businessName)
+    if (business && !businessByEmail.has(email)) {
+      businessByEmail.set(email, business)
+    }
+  }
+  return { phoneByEmail, businessByEmail }
+}
+
+function leadFromSubmission(
+  row: StudioSubmissionListRow,
+  inquiryLookup: ReturnType<typeof inquiryContactLookup>,
+): StudioLead | null {
   if (row.kind !== 'schedule_call' && row.kind !== 'contact') return null
 
   const payload = row.payload
   const email = str(payload.email) || str(row.client_email)
+  const emailKey = email.toLowerCase()
   const name = str(payload.name) || (email ? email.split('@')[0] : 'Lead')
-  const phone = str(payload.phone)
+  let phone = str(payload.phone)
+  if (!phone && emailKey) {
+    phone = inquiryLookup.phoneByEmail.get(emailKey) ?? ''
+  }
+  const businessName =
+    str(payload.businessName) ||
+    (emailKey ? inquiryLookup.businessByEmail.get(emailKey) : '') ||
+    undefined
   const service = str(payload.service)
   const projectId = projectIdFromPayload(payload)
 
@@ -71,6 +101,7 @@ function leadFromSubmission(row: StudioSubmissionListRow): StudioLead | null {
       name,
       email,
       phone,
+      businessName,
       projectTitle: message
         ? `Contact — ${name}`
         : `Contact — ${name || email || 'Message'}`,
@@ -98,6 +129,7 @@ function leadFromSubmission(row: StudioSubmissionListRow): StudioLead | null {
     name,
     email,
     phone,
+    businessName,
     serviceType: service || undefined,
     projectTitle,
     message: question || undefined,
@@ -120,12 +152,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const rows = await listStudioSubmissions({
-      kinds: ['schedule_call', 'contact'],
+      kinds: ['schedule_call', 'contact', 'project_inquiry'],
       limit: 300,
     })
 
-    const leads = rows
-      .map(leadFromSubmission)
+    const leadRows = rows.filter(
+      (row) => row.kind === 'schedule_call' || row.kind === 'contact',
+    )
+    const inquiryLookup = inquiryContactLookup(rows)
+
+    const leads = leadRows
+      .map((row) => leadFromSubmission(row, inquiryLookup))
       .filter((row): row is StudioLead => row !== null)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 

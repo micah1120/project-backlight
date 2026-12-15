@@ -79,6 +79,69 @@ function inquirySummaryText(
     .join('\n')
 }
 
+async function sendProjectInquiryNotifications(input: {
+  payload: Record<string, unknown>
+  email: string
+  savedId: string
+  titleForRow: string
+  quoteTotal: number
+}) {
+  const { payload, email, savedId, titleForRow, quoteTotal } = input
+
+  const summaryForStudio = inquirySummaryText(payload, savedId)
+  const summaryForClient = inquirySummaryText(payload, savedId, {
+    forClient: true,
+  })
+
+  const callWhen = [payload.callDate, payload.callTime].filter(Boolean).join(' ')
+  await notifyStudio({
+    subject: callWhen
+      ? `Quote intake + call — ${payload.service ?? 'site'} — ${email}`
+      : `Quote intake — ${payload.service ?? 'site'} — $${quoteTotal || '?'}`,
+    text: summaryForStudio,
+  })
+
+  if (!email.includes('@') || !savedId) return
+
+  const site = publicSiteUrl()
+  let clientHtml: string | undefined
+  try {
+    const receiptData = quoteIntakeReceiptFromPayload(payload, savedId)
+    receiptData.projectTitle = titleForRow
+    clientHtml = renderReceiptEmailHtml(
+      receiptData,
+      'Thanks for building a quote with Project Backlight. Below is your quote work order — you can print this email or save it as a PDF from your mail app.',
+      site,
+    )
+  } catch (error) {
+    console.error('[api] quote receipt html', error)
+  }
+
+  let attachments: EmailAttachment[] | undefined
+  try {
+    const receiptData = quoteIntakeReceiptFromPayload(payload, savedId)
+    receiptData.projectTitle = titleForRow
+    const pdf = await receiptPdfBase64(receiptData)
+    attachments = [
+      { filename: receiptPdfFilename(receiptData), content: pdf },
+    ]
+  } catch (error) {
+    console.error('[api] quote receipt pdf', error)
+  }
+
+  await sendClientEmail(email, {
+    subject: `Your quote work order — ${savedId}`,
+    text: [
+      summaryForClient,
+      '',
+      'Your quote work order is attached as a PDF, with the full HTML layout in this message.',
+      `Look up this project: ${site}/payment`,
+    ].join('\n'),
+    html: clientHtml,
+    attachments,
+  })
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requirePost(req, res)) return
   if (!isStudioBackendConfigured()) return backendUnavailable(res)
@@ -100,6 +163,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ? `${payload.name} — ${typeof payload.service === 'string' ? payload.service : 'site'}`
         : ''
 
+  let savedId = ''
+
   try {
     await insertSubmission({
       kind: 'project_inquiry',
@@ -109,7 +174,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       quoteTotal: Number.isFinite(quoteTotal) ? quoteTotal : undefined,
     })
 
-    let savedId = ''
     const titleForRow = projectTitle || 'Project quote'
     if (email) {
       const saved = await upsertClientProject({
@@ -139,64 +203,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         throw new Error('Could not save client project record')
       }
       savedId = saved.id
+    } else if (clientProjectId) {
+      savedId = clientProjectId
     }
-
-    const summaryForStudio = inquirySummaryText(payload, savedId)
-    const summaryForClient = inquirySummaryText(payload, savedId, {
-      forClient: true,
-    })
-
-    const callWhen = [payload.callDate, payload.callTime].filter(Boolean).join(' ')
-    await notifyStudio({
-      subject: callWhen
-        ? `Quote intake + call — ${payload.service ?? 'site'} — ${email}`
-        : `Quote intake — ${payload.service ?? 'site'} — $${quoteTotal || '?'}`,
-      text: summaryForStudio,
-    })
-
-    if (email && savedId) {
-      const site = publicSiteUrl()
-      let clientHtml: string | undefined
-      try {
-        const receiptData = quoteIntakeReceiptFromPayload(payload, savedId)
-        receiptData.projectTitle = titleForRow
-        clientHtml = renderReceiptEmailHtml(
-          receiptData,
-          'Thanks for building a quote with Project Backlight. Below is your quote work order — you can print this email or save it as a PDF from your mail app.',
-          site,
-        )
-      } catch (error) {
-        console.error('[api] quote receipt html', error)
-      }
-
-      let attachments: EmailAttachment[] | undefined
-      try {
-        const receiptData = quoteIntakeReceiptFromPayload(payload, savedId)
-        receiptData.projectTitle = titleForRow
-        const pdf = await receiptPdfBase64(receiptData)
-        attachments = [
-          { filename: receiptPdfFilename(receiptData), content: pdf },
-        ]
-      } catch (error) {
-        console.error('[api] quote receipt pdf', error)
-      }
-
-      await sendClientEmail(email, {
-        subject: `Your quote work order — ${savedId}`,
-        text: [
-          summaryForClient,
-          '',
-          'Your quote work order is attached as a PDF, with the full HTML layout in this message.',
-          `Look up this project: ${site}/payment`,
-        ].join('\n'),
-        html: clientHtml,
-        attachments,
-      })
-    }
-
-    return res.status(200).json({ ok: true, stored: true, projectId: savedId })
   } catch (error) {
-    console.error('[api] submit-project-inquiry', error)
+    console.error('[api] submit-project-inquiry save', error)
     return res.status(500).json({ error: 'Could not save inquiry' })
+  }
+
+  if (!savedId) {
+    return res.status(400).json({ error: 'Email is required to create a project' })
+  }
+
+  res.status(200).json({ ok: true, stored: true, projectId: savedId })
+
+  try {
+    await sendProjectInquiryNotifications({
+      payload,
+      email,
+      savedId,
+      titleForRow: projectTitle || 'Project quote',
+      quoteTotal,
+    })
+  } catch (error) {
+    console.error('[api] submit-project-inquiry notifications', error)
   }
 }

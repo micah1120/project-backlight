@@ -66,7 +66,12 @@ export async function deliverProjectInquiry(
       }
       return { stored: false, status: response.status, errorMessage }
     }
-    const body = (await response.json()) as { projectId?: string }
+    let body: { projectId?: string } = {}
+    try {
+      body = (await response.json()) as { projectId?: string }
+    } catch {
+      return { stored: true, projectId: data.clientProjectId }
+    }
     const projectId =
       typeof body.projectId === 'string' && body.projectId
         ? body.projectId

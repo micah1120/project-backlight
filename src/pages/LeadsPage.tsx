@@ -37,23 +37,57 @@ function LeadCard({ lead }: { lead: StudioLead }) {
         </time>
       </div>
       <h2 className="font-heading mt-4 text-xl text-black">{lead.projectTitle}</h2>
-      <p className="mt-1 text-sm text-[#666]">{lead.name}</p>
-      <dl className="mt-5 space-y-1 text-sm text-[#666]">
+      {lead.businessName ? (
+        <p className="mt-1 text-sm text-[#888]">{lead.businessName}</p>
+      ) : null}
+      <dl className="mt-5 grid gap-3 border-t border-[#eee] pt-4 text-sm">
         <div>
-          <a
-            href={`mailto:${lead.email}`}
-            className="underline-offset-2 hover:underline"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {lead.email}
-          </a>
+          <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+            Name
+          </dt>
+          <dd className="mt-1 font-medium text-black">{lead.name || '—'}</dd>
         </div>
-        <div>{lead.phone || '—'}</div>
+        <div>
+          <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+            Email
+          </dt>
+          <dd className="mt-1 text-[#444]">
+            {lead.email ? (
+              <a
+                href={`mailto:${lead.email}`}
+                className="font-medium text-black underline-offset-2 hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {lead.email}
+              </a>
+            ) : (
+              '—'
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+            Phone
+          </dt>
+          <dd className="mt-1 font-medium text-black">
+            {lead.phone || 'Not provided'}
+          </dd>
+        </div>
         {lead.serviceType ? (
-          <div className="text-[#888]">{lead.serviceType}</div>
+          <div>
+            <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+              Service
+            </dt>
+            <dd className="mt-1 text-[#666]">{lead.serviceType}</dd>
+          </div>
         ) : null}
         {lead.callLabel ? (
-          <div className="font-medium text-black">Call: {lead.callLabel}</div>
+          <div>
+            <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+              Call time
+            </dt>
+            <dd className="mt-1 font-medium text-black">{lead.callLabel}</dd>
+          </div>
         ) : null}
       </dl>
       {lead.message ? (

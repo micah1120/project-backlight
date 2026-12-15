@@ -6,6 +6,7 @@ export type StudioLead = {
   name: string
   email: string
   phone: string
+  businessName?: string
   serviceType?: string
   projectTitle: string
   message?: string

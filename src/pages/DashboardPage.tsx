@@ -57,64 +57,17 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-            Operations
-          </p>
-          <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
-            Projects
-          </h1>
-          <p className="mt-2 text-sm text-[#666]">
-            Balances and milestones from Supabase and Stripe.
-          </p>
-        </div>
-        <Link
-          to="/login"
-          className="text-xs font-semibold tracking-wide text-[#7a7a7a] uppercase underline underline-offset-4"
-        >
-          Studio login
-        </Link>
-      </header>
-
-      <section
-        id="stripe"
-        className={cn(studioCardClass, 'mt-8 scroll-mt-8')}
-      >
-        <h2 className="font-display text-lg font-bold text-black">
-          Stripe balance
-        </h2>
-        <p className="mt-1 text-sm text-[#666]">
-          Connected account — USD
+      <header>
+        <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+          Operations
         </p>
-        {isLoading ? (
-          <p className="mt-4 text-sm text-[#999]">Loading…</p>
-        ) : data?.stripe ? (
-          <dl className="mt-6 grid gap-6 sm:grid-cols-2">
-            <div>
-              <dt className="text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
-                Available
-              </dt>
-              <dd className="mt-1 font-display text-3xl font-bold text-black">
-                {formatStudioUsd(data.stripe.availableUsd)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
-                Pending
-              </dt>
-              <dd className="mt-1 font-display text-3xl font-bold text-[#555]">
-                {formatStudioUsd(data.stripe.pendingUsd)}
-              </dd>
-            </div>
-          </dl>
-        ) : (
-          <p className="mt-4 text-sm text-[#999]">
-            Add <code className="text-xs">STRIPE_SECRET_KEY</code> on Vercel to
-            show balance here.
-          </p>
-        )}
-      </section>
+        <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
+          Projects
+        </h1>
+        <p className="mt-2 text-sm text-[#666]">
+          Client milestones and amounts from your studio database.
+        </p>
+      </header>
 
       <section className="mt-8">
         <label className="relative block">

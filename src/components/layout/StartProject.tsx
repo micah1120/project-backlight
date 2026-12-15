@@ -268,13 +268,18 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
         delivered.status === 503
           ? 'Backend is not configured on this environment. Use the live site or vercel dev.'
           : delivered.status === 0
-            ? 'This dev server has no API routes. Restart with npm run dev:api, or submit on projectbacklight.com.'
+            ? 'Connection dropped before we got a confirmation. If payment or agreement lookup works, your project ID is already saved below.'
             : delivered.status === 500
               ? 'The studio server errored while saving. Try again in a minute — if it persists, contact the studio.'
               : delivered.errorMessage ??
                 'Your quote is saved in this browser only. Try again on projectbacklight.com.'
-      toast.error('Could not reach the studio server', { description })
-    } else if (delivered.projectId && delivered.projectId !== clientProjectId) {
+      toast.error('Could not confirm your submission', { description })
+    } else {
+      toast.success('Quote submitted', {
+        description: `Project ${delivered.projectId ?? clientProjectId} is ready for agreement and payment.`,
+      })
+    }
+    if (delivered.stored && delivered.projectId && delivered.projectId !== clientProjectId) {
       rememberClientProject({
         id: delivered.projectId,
         email: draft.email.trim(),

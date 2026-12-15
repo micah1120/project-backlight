@@ -49,6 +49,35 @@ function quoteTotalFromPayload(payload: Record<string, unknown>) {
   return null
 }
 
+function callAppointmentDedupeKey(appt: StudioCallAppointment) {
+  return `${appt.email.trim().toLowerCase()}|${appt.callDate}|${appt.callTime}`
+}
+
+function callAppointmentRank(appt: StudioCallAppointment) {
+  return appt.source === 'quote_intake' ? 2 : 1
+}
+
+/** Same slot from quote intake + schedule-call (or double submit) → one calendar row. */
+export function dedupeCallAppointments(
+  appointments: StudioCallAppointment[],
+) {
+  const byKey = new Map<string, StudioCallAppointment>()
+  for (const appt of appointments) {
+    const key = callAppointmentDedupeKey(appt)
+    const existing = byKey.get(key)
+    if (!existing) {
+      byKey.set(key, appt)
+      continue
+    }
+    const replace =
+      callAppointmentRank(appt) > callAppointmentRank(existing) ||
+      (callAppointmentRank(appt) === callAppointmentRank(existing) &&
+        appt.submittedAt > existing.submittedAt)
+    if (replace) byKey.set(key, appt)
+  }
+  return [...byKey.values()]
+}
+
 export function appointmentFromSubmission(
   row: StudioSubmissionListRow,
 ): StudioCallAppointment | null {
@@ -144,14 +173,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         limit: 250,
       })
 
-      const appointments = rows
-        .map(appointmentFromSubmission)
-        .filter((row): row is StudioCallAppointment => row !== null)
-        .sort((a, b) => {
-          const dateCmp = a.callDate.localeCompare(b.callDate)
-          if (dateCmp !== 0) return dateCmp
-          return a.callTime.localeCompare(b.callTime)
-        })
+      const appointments = dedupeCallAppointments(
+        rows
+          .map(appointmentFromSubmission)
+          .filter((row): row is StudioCallAppointment => row !== null),
+      ).sort((a, b) => {
+        const dateCmp = a.callDate.localeCompare(b.callDate)
+        if (dateCmp !== 0) return dateCmp
+        return a.callTime.localeCompare(b.callTime)
+      })
 
       return res.status(200).json({ appointments })
     } catch (error) {

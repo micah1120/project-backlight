@@ -17,6 +17,7 @@ import { ClientBookPage } from '@/pages/ClientBookPage'
 import { LeadsPage } from '@/pages/LeadsPage'
 import { ClientProjectDetailPage } from '@/pages/ClientProjectDetailPage'
 import { DashboardPage } from '@/pages/DashboardPage'
+import { StripeDashboardPage } from '@/pages/StripeDashboardPage'
 import { HomePage } from '@/pages/HomePage'
 import { CmsDemoPage } from '@/pages/CmsDemoPage'
 import { CmsPortalPage } from '@/pages/CmsPortalPage'
@@ -95,6 +96,7 @@ function App() {
               <Route path="dashboard/leads" element={<LeadsPage />} />
               <Route path="dashboard/calls" element={<CallsPage />} />
               <Route path="dashboard/book" element={<ClientBookPage />} />
+              <Route path="dashboard/stripe" element={<StripeDashboardPage />} />
               <Route
                 path="dashboard/clients/:projectId"
                 element={<ClientProjectDetailPage />}

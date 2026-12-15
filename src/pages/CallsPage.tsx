@@ -168,11 +168,6 @@ export function CallsPage() {
     return (data ?? []).filter((row) => row.callDate.startsWith(prefix))
   }, [data, month, year])
 
-  const grouped = useMemo(
-    () => groupAppointmentsByDate(appointmentsInMonth),
-    [appointmentsInMonth],
-  )
-
   const shiftMonth = (delta: number) => {
     const date = new Date(year, month - 1 + delta, 1)
     setMonthCursor(monthStart(date.getFullYear(), date.getMonth() + 1))
@@ -182,6 +177,20 @@ export function CallsPage() {
     const today = new Date().toISOString().slice(0, 10)
     return (data ?? []).filter((row) => row.callDate >= today).slice(0, 6)
   }, [data])
+
+  const upcomingIds = useMemo(
+    () => new Set(upcoming.map((row) => row.id)),
+    [upcoming],
+  )
+
+  const appointmentsInMonthDeduped = useMemo(() => {
+    return appointmentsInMonth.filter((row) => !upcomingIds.has(row.id))
+  }, [appointmentsInMonth, upcomingIds])
+
+  const grouped = useMemo(
+    () => groupAppointmentsByDate(appointmentsInMonthDeduped),
+    [appointmentsInMonthDeduped],
+  )
 
   const cardActions = {
     onEdit: setEditTarget,
