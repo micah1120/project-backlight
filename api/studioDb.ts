@@ -1,4 +1,9 @@
 import { createClientProjectId } from './clientProjectId.js'
+import {
+  bookStageFromProjectRow,
+  maxBookStage,
+  type BookMilestoneStage,
+} from './studioBookMilestone.js'
 import { getSupabaseAdmin } from './supabaseAdmin.js'
 
 /** Stored on client_projects.signed_agreement — kept local so API handlers don't import frontend @/ modules. */
@@ -139,6 +144,15 @@ export async function upsertClientProject(input: {
     throw error
   }
 
+  const savedRow = await getClientProjectById(id)
+  if (savedRow) {
+    try {
+      await syncClientBookFromProject(savedRow)
+    } catch (syncError) {
+      console.error('[studio-db] sync client_book from project', syncError)
+    }
+  }
+
   return { stored: true as const, id }
 }
 
@@ -229,6 +243,14 @@ export async function applyStripePayment(input: {
         console.error('[studio-db] add amount paid', paidError)
         throw paidError
       }
+      const updated = await getClientProjectById(projectId)
+      if (updated) {
+        try {
+          await syncClientBookFromProject(updated)
+        } catch (syncError) {
+          console.error('[studio-db] sync client_book after payment', syncError)
+        }
+      }
     }
   }
 
@@ -243,8 +265,82 @@ export type ClientBookRow = {
   business_name: string | null
   notes: string | null
   status: string
+  milestone_stage?: string | null
   created_at: string
   updated_at: string
+}
+
+async function findClientBookByEmail(email: string) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase || !email.trim()) return null
+
+  const { data, error } = await supabase
+    .from('client_book')
+    .select('*')
+    .ilike('email', email.trim())
+    .maybeSingle()
+
+  if (error) {
+    if (error.code === '42P01') return null
+    throw error
+  }
+  return (data as ClientBookRow | null) ?? null
+}
+
+/** Keep client_book in sync when a site quote or signed agreement saves a project. */
+export async function syncClientBookFromProject(row: ClientProjectRow) {
+  const supabase = getSupabaseAdmin()
+  const email = row.email?.trim()
+  if (!supabase || !email) return { stored: false as const }
+
+  const name =
+    row.name?.trim() ||
+    row.business_name?.trim() ||
+    email.split('@')[0] ||
+    'Client'
+  const autoStage = bookStageFromProjectRow(row)
+  const existing = await findClientBookByEmail(email)
+
+  if (!existing) {
+    const { error } = await supabase.from('client_book').insert({
+      name,
+      email,
+      phone: row.phone?.trim() || null,
+      business_name: row.business_name?.trim() || null,
+      status: 'active',
+      milestone_stage: autoStage,
+      updated_at: new Date().toISOString(),
+    })
+    if (error) {
+      if (error.code === '42P01' || error.code === '42703') return { stored: false as const }
+      throw error
+    }
+    return { stored: true as const, created: true as const }
+  }
+
+  let milestoneStage = (existing.milestone_stage as BookMilestoneStage) || 'pending'
+  milestoneStage = maxBookStage(milestoneStage, autoStage)
+  if (milestoneStage === 'pending' && row.signed_agreement != null) {
+    milestoneStage = maxBookStage(milestoneStage, 'in_progress')
+  }
+
+  const { error } = await supabase
+    .from('client_book')
+    .update({
+      name: name || existing.name,
+      phone: row.phone?.trim() || existing.phone,
+      business_name: row.business_name?.trim() || existing.business_name,
+      milestone_stage: milestoneStage,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', existing.id)
+
+  if (error) {
+    if (error.code === '42P01' || error.code === '42703') return { stored: false as const }
+    throw error
+  }
+
+  return { stored: true as const, created: false as const }
 }
 
 export async function listClientBookRows() {
@@ -272,6 +368,7 @@ export async function insertClientBookRow(input: {
   businessName?: string
   notes?: string
   status?: string
+  milestoneStage?: BookMilestoneStage
 }) {
   const supabase = getSupabaseAdmin()
   if (!supabase) return { stored: false as const }
@@ -285,6 +382,7 @@ export async function insertClientBookRow(input: {
       business_name: input.businessName?.trim() || null,
       notes: input.notes?.trim() || null,
       status: input.status?.trim() || 'active',
+      milestone_stage: input.milestoneStage ?? 'pending',
       updated_at: new Date().toISOString(),
     })
     .select('id')
@@ -307,6 +405,7 @@ export async function updateClientBookRow(
     businessName?: string
     notes?: string
     status?: string
+    milestoneStage?: BookMilestoneStage
   },
 ) {
   const supabase = getSupabaseAdmin()
@@ -323,6 +422,9 @@ export async function updateClientBookRow(
   }
   if (input.notes !== undefined) row.notes = input.notes.trim() || null
   if (input.status !== undefined) row.status = input.status.trim()
+  if (input.milestoneStage !== undefined) {
+    row.milestone_stage = input.milestoneStage
+  }
 
   const { error } = await supabase.from('client_book').update(row).eq('id', id)
   if (error) {

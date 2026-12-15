@@ -34,6 +34,7 @@ export type ClientBookInput = {
   businessName?: string
   notes?: string
   status?: ClientBookEntry['status']
+  milestoneStage?: ClientBookEntry['milestoneStage']
 }
 
 export async function createClientBookEntry(
@@ -98,5 +99,14 @@ export async function ensureClientBookEntry(
     businessName: patch.businessName ?? entry.businessName,
     notes: patch.notes ?? entry.notes,
     status: patch.status ?? entry.status,
+    milestoneStage: patch.milestoneStage ?? entry.milestoneStage,
   })
+}
+
+export async function setClientBookMilestone(
+  accessToken: string,
+  entry: ClientBookEntry,
+  milestoneStage: ClientBookEntry['milestoneStage'],
+): Promise<void> {
+  await ensureClientBookEntry(accessToken, entry, { milestoneStage })
 }

@@ -11,11 +11,13 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/contexts/AuthContext'
+import { BookMilestonePicker } from '@/components/dashboard/BookMilestonePicker'
 import {
   createClientBookEntry,
   deleteClientBookEntry,
   ensureClientBookEntry,
   fetchClientBook,
+  setClientBookMilestone,
 } from '@/lib/studioClientBook'
 import type { ClientBookEntry } from '@/lib/studioTypes'
 import { cn } from '@/lib/utils'
@@ -69,6 +71,7 @@ export function ClientBookPage() {
         businessName: string
         notes: string
         status: ClientBookEntry['status']
+        milestoneStage: ClientBookEntry['milestoneStage']
       }
     }) => {
       const { mode, entry, values } = input
@@ -80,6 +83,7 @@ export function ClientBookPage() {
           businessName: values.businessName || undefined,
           notes: values.notes || undefined,
           status: values.status,
+          milestoneStage: values.milestoneStage,
         })
         return
       }
@@ -91,6 +95,7 @@ export function ClientBookPage() {
         businessName: values.businessName || undefined,
         notes: values.notes || undefined,
         status: values.status,
+        milestoneStage: values.milestoneStage,
       })
     },
     onSuccess: () => {
@@ -99,6 +104,18 @@ export function ClientBookPage() {
       toast.success('Client book updated')
     },
     onError: () => toast.error('Could not save — run migration 005_client_book.sql in Supabase if this is a new contact.'),
+  })
+
+  const milestoneMutation = useMutation({
+    mutationFn: (input: { entry: ClientBookEntry; stage: ClientBookEntry['milestoneStage'] }) =>
+      setClientBookMilestone(token, input.entry, input.stage),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['client-book'] })
+    },
+    onError: () =>
+      toast.error(
+        'Could not save milestone — run migrations 005 and 006 in Supabase if needed.',
+      ),
   })
 
   const deleteMutation = useMutation({
@@ -150,6 +167,12 @@ export function ClientBookPage() {
         />
       </label>
 
+      {error && !(error instanceof Error && error.message === 'SESSION_EXPIRED') ? (
+        <p className="mt-8 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+          Could not load the client book. Confirm the latest deploy is live and you are signed in.
+        </p>
+      ) : null}
+
       {isLoading ? (
         <p className="mt-8 text-sm text-[#666]">Loading client book…</p>
       ) : (
@@ -171,9 +194,13 @@ export function ClientBookPage() {
                       ) : null}
                     </div>
                   </div>
-                  <span className="rounded-full bg-[#f0f0ee] px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-[#555] uppercase">
-                    {entry.status}
-                  </span>
+                  <BookMilestonePicker
+                    value={entry.milestoneStage}
+                    disabled={milestoneMutation.isPending}
+                    onChange={(stage) =>
+                      milestoneMutation.mutate({ entry, stage })
+                    }
+                  />
                 </div>
 
                 <dl className="mt-5 grid gap-2 text-sm text-[#666]">
@@ -302,6 +329,7 @@ function BookModal({
     businessName: string
     notes: string
     status: ClientBookEntry['status']
+    milestoneStage: ClientBookEntry['milestoneStage']
   }) => void
 }) {
   const [values, setValues] = useState({
@@ -311,6 +339,8 @@ function BookModal({
     businessName: entry?.businessName ?? '',
     notes: entry?.notes ?? '',
     status: entry?.status ?? ('active' as ClientBookEntry['status']),
+    milestoneStage:
+      entry?.milestoneStage ?? ('pending' as ClientBookEntry['milestoneStage']),
   })
 
   return (
@@ -330,9 +360,15 @@ function BookModal({
           <Field label="Email" value={values.email} onChange={(v) => setValues((s) => ({ ...s, email: v }))} />
           <Field label="Phone" value={values.phone} onChange={(v) => setValues((s) => ({ ...s, phone: v }))} />
           <Field label="Business" value={values.businessName} onChange={(v) => setValues((s) => ({ ...s, businessName: v }))} />
+          <BookMilestonePicker
+            value={values.milestoneStage}
+            onChange={(milestoneStage) =>
+              setValues((s) => ({ ...s, milestoneStage }))
+            }
+          />
           <label className="block text-sm">
             <span className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
-              Status
+              Relationship
             </span>
             <select
               className="mt-1 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm"

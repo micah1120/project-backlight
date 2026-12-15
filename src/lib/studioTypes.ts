@@ -53,6 +53,8 @@ export type StudioClientDetail = {
   payments: StudioPaymentSummary[]
 }
 
+export type BookMilestoneStage = 'pending' | 'in_progress' | 'completed'
+
 export type ClientBookEntry = {
   key: string
   bookId: string | null
@@ -62,6 +64,7 @@ export type ClientBookEntry = {
   businessName?: string
   notes?: string
   status: 'lead' | 'active' | 'past' | 'partner'
+  milestoneStage: BookMilestoneStage
   projectIds: string[]
   projectCount: number
   totalQuoted: number
