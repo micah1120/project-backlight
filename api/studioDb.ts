@@ -279,13 +279,15 @@ async function findClientBookByEmail(email: string) {
     .from('client_book')
     .select('*')
     .ilike('email', email.trim())
-    .maybeSingle()
+    .order('updated_at', { ascending: false })
+    .limit(1)
 
   if (error) {
     if (error.code === '42P01') return null
-    throw error
+    console.warn('[studio-db] find client_book by email', error.message)
+    return null
   }
-  return (data as ClientBookRow | null) ?? null
+  return (data?.[0] as ClientBookRow | undefined) ?? null
 }
 
 /** Keep client_book in sync when a site quote or signed agreement saves a project. */
@@ -303,18 +305,25 @@ export async function syncClientBookFromProject(row: ClientProjectRow) {
   const existing = await findClientBookByEmail(email)
 
   if (!existing) {
-    const { error } = await supabase.from('client_book').insert({
+    const base = {
       name,
       email,
       phone: row.phone?.trim() || null,
       business_name: row.business_name?.trim() || null,
       status: 'active',
-      milestone_stage: autoStage,
       updated_at: new Date().toISOString(),
+    }
+    let { error } = await supabase.from('client_book').insert({
+      ...base,
+      milestone_stage: autoStage,
     })
+    if (error?.code === '42703') {
+      ;({ error } = await supabase.from('client_book').insert(base))
+    }
     if (error) {
-      if (error.code === '42P01' || error.code === '42703') return { stored: false as const }
-      throw error
+      if (error.code === '42P01') return { stored: false as const }
+      console.warn('[studio-db] sync client_book insert', error.message)
+      return { stored: false as const }
     }
     return { stored: true as const, created: true as const }
   }
@@ -325,20 +334,25 @@ export async function syncClientBookFromProject(row: ClientProjectRow) {
     milestoneStage = maxBookStage(milestoneStage, 'in_progress')
   }
 
-  const { error } = await supabase
+  const patch = {
+    name: name || existing.name,
+    phone: row.phone?.trim() || existing.phone,
+    business_name: row.business_name?.trim() || existing.business_name,
+    updated_at: new Date().toISOString(),
+  }
+  let { error } = await supabase
     .from('client_book')
-    .update({
-      name: name || existing.name,
-      phone: row.phone?.trim() || existing.phone,
-      business_name: row.business_name?.trim() || existing.business_name,
-      milestone_stage: milestoneStage,
-      updated_at: new Date().toISOString(),
-    })
+    .update({ ...patch, milestone_stage: milestoneStage })
     .eq('id', existing.id)
 
+  if (error?.code === '42703') {
+    ;({ error } = await supabase.from('client_book').update(patch).eq('id', existing.id))
+  }
+
   if (error) {
-    if (error.code === '42P01' || error.code === '42703') return { stored: false as const }
-    throw error
+    if (error.code === '42P01') return { stored: false as const }
+    console.warn('[studio-db] sync client_book update', error.message)
+    return { stored: false as const }
   }
 
   return { stored: true as const, created: false as const }
@@ -354,9 +368,8 @@ export async function listClientBookRows() {
     .order('updated_at', { ascending: false })
 
   if (error) {
-    if (error.code === '42P01') return []
-    console.error('[studio-db] list client_book', error)
-    throw error
+    console.warn('[studio-db] list client_book', error.message)
+    return []
   }
 
   return (data ?? []) as ClientBookRow[]
@@ -374,21 +387,26 @@ export async function insertClientBookRow(input: {
   const supabase = getSupabaseAdmin()
   if (!supabase) return { stored: false as const }
 
-  const { data, error } = await supabase
+  const base = {
+    name: input.name.trim(),
+    email: input.email?.trim() || null,
+    phone: input.phone?.trim() || null,
+    business_name: input.businessName?.trim() || null,
+    notes: input.notes?.trim() || null,
+    status: input.status?.trim() || 'active',
+    updated_at: new Date().toISOString(),
+  }
+  let result = await supabase
     .from('client_book')
-    .insert({
-      name: input.name.trim(),
-      email: input.email?.trim() || null,
-      phone: input.phone?.trim() || null,
-      business_name: input.businessName?.trim() || null,
-      notes: input.notes?.trim() || null,
-      status: input.status?.trim() || 'active',
-      milestone_stage: input.milestoneStage ?? 'pending',
-      updated_at: new Date().toISOString(),
-    })
+    .insert({ ...base, milestone_stage: input.milestoneStage ?? 'pending' })
     .select('id')
     .single()
 
+  if (result.error?.code === '42703') {
+    result = await supabase.from('client_book').insert(base).select('id').single()
+  }
+
+  const { data, error } = result
   if (error) {
     console.error('[studio-db] insert client_book', error)
     throw error

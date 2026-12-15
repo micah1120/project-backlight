@@ -167,9 +167,12 @@ export function ClientBookPage() {
         />
       </label>
 
-      {error && !(error instanceof Error && error.message === 'SESSION_EXPIRED') ? (
+      {error &&
+      !data?.length &&
+      !(error instanceof Error && error.message === 'SESSION_EXPIRED') ? (
         <p className="mt-8 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
-          Could not load the client book. Confirm the latest deploy is live and you are signed in.
+          Could not load the client book. Try refreshing, or open Projects to confirm
+          you are signed in.
         </p>
       ) : null}
 
@@ -177,7 +180,10 @@ export function ClientBookPage() {
         <p className="mt-8 text-sm text-[#666]">Loading client book…</p>
       ) : (
         <ul className="mt-8 grid gap-5 lg:grid-cols-2">
-          {entries.map((entry) => (
+          {entries.map((entry) => {
+            const openId =
+              entry.primaryProjectId ?? entry.projectIds[0] ?? null
+            return (
             <li key={entry.key}>
               <article className={cn(studioCardClass, 'h-full')}>
                 <div className="flex items-start justify-between gap-3">
@@ -186,9 +192,18 @@ export function ClientBookPage() {
                       <BookUser className="size-5 text-[#555]" aria-hidden />
                     </span>
                     <div>
-                      <h2 className="font-heading text-xl text-black">
-                        {entry.name}
-                      </h2>
+                      {openId ? (
+                        <Link
+                          to={`/dashboard/clients/${openId}`}
+                          className="font-heading text-xl text-black hover:underline"
+                        >
+                          {entry.name}
+                        </Link>
+                      ) : (
+                        <h2 className="font-heading text-xl text-black">
+                          {entry.name}
+                        </h2>
+                      )}
                       {entry.businessName ? (
                         <p className="text-sm text-[#666]">{entry.businessName}</p>
                       ) : null}
@@ -254,6 +269,14 @@ export function ClientBookPage() {
                 </div>
 
                 <div className="mt-5 flex flex-wrap gap-2">
+                  {openId ? (
+                    <Link
+                      to={`/dashboard/clients/${openId}`}
+                      className="inline-flex h-9 items-center justify-center rounded-full bg-black px-4 text-sm font-medium text-white hover:bg-black/90"
+                    >
+                      Open client
+                    </Link>
+                  ) : null}
                   <Button
                     type="button"
                     variant="outline"
@@ -282,13 +305,15 @@ export function ClientBookPage() {
                 </div>
               </article>
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
 
       {!isLoading && entries.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-[#ddd] bg-white/60 px-6 py-10 text-center text-sm text-[#666]">
-          No contacts yet. Add one or complete a project on the site.
+          No contacts yet. When someone starts a project or signs an agreement on
+          the site, they will show up here automatically.
         </p>
       ) : null}
 

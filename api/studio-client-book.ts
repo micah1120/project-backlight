@@ -42,12 +42,30 @@ function mergeBookEntries(
       notes?: string
       status: BookStatus
       milestoneStage: BookMilestoneStage
+      primaryProjectId: string | null
+      primaryRank: number
       projectIds: string[]
       totalQuoted: number
       totalPaid: number
       fromProjectsOnly: boolean
     }
   >()
+
+  function pickPrimary(
+    current: {
+      primaryProjectId: string | null
+      primaryRank: number
+    },
+    row: ClientProjectRow,
+    projectId: string,
+  ) {
+    const signed = row.signed_agreement != null
+    const rank = signed ? 2 : 1
+    if (!current.primaryProjectId || rank > current.primaryRank) {
+      current.primaryProjectId = projectId
+      current.primaryRank = rank
+    }
+  }
 
   for (let i = 0; i < projects.length; i += 1) {
     const project = projects[i]!
@@ -63,6 +81,8 @@ function mergeBookEntries(
       businessName: project.businessName,
       status: 'active' as BookStatus,
       milestoneStage: projectStage,
+      primaryProjectId: null,
+      primaryRank: 0,
       projectIds: [],
       totalQuoted: 0,
       totalPaid: 0,
@@ -70,6 +90,7 @@ function mergeBookEntries(
     }
     current.milestoneStage = maxBookStage(current.milestoneStage, projectStage)
     current.projectIds.push(project.id)
+    pickPrimary(current, row, project.id)
     current.totalQuoted += project.quoteTotal
     current.totalPaid += project.amountPaid ?? 0
     if (!current.name && project.name) current.name = project.name
@@ -95,6 +116,8 @@ function mergeBookEntries(
       status: (row.status as BookStatus) || 'active',
       milestoneStage:
         (row.milestone_stage as BookMilestoneStage) || 'pending',
+      primaryProjectId: null,
+      primaryRank: 0,
       projectIds: [],
       totalQuoted: 0,
       totalPaid: 0,
@@ -124,6 +147,8 @@ function mergeBookEntries(
       notes: entry.notes,
       status: entry.status,
       milestoneStage: entry.milestoneStage,
+      primaryProjectId:
+        entry.primaryProjectId ?? entry.projectIds[0] ?? null,
       projectIds: entry.projectIds,
       projectCount: entry.projectIds.length,
       totalQuoted: Math.round(entry.totalQuoted * 100) / 100,
@@ -144,17 +169,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
     try {
       const projectRows = (await listClientProjects(500)) ?? []
-      for (const row of projectRows) {
-        try {
-          await syncClientBookFromProject(row)
-        } catch {
-          /* client_book optional until migration 005/006 */
-        }
-      }
+
+      void Promise.all(
+        projectRows.map((row) =>
+          syncClientBookFromProject(row).catch(() => undefined),
+        ),
+      )
+
       const manualRows = (await listClientBookRows()) ?? []
-      return res.status(200).json({
-        entries: mergeBookEntries(projectRows, manualRows),
-      })
+      const entries = mergeBookEntries(projectRows, manualRows).filter(
+        (entry) => entry.projectCount > 0 || entry.bookId,
+      )
+
+      return res.status(200).json({ entries })
     } catch (error) {
       console.error('[api] studio-client-book GET', error)
       return res.status(500).json({ error: 'Could not load client book' })

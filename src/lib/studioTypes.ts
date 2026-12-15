@@ -66,6 +66,7 @@ export type ClientBookEntry = {
   notes?: string
   status: 'lead' | 'active' | 'past' | 'partner'
   milestoneStage: BookMilestoneStage
+  primaryProjectId?: string | null
   projectIds: string[]
   projectCount: number
   totalQuoted: number
