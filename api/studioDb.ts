@@ -595,6 +595,56 @@ export async function listSubmissionsForClient(
   )
 }
 
+export type StudioSubmissionListRow = {
+  id: string
+  kind: string
+  created_at: string
+  client_email: string | null
+  project_title: string | null
+  quote_total: number | null
+  payload: Record<string, unknown>
+}
+
+export async function listStudioSubmissions(input?: {
+  kinds?: string[]
+  limit?: number
+}) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return []
+
+  const limit = input?.limit ?? 200
+  let query = supabase
+    .from('studio_submissions')
+    .select(
+      'id, kind, created_at, client_email, project_title, quote_total, payload',
+    )
+    .order('created_at', { ascending: false })
+    .limit(limit)
+
+  if (input?.kinds?.length) {
+    query = query.in('kind', input.kinds)
+  }
+
+  const { data, error } = await query
+  if (error) {
+    console.error('[studio-db] list studio submissions', error)
+    throw error
+  }
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    created_at: row.created_at,
+    client_email: row.client_email,
+    project_title: row.project_title,
+    quote_total: row.quote_total,
+    payload:
+      row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+        ? (row.payload as Record<string, unknown>)
+        : {},
+  })) satisfies StudioSubmissionListRow[]
+}
+
 export async function listPaymentsForClient(email: string, projectId?: string) {
   const supabase = getSupabaseAdmin()
   if (!supabase) return []

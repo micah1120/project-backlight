@@ -1,9 +1,11 @@
 import {
   BookUser,
+  CalendarDays,
   CreditCard,
   FolderKanban,
   LayoutGrid,
   LogOut,
+  UserPlus,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -13,7 +15,7 @@ import { siteConfig } from '@/config/site'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 
-type DashboardNavId = 'projects' | 'book' | 'stripe'
+type DashboardNavId = 'projects' | 'leads' | 'calls' | 'book' | 'stripe'
 
 const navItems: {
   id: DashboardNavId
@@ -23,6 +25,8 @@ const navItems: {
   end?: boolean
 }[] = [
   { id: 'projects', to: '/dashboard/projects', label: 'Projects', icon: FolderKanban },
+  { id: 'leads', to: '/dashboard/leads', label: 'Leads', icon: UserPlus },
+  { id: 'calls', to: '/dashboard/calls', label: 'Calls', icon: CalendarDays },
   { id: 'book', to: '/dashboard/book', label: 'Client book', icon: BookUser, end: true },
 ]
 
@@ -40,6 +44,8 @@ function isDashboardNavActive(
   pathname: string,
 ) {
   if (navId === 'book') return pathname.startsWith('/dashboard/book')
+  if (navId === 'leads') return pathname.startsWith('/dashboard/leads')
+  if (navId === 'calls') return pathname.startsWith('/dashboard/calls')
   if (navId === 'projects') {
     return (
       pathname === '/dashboard' ||

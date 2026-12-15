@@ -12,7 +12,9 @@ import { CommunityPage } from '@/pages/CommunityPage'
 import { CommunityAgreementPage } from '@/pages/CommunityAgreementPage'
 import { BlogPostPage } from '@/pages/BlogPostPage'
 import { ContactPage } from '@/pages/ContactPage'
+import { CallsPage } from '@/pages/CallsPage'
 import { ClientBookPage } from '@/pages/ClientBookPage'
+import { LeadsPage } from '@/pages/LeadsPage'
 import { ClientProjectDetailPage } from '@/pages/ClientProjectDetailPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { HomePage } from '@/pages/HomePage'
@@ -90,6 +92,8 @@ function App() {
                 element={<Navigate to="/dashboard/projects" replace />}
               />
               <Route path="dashboard/projects" element={<DashboardPage />} />
+              <Route path="dashboard/leads" element={<LeadsPage />} />
+              <Route path="dashboard/calls" element={<CallsPage />} />
               <Route path="dashboard/book" element={<ClientBookPage />} />
               <Route
                 path="dashboard/clients/:projectId"
