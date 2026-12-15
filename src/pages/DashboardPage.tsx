@@ -3,21 +3,13 @@ import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+import {
+  formatStudioUsd,
+  studioCardClass,
+} from '@/components/dashboard/dashboardUi'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchStudioDashboard } from '@/lib/studioDashboard'
 import { cn } from '@/lib/utils'
-
-const cardClass =
-  'rounded-2xl border border-[#e8e8e8] bg-white p-6 shadow-[0_12px_40px_rgba(0,0,0,0.06)]'
-
-function formatUsd(amount: number) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(amount)
-}
 
 function MilestonePill({ label }: { label: string }) {
   return (
@@ -76,7 +68,7 @@ export function DashboardPage() {
 
       <section
         id="stripe"
-        className={cn(cardClass, 'mt-8 scroll-mt-8')}
+        className={cn(studioCardClass, 'mt-8 scroll-mt-8')}
       >
         <h2 className="font-display text-lg font-bold text-black">
           Stripe balance
@@ -93,7 +85,7 @@ export function DashboardPage() {
                 Available
               </dt>
               <dd className="mt-1 font-display text-3xl font-bold text-black">
-                {formatUsd(data.stripe.availableUsd)}
+                {formatStudioUsd(data.stripe.availableUsd)}
               </dd>
             </div>
             <div>
@@ -101,7 +93,7 @@ export function DashboardPage() {
                 Pending
               </dt>
               <dd className="mt-1 font-display text-3xl font-bold text-[#555]">
-                {formatUsd(data.stripe.pendingUsd)}
+                {formatStudioUsd(data.stripe.pendingUsd)}
               </dd>
             </div>
           </dl>
@@ -141,7 +133,14 @@ export function DashboardPage() {
         <ul className="mt-8 grid gap-5 sm:grid-cols-2">
           {(data?.clients ?? []).map((client) => (
             <li key={client.id}>
-              <article className={cn(cardClass, 'h-full')}>
+              <Link
+                to={`/dashboard/clients/${client.id}`}
+                className={cn(
+                  studioCardClass,
+                  'block h-full transition-shadow hover:shadow-[0_16px_48px_rgba(0,0,0,0.09)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
+                )}
+              >
+              <article>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <MilestonePill label={client.milestoneLabel} />
                   <span className="font-mono text-xs font-semibold text-black">
@@ -169,7 +168,7 @@ export function DashboardPage() {
                         Quote
                       </dt>
                       <dd className="mt-1 font-semibold text-black">
-                        {formatUsd(client.quoteTotal)}
+                        {formatStudioUsd(client.quoteTotal)}
                       </dd>
                     </div>
                     <div>
@@ -177,7 +176,7 @@ export function DashboardPage() {
                         Paid
                       </dt>
                       <dd className="mt-1 font-semibold text-emerald-800">
-                        {formatUsd(client.amountPaid ?? 0)}
+                        {formatStudioUsd(client.amountPaid ?? 0)}
                       </dd>
                     </div>
                     <div>
@@ -185,12 +184,13 @@ export function DashboardPage() {
                         Owed
                       </dt>
                       <dd className="mt-1 font-semibold text-black">
-                        {formatUsd(client.amountOwed)}
+                        {formatStudioUsd(client.amountOwed)}
                       </dd>
                     </div>
                   </div>
                 </dl>
               </article>
+              </Link>
             </li>
           ))}
         </ul>
@@ -209,7 +209,7 @@ export function DashboardPage() {
 
 function InputError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className={cn(cardClass, 'mt-8')}>
+    <div className={cn(studioCardClass, 'mt-8')}>
       <p className="text-sm text-red-800">Could not load dashboard data.</p>
       <button
         type="button"

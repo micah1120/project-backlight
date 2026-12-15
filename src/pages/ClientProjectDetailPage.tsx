@@ -1,0 +1,431 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowLeft, Download, Pencil, Printer, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'sonner'
+
+import { ReceiptView } from '@/components/receipt/ReceiptView'
+import {
+  formatStudioUsd,
+  studioCardClass,
+  submissionKindLabel,
+} from '@/components/dashboard/dashboardUi'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { useAuth } from '@/contexts/AuthContext'
+import { agreementReceiptFromPayload } from '@/lib/agreementReceiptFromPayload'
+import { agreementReceiptFromStoredProject } from '@/lib/agreementReceiptFromStored'
+import {
+  downloadReceiptPdf,
+  openReceiptDocument,
+  printReceiptHtml,
+  type ReceiptData,
+} from '@/lib/receipts'
+import {
+  deleteStudioClient,
+  fetchStudioClient,
+  updateStudioClient,
+} from '@/lib/studioClient'
+import { cn } from '@/lib/utils'
+
+export function ClientProjectDetailPage() {
+  const { projectId = '' } = useParams()
+  const { session } = useAuth()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const token = session?.access_token ?? ''
+
+  const [editing, setEditing] = useState(false)
+  const [previewReceipt, setPreviewReceipt] = useState<ReceiptData | null>(null)
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['studio-client', projectId],
+    queryFn: () => fetchStudioClient(token, projectId),
+    enabled: Boolean(token && projectId),
+  })
+
+  useEffect(() => {
+    if (error instanceof Error && error.message === 'SESSION_EXPIRED') {
+      navigate('/login', { replace: true, state: { from: `/dashboard/clients/${projectId}` } })
+    }
+    if (error instanceof Error && error.message === 'NOT_FOUND') {
+      toast.error('Project not found')
+      navigate('/dashboard', { replace: true })
+    }
+  }, [error, navigate, projectId])
+
+  const primaryAgreement = useMemo(() => {
+    if (!data) return null
+    return agreementReceiptFromStoredProject(data)
+  }, [data])
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteStudioClient(token, projectId),
+    onSuccess: () => {
+      toast.success('Project removed')
+      void queryClient.invalidateQueries({ queryKey: ['studio-dashboard'] })
+      void queryClient.invalidateQueries({ queryKey: ['client-book'] })
+      navigate('/dashboard', { replace: true })
+    },
+    onError: () => toast.error('Could not delete project'),
+  })
+
+  const saveMutation = useMutation({
+    mutationFn: (patch: Parameters<typeof updateStudioClient>[2]) =>
+      updateStudioClient(token, projectId, patch),
+    onSuccess: (project) => {
+      queryClient.setQueryData(['studio-client', projectId], project)
+      void queryClient.invalidateQueries({ queryKey: ['studio-client', projectId] })
+      void queryClient.invalidateQueries({ queryKey: ['studio-dashboard'] })
+      void queryClient.invalidateQueries({ queryKey: ['client-book'] })
+      setEditing(false)
+      toast.success('Saved')
+    },
+    onError: () => toast.error('Could not save changes'),
+  })
+
+  if (isLoading || !data) {
+    return (
+      <DetailShell>
+        <p className="text-sm text-[#666]">Loading client…</p>
+      </DetailShell>
+    )
+  }
+
+  return (
+    <DetailShell>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#7a7a7a] uppercase hover:text-black"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden />
+            All clients
+          </Link>
+          <p className="mt-4 text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+            {data.milestoneLabel}
+          </p>
+          <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
+            {data.projectTitle}
+          </h1>
+          <p className="mt-2 font-mono text-sm text-[#666]">{data.id}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => setEditing((v) => !v)}
+          >
+            <Pencil className="size-4" aria-hidden />
+            {editing ? 'Cancel edit' : 'Edit'}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full text-red-800 hover:text-red-900"
+            disabled={deleteMutation.isPending}
+            onClick={() => {
+              if (
+                window.confirm(
+                  `Delete ${data.projectTitle} (${data.id})? This cannot be undone.`,
+                )
+              ) {
+                deleteMutation.mutate()
+              }
+            }}
+          >
+            <Trash2 className="size-4" aria-hidden />
+            Delete
+          </Button>
+        </div>
+      </header>
+
+      {editing ? (
+        <EditProjectForm
+          project={data}
+          saving={saveMutation.isPending}
+          onSave={(patch) => saveMutation.mutate(patch)}
+        />
+      ) : (
+        <section className={cn(studioCardClass, 'mt-8')}>
+          <h2 className="font-display text-lg font-bold text-black">Contact & project</h2>
+          <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+            <DetailField label="Client" value={data.name} />
+            <DetailField label="Business" value={data.businessName ?? '—'} />
+            <DetailField label="Email" value={data.email} />
+            <DetailField label="Phone" value={data.phone} />
+            <DetailField label="Service" value={data.serviceType ?? '—'} />
+            <DetailField label="Timeline" value={data.estimatedTimeline ?? '—'} />
+            <DetailField label="Quote" value={formatStudioUsd(data.quoteTotal)} />
+            <DetailField label="Paid" value={formatStudioUsd(data.amountPaid)} />
+            <DetailField label="Owed" value={formatStudioUsd(data.amountOwed)} />
+            <DetailField label="Updated" value={data.updatedAt ?? '—'} />
+          </dl>
+        </section>
+      )}
+
+      <section className={cn(studioCardClass, 'mt-6')}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-bold text-black">
+            Signed agreement
+          </h2>
+          {primaryAgreement ? (
+            <ReceiptActionButtons data={primaryAgreement} />
+          ) : null}
+        </div>
+        {primaryAgreement ? (
+          <div className="mt-6 overflow-x-auto rounded-xl border border-[#eee] bg-[#fafafa] p-4">
+            <ReceiptView data={primaryAgreement} id="studio-receipt" />
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-[#666]">
+            No signed agreement on file yet for this project.
+          </p>
+        )}
+      </section>
+
+      <section className={cn(studioCardClass, 'mt-6')}>
+        <h2 className="font-display text-lg font-bold text-black">
+          Agreement & intake history
+        </h2>
+        <ul className="mt-4 divide-y divide-[#eee]">
+          {data.submissions.length === 0 ? (
+            <li className="py-4 text-sm text-[#666]">No submissions stored.</li>
+          ) : (
+            data.submissions.map((sub) => {
+              const variant =
+                sub.kind === 'agreement_community'
+                  ? 'agreement_community'
+                  : sub.kind === 'agreement_commercial'
+                    ? 'agreement_commercial'
+                    : null
+              const receipt =
+                variant &&
+                agreementReceiptFromPayload(
+                  sub.payload,
+                  data.id,
+                  typeof sub.payload.receiptId === 'string'
+                    ? sub.payload.receiptId
+                    : sub.id,
+                  variant,
+                )
+
+              return (
+                <li
+                  key={sub.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-4"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-black">
+                      {submissionKindLabel(sub.kind)}
+                    </p>
+                    <p className="text-xs text-[#666]">
+                      {new Date(sub.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                  {receipt ? (
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() => setPreviewReceipt(receipt)}
+                      >
+                        Preview
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() => openReceiptDocument(receipt)}
+                      >
+                        Open / print
+                      </Button>
+                    </div>
+                  ) : null}
+                </li>
+              )
+            })
+          )}
+        </ul>
+      </section>
+
+      <section className={cn(studioCardClass, 'mt-6 mb-10')}>
+        <h2 className="font-display text-lg font-bold text-black">Payments</h2>
+        <ul className="mt-4 divide-y divide-[#eee]">
+          {data.payments.length === 0 ? (
+            <li className="py-4 text-sm text-[#666]">No Stripe payments recorded.</li>
+          ) : (
+            data.payments.map((pay) => (
+              <li key={pay.id} className="flex flex-wrap justify-between gap-2 py-4 text-sm">
+                <span className="text-[#666]">
+                  {new Date(pay.createdAt).toLocaleString()}
+                </span>
+                <span className="font-semibold text-black">
+                  {pay.amountCents != null
+                    ? formatStudioUsd(pay.amountCents / 100)
+                    : '—'}
+                </span>
+              </li>
+            ))
+          )}
+        </ul>
+      </section>
+
+      {previewReceipt && previewReceipt !== primaryAgreement ? (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-4 sm:items-center">
+          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-lg font-bold">Submission copy</h3>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setPreviewReceipt(null)}
+              >
+                Close
+              </Button>
+            </div>
+            <div className="mt-4 border border-[#eee] bg-[#fafafa] p-4">
+              <ReceiptView data={previewReceipt} />
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <ReceiptActionButtons data={previewReceipt} />
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </DetailShell>
+  )
+}
+
+function DetailShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-10">{children}</div>
+  )
+}
+
+function DetailField({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+        {label}
+      </dt>
+      <dd className="mt-1 text-sm text-black">{value}</dd>
+    </div>
+  )
+}
+
+function ReceiptActionButtons({ data }: { data: ReceiptData }) {
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        className="rounded-full"
+        onClick={() => openReceiptDocument(data)}
+      >
+        <Printer className="size-4" aria-hidden />
+        Open / print
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        className="rounded-full"
+        onClick={() => void downloadReceiptPdf(data)}
+      >
+        <Download className="size-4" aria-hidden />
+        Download PDF
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        className="rounded-full"
+        onClick={() => printReceiptHtml(data)}
+      >
+        Print
+      </Button>
+    </>
+  )
+}
+
+function EditProjectForm({
+  project,
+  saving,
+  onSave,
+}: {
+  project: NonNullable<Awaited<ReturnType<typeof fetchStudioClient>>>
+  saving: boolean
+  onSave: (patch: Parameters<typeof updateStudioClient>[2]) => void
+}) {
+  const [form, setForm] = useState({
+    name: project.name,
+    email: project.email,
+    phone: project.phone,
+    businessName: project.businessName ?? '',
+    serviceType: project.serviceType ?? '',
+    projectTitle: project.projectTitle,
+    quoteTotal: String(project.quoteTotal),
+    amountPaid: String(project.amountPaid),
+    depositDue: project.depositDue != null ? String(project.depositDue) : '',
+    estimatedTimeline: project.estimatedTimeline ?? '',
+  })
+
+  return (
+    <form
+      className={cn(studioCardClass, 'mt-8 space-y-4')}
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave({
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          businessName: form.businessName || undefined,
+          serviceType: form.serviceType || undefined,
+          projectTitle: form.projectTitle,
+          quoteTotal: Number(form.quoteTotal) || 0,
+          amountPaid: Number(form.amountPaid) || 0,
+          depositDue: form.depositDue ? Number(form.depositDue) : undefined,
+          estimatedTimeline: form.estimatedTimeline || undefined,
+        })
+      }}
+    >
+      <h2 className="font-display text-lg font-bold text-black">Edit project</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {(
+          [
+            ['name', 'Client name'],
+            ['email', 'Email'],
+            ['phone', 'Phone'],
+            ['businessName', 'Business'],
+            ['serviceType', 'Service type'],
+            ['projectTitle', 'Project title'],
+            ['quoteTotal', 'Quote total'],
+            ['amountPaid', 'Amount paid'],
+            ['depositDue', 'Deposit due'],
+            ['estimatedTimeline', 'Timeline'],
+          ] as const
+        ).map(([key, label]) => (
+          <label key={key} className="block text-sm">
+            <span className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+              {label}
+            </span>
+            <Input
+              className="mt-1 rounded-xl"
+              value={form[key]}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, [key]: e.target.value }))
+              }
+            />
+          </label>
+        ))}
+      </div>
+      <Button type="submit" disabled={saving} className="rounded-full">
+        {saving ? 'Saving…' : 'Save changes'}
+      </Button>
+    </form>
+  )
+}

@@ -1,0 +1,102 @@
+import type { ClientBookEntry } from '@/lib/studioTypes'
+
+async function studioFetch(
+  accessToken: string,
+  path: string,
+  init?: RequestInit,
+) {
+  const response = await fetch(path, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      ...(init?.headers ?? {}),
+    },
+  })
+  if (response.status === 401 || response.status === 403) {
+    throw new Error('SESSION_EXPIRED')
+  }
+  return response
+}
+
+export async function fetchClientBook(
+  accessToken: string,
+): Promise<ClientBookEntry[]> {
+  const response = await studioFetch(accessToken, '/api/studio-client-book')
+  if (!response.ok) throw new Error('Could not load client book')
+  const data = (await response.json()) as { entries: ClientBookEntry[] }
+  return data.entries
+}
+
+export type ClientBookInput = {
+  name: string
+  email?: string
+  phone?: string
+  businessName?: string
+  notes?: string
+  status?: ClientBookEntry['status']
+}
+
+export async function createClientBookEntry(
+  accessToken: string,
+  input: ClientBookInput,
+): Promise<string> {
+  const response = await studioFetch(accessToken, '/api/studio-client-book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) throw new Error('Could not add contact')
+  const data = (await response.json()) as { id: string }
+  return data.id
+}
+
+export async function updateClientBookEntry(
+  accessToken: string,
+  bookId: string,
+  input: Partial<ClientBookInput>,
+): Promise<void> {
+  const id = encodeURIComponent(bookId)
+  const response = await studioFetch(
+    accessToken,
+    `/api/studio-client-book?id=${id}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  )
+  if (!response.ok) throw new Error('Could not update contact')
+}
+
+export async function deleteClientBookEntry(
+  accessToken: string,
+  bookId: string,
+): Promise<void> {
+  const id = encodeURIComponent(bookId)
+  const response = await studioFetch(
+    accessToken,
+    `/api/studio-client-book?id=${id}`,
+    { method: 'DELETE' },
+  )
+  if (!response.ok) throw new Error('Could not delete contact')
+}
+
+/** Create a book row when editing notes for a contact that only exists on projects. */
+export async function ensureClientBookEntry(
+  accessToken: string,
+  entry: ClientBookEntry,
+  patch: Partial<ClientBookInput>,
+): Promise<string> {
+  if (entry.bookId) {
+    await updateClientBookEntry(accessToken, entry.bookId, patch)
+    return entry.bookId
+  }
+  return createClientBookEntry(accessToken, {
+    name: patch.name ?? entry.name,
+    email: patch.email ?? (entry.email || undefined),
+    phone: patch.phone ?? (entry.phone || undefined),
+    businessName: patch.businessName ?? entry.businessName,
+    notes: patch.notes ?? entry.notes,
+    status: patch.status ?? entry.status,
+  })
+}

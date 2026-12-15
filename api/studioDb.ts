@@ -235,6 +235,262 @@ export async function applyStripePayment(input: {
   return { stored: true as const, applied: true as const }
 }
 
+export type ClientBookRow = {
+  id: string
+  name: string
+  email: string | null
+  phone: string | null
+  business_name: string | null
+  notes: string | null
+  status: string
+  created_at: string
+  updated_at: string
+}
+
+export async function listClientBookRows() {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return null
+
+  const { data, error } = await supabase
+    .from('client_book')
+    .select('*')
+    .order('updated_at', { ascending: false })
+
+  if (error) {
+    if (error.code === '42P01') return []
+    console.error('[studio-db] list client_book', error)
+    throw error
+  }
+
+  return (data ?? []) as ClientBookRow[]
+}
+
+export async function insertClientBookRow(input: {
+  name: string
+  email?: string
+  phone?: string
+  businessName?: string
+  notes?: string
+  status?: string
+}) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return { stored: false as const }
+
+  const { data, error } = await supabase
+    .from('client_book')
+    .insert({
+      name: input.name.trim(),
+      email: input.email?.trim() || null,
+      phone: input.phone?.trim() || null,
+      business_name: input.businessName?.trim() || null,
+      notes: input.notes?.trim() || null,
+      status: input.status?.trim() || 'active',
+      updated_at: new Date().toISOString(),
+    })
+    .select('id')
+    .single()
+
+  if (error) {
+    console.error('[studio-db] insert client_book', error)
+    throw error
+  }
+
+  return { stored: true as const, id: data.id as string }
+}
+
+export async function updateClientBookRow(
+  id: string,
+  input: {
+    name?: string
+    email?: string
+    phone?: string
+    businessName?: string
+    notes?: string
+    status?: string
+  },
+) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return { stored: false as const }
+
+  const row: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  }
+  if (input.name !== undefined) row.name = input.name.trim()
+  if (input.email !== undefined) row.email = input.email.trim() || null
+  if (input.phone !== undefined) row.phone = input.phone.trim() || null
+  if (input.businessName !== undefined) {
+    row.business_name = input.businessName.trim() || null
+  }
+  if (input.notes !== undefined) row.notes = input.notes.trim() || null
+  if (input.status !== undefined) row.status = input.status.trim()
+
+  const { error } = await supabase.from('client_book').update(row).eq('id', id)
+  if (error) {
+    console.error('[studio-db] update client_book', error)
+    throw error
+  }
+
+  return { stored: true as const }
+}
+
+export async function deleteClientBookRow(id: string) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return { stored: false as const }
+
+  const { error } = await supabase.from('client_book').delete().eq('id', id)
+  if (error) {
+    console.error('[studio-db] delete client_book', error)
+    throw error
+  }
+
+  return { stored: true as const }
+}
+
+export async function updateClientProject(
+  id: string,
+  input: {
+    email?: string
+    projectTitle?: string
+    quoteTotal?: number
+    name?: string
+    phone?: string
+    businessName?: string
+    serviceType?: string
+    setupFee?: number
+    depositDue?: number
+    estimatedTimeline?: string
+    quoteLineItems?: unknown[]
+    amountPaid?: number
+  },
+) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return { stored: false as const }
+
+  const normalized = normalizeProjectId(id)
+  if (!normalized) return { stored: false as const }
+
+  const row: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  }
+  if (input.email !== undefined) row.email = input.email.trim()
+  if (input.projectTitle !== undefined) {
+    row.project_title = input.projectTitle.trim()
+  }
+  if (input.quoteTotal !== undefined) row.quote_total = input.quoteTotal
+  if (input.name !== undefined) row.name = input.name.trim() || null
+  if (input.phone !== undefined) row.phone = input.phone.trim() || null
+  if (input.businessName !== undefined) {
+    row.business_name = input.businessName.trim() || null
+  }
+  if (input.serviceType !== undefined) {
+    row.service_type = input.serviceType.trim() || null
+  }
+  if (input.setupFee !== undefined) row.setup_fee = input.setupFee
+  if (input.depositDue !== undefined) row.deposit_due = input.depositDue
+  if (input.estimatedTimeline !== undefined) {
+    row.estimated_timeline = input.estimatedTimeline.trim() || null
+  }
+  if (input.quoteLineItems !== undefined) {
+    row.quote_line_items = input.quoteLineItems
+  }
+  if (input.amountPaid !== undefined) row.amount_paid = input.amountPaid
+
+  const { error } = await supabase
+    .from('client_projects')
+    .update(row)
+    .eq('id', normalized)
+
+  if (error) {
+    console.error('[studio-db] update client_projects', error)
+    throw error
+  }
+
+  return { stored: true as const }
+}
+
+export async function deleteClientProject(id: string) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return { stored: false as const }
+
+  const normalized = normalizeProjectId(id)
+  if (!normalized) return { stored: false as const }
+
+  const { error } = await supabase
+    .from('client_projects')
+    .delete()
+    .eq('id', normalized)
+
+  if (error) {
+    console.error('[studio-db] delete client_projects', error)
+    throw error
+  }
+
+  return { stored: true as const }
+}
+
+export async function listSubmissionsForClient(
+  email: string,
+  projectTitle?: string,
+) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return []
+
+  let query = supabase
+    .from('studio_submissions')
+    .select('id, kind, created_at, quote_total, payload, project_title')
+    .ilike('client_email', email.trim())
+    .order('created_at', { ascending: false })
+    .limit(40)
+
+  const { data, error } = await query
+  if (error) {
+    console.error('[studio-db] list submissions', error)
+    return []
+  }
+
+  const rows = data ?? []
+  if (!projectTitle?.trim()) return rows
+
+  const title = projectTitle.trim().toLowerCase()
+  return rows.filter(
+    (row) =>
+      !row.project_title ||
+      String(row.project_title).trim().toLowerCase() === title,
+  )
+}
+
+export async function listPaymentsForClient(email: string, projectId?: string) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return []
+
+  const { data, error } = await supabase
+    .from('studio_payments')
+    .select(
+      'id, created_at, amount_cents, currency, receipt_id, stripe_session_id, metadata',
+    )
+    .ilike('client_email', email.trim())
+    .order('created_at', { ascending: false })
+    .limit(40)
+
+  if (error) {
+    console.error('[studio-db] list payments', error)
+    return []
+  }
+
+  const pid = projectId?.trim().toUpperCase()
+  return (data ?? []).filter((row) => {
+    if (!pid) return true
+    const meta = row.metadata as Record<string, unknown> | null
+    const metaId =
+      typeof meta?.clientProjectId === 'string'
+        ? meta.clientProjectId.trim().toUpperCase()
+        : typeof meta?.projectId === 'string'
+          ? meta.projectId.trim().toUpperCase()
+          : ''
+    return metaId === pid || !metaId
+  })
+}
+
 export async function listClientProjects(limit = 100) {
   const supabase = getSupabaseAdmin()
   if (!supabase) return null
@@ -289,6 +545,17 @@ export async function lookupClientProject(
   )
 }
 
+function quoteLineItemsFromRow(value: unknown) {
+  if (!Array.isArray(value)) return []
+  return value.filter(
+    (line) =>
+      line &&
+      typeof line === 'object' &&
+      'label' in line &&
+      'price' in line,
+  ) as { id: string; label: string; price: number }[]
+}
+
 export function rowToClientProject(row: ClientProjectRow) {
   return {
     id: row.id,
@@ -299,6 +566,9 @@ export function rowToClientProject(row: ClientProjectRow) {
     phone: row.phone ?? '',
     businessName: row.business_name ?? undefined,
     serviceType: row.service_type ?? undefined,
+    setupFee: row.setup_fee != null ? Number(row.setup_fee) : undefined,
+    estimatedTimeline: row.estimated_timeline ?? undefined,
+    quoteLineItems: quoteLineItemsFromRow(row.quote_line_items),
     depositDue:
       row.deposit_due != null ? Number(row.deposit_due) : undefined,
     amountPaid:

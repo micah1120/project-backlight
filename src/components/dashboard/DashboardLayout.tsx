@@ -1,18 +1,19 @@
 import {
+  BookUser,
   CreditCard,
   LayoutGrid,
   LogOut,
   Users,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { siteConfig } from '@/config/site'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 
-type DashboardNavId = 'overview' | 'stripe'
+type DashboardNavId = 'overview' | 'book' | 'stripe'
 
 const navItems: {
   id: DashboardNavId
@@ -21,7 +22,8 @@ const navItems: {
   icon: typeof Users
   end?: boolean
 }[] = [
-  { id: 'overview', to: '/dashboard', label: 'Clients', icon: Users, end: true },
+  { id: 'overview', to: '/dashboard', label: 'Clients', icon: Users },
+  { id: 'book', to: '/dashboard/book', label: 'Client book', icon: BookUser, end: true },
 ]
 
 function stripeNavClass(active: boolean) {
@@ -33,9 +35,24 @@ function stripeNavClass(active: boolean) {
   )
 }
 
+function isDashboardNavActive(
+  navId: DashboardNavId,
+  pathname: string,
+) {
+  if (navId === 'book') return pathname.startsWith('/dashboard/book')
+  if (navId === 'overview') {
+    return (
+      pathname === '/dashboard' ||
+      pathname.startsWith('/dashboard/clients/')
+    )
+  }
+  return false
+}
+
 export function DashboardLayout({ children }: { children?: ReactNode }) {
   const { signOut, user } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [signingOut, setSigningOut] = useState(false)
 
   const onSignOut = async () => {
@@ -75,10 +92,10 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
               key={item.id}
               to={item.to}
               end={item.end}
-              className={({ isActive }) =>
+              className={() =>
                 cn(
                   'group flex items-center justify-center gap-3 rounded-xl px-0 py-3 text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors lg:justify-start lg:px-3',
-                  isActive
+                  isDashboardNavActive(item.id, pathname)
                     ? 'bg-white text-black'
                     : 'text-white/70 hover:bg-white/10 hover:text-white',
                 )
@@ -88,7 +105,7 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
               <span className="hidden lg:inline">{item.label}</span>
             </NavLink>
           ))}
-          <a href="#stripe" className={stripeNavClass(false)}>
+          <a href="/dashboard#stripe" className={stripeNavClass(false)}>
             <CreditCard className="size-5 shrink-0" strokeWidth={1.6} aria-hidden />
             <span className="hidden lg:inline">Stripe</span>
           </a>

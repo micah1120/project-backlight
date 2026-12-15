@@ -12,6 +12,8 @@ import { CommunityPage } from '@/pages/CommunityPage'
 import { CommunityAgreementPage } from '@/pages/CommunityAgreementPage'
 import { BlogPostPage } from '@/pages/BlogPostPage'
 import { ContactPage } from '@/pages/ContactPage'
+import { ClientBookPage } from '@/pages/ClientBookPage'
+import { ClientProjectDetailPage } from '@/pages/ClientProjectDetailPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { HomePage } from '@/pages/HomePage'
 import { CmsDemoPage } from '@/pages/CmsDemoPage'
@@ -84,6 +86,11 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<DashboardLayout />}>
               <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="dashboard/book" element={<ClientBookPage />} />
+              <Route
+                path="dashboard/clients/:projectId"
+                element={<ClientProjectDetailPage />}
+              />
             </Route>
           </Route>
         </Routes>
