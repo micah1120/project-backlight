@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { PageBanner } from '@/components/layout/PageBanner'
-import { studioContact } from '@/data/studio'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
@@ -14,22 +13,6 @@ import {
 
 const fieldClass =
   'w-full border-0 border-b-2 border-[#e8e8e8] bg-transparent py-3.5 text-base text-black outline-none transition-[border-color] placeholder:text-[#bbb] focus:border-black'
-
-const details = [
-  {
-    title: 'Contact Directly',
-    lines: [
-      {
-        text: studioContact.email,
-        href: `mailto:${studioContact.email}`,
-      },
-      {
-        text: studioContact.phone,
-        href: studioContact.phoneHref,
-      },
-    ],
-  },
-] as const
 
 export function ContactPage() {
   usePageTitle('Contact')
@@ -68,44 +51,9 @@ export function ContactPage() {
             </p>
             <p className="mt-6 max-w-sm text-base leading-8 text-[#555]">
               Whether you&apos;re sketching a new site or trying to fix one that
-              never quite worked, I&apos;m happy to talk it through. Use the
-              form or reach out directly—I read every message and reply myself.
+              never quite worked, I&apos;m happy to talk it through. I read every
+              message and reply myself.
             </p>
-            <ul className="mt-10 space-y-10">
-              {details.map((item, index) => (
-                <li key={item.title}>
-                  <h2 className="font-display text-xl font-bold text-black md:text-2xl">
-                    {item.title}
-                  </h2>
-                  {index === 0 ? (
-                    <figure className="mt-5">
-                      <img
-                        src="/about/micah-portrait.png"
-                        alt="Micah, founder of Project Backlight"
-                        className="aspect-[4/5] w-full max-w-[11.5rem] rounded-2xl object-cover object-[center_20%] shadow-[0_10px_30px_rgba(0,0,0,0.08)]"
-                        width={184}
-                        height={230}
-                      />
-                      <figcaption className="mt-3 text-base font-semibold text-black">
-                        Developer Micah
-                      </figcaption>
-                    </figure>
-                  ) : null}
-                  <ul className="mt-4 space-y-2">
-                    {item.lines.map((line) => (
-                      <li key={line.text}>
-                        <a
-                          href={line.href}
-                          className="text-base leading-relaxed text-[#555] underline-offset-4 transition-colors hover:text-black hover:underline"
-                        >
-                          {line.text}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
           </div>
 
           <form
