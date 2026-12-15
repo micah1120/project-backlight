@@ -1,72 +1,223 @@
-import { Link } from 'react-router-dom'
-import { toast } from 'sonner'
+import { useQuery } from '@tanstack/react-query'
+import { Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 
-import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/AuthContext'
-import { useProfile } from '@/hooks/useProfile'
+import { fetchStudioDashboard } from '@/lib/studioDashboard'
+import { cn } from '@/lib/utils'
+
+const cardClass =
+  'rounded-2xl border border-[#e8e8e8] bg-white p-6 shadow-[0_12px_40px_rgba(0,0,0,0.06)]'
+
+function formatUsd(amount: number) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}
+
+function MilestonePill({ label }: { label: string }) {
+  return (
+    <span className="inline-block rounded-full bg-[#f0f0ee] px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-[#555] uppercase">
+      {label}
+    </span>
+  )
+}
 
 export function DashboardPage() {
-  const { signOut } = useAuth()
-  const { data: profile, isLoading, isError, error } = useProfile()
+  const { session } = useAuth()
+  const navigate = useNavigate()
+  const [searchInput, setSearchInput] = useState('')
+  const [query, setQuery] = useState('')
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setQuery(searchInput.trim()), 280)
+    return () => window.clearTimeout(t)
+  }, [searchInput])
+
+  const token = session?.access_token ?? ''
+
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: ['studio-dashboard', query],
+    queryFn: () => fetchStudioDashboard(token, query),
+    enabled: Boolean(token),
+  })
+
+  useEffect(() => {
+    if (error instanceof Error && error.message === 'SESSION_EXPIRED') {
+      navigate('/login', { replace: true, state: { from: '/dashboard' } })
+    }
+  }, [error, navigate])
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight">
-            Dashboard
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+            Operations
+          </p>
+          <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
+            Client projects
           </h1>
-          <p className="mt-2 text-muted-foreground">
-            Protected route — sample TanStack Query via{' '}
-            <code className="text-sm text-foreground">useProfile()</code>.
+          <p className="mt-2 text-sm text-[#666]">
+            Balances and milestones from Supabase and Stripe.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={async () => {
-            await signOut()
-            toast.success('Signed out')
-          }}
+        <Link
+          to="/login"
+          className="text-xs font-semibold tracking-wide text-[#7a7a7a] uppercase underline underline-offset-4"
         >
-          Sign out
-        </Button>
-      </div>
+          Studio login
+        </Link>
+      </header>
 
-      <div className="mt-8 rounded-xl border border-border bg-card p-6 text-card-foreground">
+      <section
+        id="stripe"
+        className={cn(cardClass, 'mt-8 scroll-mt-8')}
+      >
+        <h2 className="font-display text-lg font-bold text-black">
+          Stripe balance
+        </h2>
+        <p className="mt-1 text-sm text-[#666]">
+          Connected account — USD
+        </p>
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading profile…</p>
-        ) : isError ? (
-          <p className="text-sm text-destructive">
-            {(error as Error).message || 'Failed to load profile.'}
-          </p>
-        ) : (
-          <dl className="grid gap-3 text-sm">
+          <p className="mt-4 text-sm text-[#999]">Loading…</p>
+        ) : data?.stripe ? (
+          <dl className="mt-6 grid gap-6 sm:grid-cols-2">
             <div>
-              <dt className="text-muted-foreground">User ID</dt>
-              <dd className="font-mono text-xs sm:text-sm">{profile?.id}</dd>
+              <dt className="text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
+                Available
+              </dt>
+              <dd className="mt-1 font-display text-3xl font-bold text-black">
+                {formatUsd(data.stripe.availableUsd)}
+              </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Email</dt>
-              <dd>{profile?.email ?? '—'}</dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground">Last sign-in</dt>
-              <dd>
-                {profile?.last_sign_in_at
-                  ? new Date(profile.last_sign_in_at).toLocaleString()
-                  : '—'}
+              <dt className="text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
+                Pending
+              </dt>
+              <dd className="mt-1 font-display text-3xl font-bold text-[#555]">
+                {formatUsd(data.stripe.pendingUsd)}
               </dd>
             </div>
           </dl>
+        ) : (
+          <p className="mt-4 text-sm text-[#999]">
+            Add <code className="text-xs">STRIPE_SECRET_KEY</code> on Vercel to
+            show balance here.
+          </p>
         )}
-      </div>
+      </section>
 
-      <p className="mt-6 text-sm text-muted-foreground">
-        <Link to="/" className="text-primary underline-offset-4 hover:underline">
-          ← Home
-        </Link>
-      </p>
-    </section>
+      <section className="mt-8">
+        <label className="relative block">
+          <span className="sr-only">Search clients</span>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#999]"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search by name, email, or project ID…"
+            className="w-full rounded-2xl border border-[#e8e8e8] bg-white py-3.5 pr-4 pl-11 text-sm text-black shadow-[0_8px_28px_rgba(0,0,0,0.05)] outline-none placeholder:text-[#aaa] focus:border-black"
+          />
+        </label>
+        {isFetching && !isLoading ? (
+          <p className="mt-2 text-xs text-[#999]">Updating…</p>
+        ) : null}
+      </section>
+
+      {isLoading ? (
+        <p className="mt-8 text-sm text-[#666]">Loading clients…</p>
+      ) : isError && !(error instanceof Error && error.message === 'SESSION_EXPIRED') ? (
+        <InputError onRetry={() => void refetch()} />
+      ) : (
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+          {(data?.clients ?? []).map((client) => (
+            <li key={client.id}>
+              <article className={cn(cardClass, 'h-full')}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <MilestonePill label={client.milestoneLabel} />
+                  <span className="font-mono text-xs font-semibold text-black">
+                    {client.id}
+                  </span>
+                </div>
+                <h3 className="font-heading mt-4 text-xl text-black">
+                  {client.projectTitle}
+                </h3>
+                {client.businessName ? (
+                  <p className="mt-1 text-sm text-[#666]">{client.businessName}</p>
+                ) : null}
+                <dl className="mt-5 grid gap-3 text-sm">
+                  <div>
+                    <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+                      Client
+                    </dt>
+                    <dd className="mt-0.5 text-black">{client.name}</dd>
+                    <dd className="text-[#666]">{client.email}</dd>
+                    <dd className="text-[#666]">{client.phone}</dd>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 border-t border-[#eee] pt-4">
+                    <div>
+                      <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+                        Quote
+                      </dt>
+                      <dd className="mt-1 font-semibold text-black">
+                        {formatUsd(client.quoteTotal)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+                        Paid
+                      </dt>
+                      <dd className="mt-1 font-semibold text-emerald-800">
+                        {formatUsd(client.amountPaid ?? 0)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+                        Owed
+                      </dt>
+                      <dd className="mt-1 font-semibold text-black">
+                        {formatUsd(client.amountOwed)}
+                      </dd>
+                    </div>
+                  </div>
+                </dl>
+              </article>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {!isLoading && !isError && data?.clients.length === 0 ? (
+        <p className="mt-8 rounded-2xl border border-dashed border-[#ddd] bg-white/60 px-6 py-10 text-center text-sm text-[#666]">
+          {query
+            ? 'No clients match that search.'
+            : 'No client projects in the database yet.'}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function InputError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className={cn(cardClass, 'mt-8')}>
+      <p className="text-sm text-red-800">Could not load dashboard data.</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-3 text-xs font-semibold tracking-wide text-black uppercase underline underline-offset-4"
+      >
+        Try again
+      </button>
+    </div>
   )
 }

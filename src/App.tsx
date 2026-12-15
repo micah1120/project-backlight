@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { AboutPage } from '@/pages/AboutPage'
@@ -63,10 +64,12 @@ function App() {
             <Route path="policy" element={<PolicyPage />} />
             <Route path="map" element={<MapPage />} />
             <Route path="login" element={<LoginPage />} />
-            <Route element={<ProtectedRoute />}>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route element={<DashboardLayout />}>
               <Route path="dashboard" element={<DashboardPage />} />
             </Route>
-            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

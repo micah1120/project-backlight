@@ -5,25 +5,30 @@ import { isSupabaseConfigured } from '@/lib/supabase'
 
 export function LoginPage() {
   return (
-    <section className="mx-auto flex max-w-md flex-col px-4 py-16 sm:px-6 sm:py-20">
-      <h1 className="font-heading text-3xl font-semibold tracking-tight">
+    <section className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16 sm:px-6">
+      <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+        Studio
+      </p>
+      <h1 className="font-heading mt-2 text-center text-3xl text-black">
         Sign in
       </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Access your dashboard.{' '}
-        <Link to="/" className="text-primary underline-offset-4 hover:underline">
-          Back home
+      <p className="mt-3 text-center text-sm leading-relaxed text-[#666]">
+        Dashboard access for Project Backlight.{' '}
+        <Link
+          to="/"
+          className="font-semibold text-black underline underline-offset-4"
+        >
+          Back to site
         </Link>
       </p>
 
       {!isSupabaseConfigured ? (
-        <p className="mt-6 rounded-lg border border-dashed border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-          Add Supabase keys to <code className="text-foreground">.env.local</code>{' '}
-          (see <code className="text-foreground">.env.example</code>) to enable
-          authentication.
+        <p className="mt-8 rounded-2xl border border-dashed border-[#ddd] bg-[#fafafa] px-4 py-4 text-sm text-[#666]">
+          Add Supabase keys to <code className="text-black">.env.local</code>{' '}
+          (see <code className="text-black">.env.example</code>) to enable sign-in.
         </p>
       ) : (
-        <div className="mt-8">
+        <div className="mt-8 rounded-2xl border border-[#eee] bg-white px-6 py-8 shadow-[0_12px_40px_rgba(0,0,0,0.07)] sm:px-8">
           <LoginForm />
         </div>
       )}
