@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { InlineCmsChrome } from '@/lib/inline-cms'
+import { InlineCmsShell } from '@/components/inline-cms/InlineCmsShell'
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { SiteLayout } from '@/components/layout/SiteLayout'
@@ -35,11 +35,24 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <InlineCmsChrome />
         <Routes>
-          <Route path="portal" element={<CmsPortalPage />} />
+          <Route
+            path="portal"
+            element={
+              <InlineCmsShell>
+                <CmsPortalPage />
+              </InlineCmsShell>
+            }
+          />
           <Route element={<SiteLayout />}>
-            <Route path="cms-demo" element={<CmsDemoPage />} />
+            <Route
+              path="cms-demo"
+              element={
+                <InlineCmsShell>
+                  <CmsDemoPage />
+                </InlineCmsShell>
+              }
+            />
             <Route index element={<HomePage />} />
             <Route path="portfolio" element={<PortfolioPage />} />
             <Route path="portfolio/:slug" element={<PortfolioDetailsPage />} />

@@ -55,14 +55,22 @@ export function InlineCmsProvider({
   const [session, setSession] = useState<Session | null>(null)
   const [content, setContent] = useState<Map<string, SiteContentRow>>(new Map())
 
-  const refreshContent = useCallback(async () => {
-    try {
-      const map = await fetchContentMap(client)
-      setContent(map)
-    } catch {
-      toast.error('Could not load saved content')
-    }
-  }, [client])
+  const refreshContent = useCallback(
+    async (options?: { notifyOnError?: boolean }) => {
+      try {
+        const map = await fetchContentMap(client)
+        setContent(map)
+      } catch (err) {
+        if (import.meta.env.DEV) {
+          console.warn('Inline CMS: could not load site_content', err)
+        }
+        if (options?.notifyOnError) {
+          toast.error('Could not load saved content')
+        }
+      }
+    },
+    [client],
+  )
 
   useEffect(() => {
     client.auth.getSession().then(({ data }) => setSession(data.session))
