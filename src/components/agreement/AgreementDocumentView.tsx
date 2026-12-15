@@ -13,17 +13,25 @@ export function AgreementDocumentView({
   className,
 }: AgreementDocumentViewProps) {
   return (
-    <div className={cn('space-y-4 text-left text-sm leading-7', className)}>
+    <div
+      className={cn(
+        'space-y-3 text-left text-sm leading-7 text-[#444]',
+        className,
+      )}
+    >
       <p className="font-display text-xs font-bold tracking-[0.18em] text-[#7a7a7a] uppercase">
         {title}
       </p>
       {sections.map((section, index) => (
-        <section key={index} className="space-y-3">
+        <section
+          key={index}
+          className="space-y-3 rounded-xl border border-[#eee] bg-[#fafafa] p-4 sm:p-5"
+        >
           {section.heading ? (
             <h3 className="font-heading text-lg text-black">{section.heading}</h3>
           ) : null}
-          {section.paragraphs?.map((paragraph) => (
-            <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+          {section.paragraphs?.map((paragraph, pIndex) => (
+            <p key={`${index}-${pIndex}`}>{paragraph}</p>
           ))}
           {section.bullets?.length ? (
             <ul className="list-disc space-y-1 pl-5">

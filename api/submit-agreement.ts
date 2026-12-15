@@ -5,7 +5,9 @@ import {
   commercialAgreementEmailBody,
   communityAgreementEmailBody,
 } from './agreementEmailText'
+import { agreementReceiptFromPayload } from './agreementReceiptData'
 import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio'
+import { renderReceiptEmailHtml } from '../src/lib/receiptDocumentHtml'
 import { insertSubmission, upsertClientProject } from './studioDb'
 import { isStudioBackendConfigured } from './supabaseAdmin'
 
@@ -121,9 +123,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ? commercialAgreementEmailBody(payload, clientProjectId, receiptId)
         : communityAgreementEmailBody(payload, receiptId)
 
+    const receiptData = agreementReceiptFromPayload(
+      payload,
+      clientProjectId,
+      receiptId,
+      variant,
+    )
+    const studioHtml = renderReceiptEmailHtml(
+      receiptData,
+      'A client signed this agreement. Full work order attached.',
+    )
+    const clientHtml = renderReceiptEmailHtml(
+      receiptData,
+      'Thank you — this is your signed work order and agreement for your records.',
+    )
+
     await notifyStudio({
       subject: `Signed agreement — ${projectTitle || email}`,
       text: agreementCopy,
+      html: studioHtml,
     })
 
     if (email) {
@@ -144,6 +162,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           agreementCopy,
           paymentNote,
         ].join('\n'),
+        html: clientHtml,
       })
     }
 

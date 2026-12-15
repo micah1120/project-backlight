@@ -1,6 +1,19 @@
 import { createClientProjectId } from '../src/lib/clientProjectId'
-import type { SignedAgreement } from '../src/lib/signedAgreement'
 import { getSupabaseAdmin } from './supabaseAdmin'
+
+/** Stored on client_projects.signed_agreement — kept local so API handlers don't import frontend @/ modules. */
+export type SignedAgreement = {
+  signedAt: string
+  signedFullName: string
+  receiptId: string
+  signatureDataUrl?: string
+  setupFee: number
+  estimatedTimeline: string
+  quoteLineItems: { id: string; label: string; price: number }[]
+  carePlanName: string
+  carePlanMonthly: number
+  carePlanId?: string
+}
 
 export type ClientProjectRow = {
   id: string

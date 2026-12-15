@@ -1,6 +1,6 @@
 /** Delivery scope per quoted line item (shown on agreement + stored on sign). */
-import type { ServiceType } from '@/data/serviceKinds'
-import { getIncludedAddOns } from '@/data/projectPricing'
+import type { ServiceType } from './serviceKinds'
+import { getIncludedAddOns } from './projectPricing'
 
 export const ADD_ON_SCOPE_BY_ID: Record<string, string> = {
   'website-package':
