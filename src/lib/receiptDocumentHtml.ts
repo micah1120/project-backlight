@@ -11,7 +11,6 @@ import {
   brandWordmarkHtml,
   receiptAccent,
   receiptBorder,
-  receiptLogoUrl,
   receiptMuted,
   receiptSurface,
 } from './receiptBrand.js'
@@ -265,8 +264,7 @@ export function buildReceiptDocumentInnerHtml(
     : ''
 
   const headerBg = options?.invertedHeader !== false ? receiptAccent : '#fff'
-  const logoUrl = receiptLogoUrl(options?.siteUrl)
-  const wordmark = brandWordmarkHtml(true, logoUrl)
+  const wordmark = brandWordmarkHtml(true, undefined, options?.siteUrl)
 
   return `<div class="pb-receipt-doc" style="font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111;max-width:720px;margin:0 auto;background:#fff;border:1px solid ${receiptBorder};border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.06);">
   <div style="background:${headerBg};color:#fafafa;padding:22px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;">
@@ -325,18 +323,25 @@ export function renderReceiptPrintDocument(
   data: ReceiptData,
   options?: { siteUrl?: string },
 ) {
-  const inner = buildReceiptDocumentInnerHtml(data, {
-    siteUrl: options?.siteUrl,
-  })
+  const siteUrl = (options?.siteUrl ?? 'https://projectbacklight.com').replace(
+    /\/$/,
+    '',
+  )
+  const inner = buildReceiptDocumentInnerHtml(data, { siteUrl })
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <base href="${escapeHtml(siteUrl)}/" />
   <title>${escapeHtml(receiptDocumentTitle(data))} — ${escapeHtml(data.receiptId)}</title>
   <style>
     @page { margin: 12mm; }
     body { margin: 0; padding: 24px; background: #ececec; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    @media print { body { padding: 0; background: #fff; } .pb-receipt-doc { box-shadow: none !important; border: none !important; } }
+    .pb-receipt-logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @media print {
+      body { padding: 0; background: #fff; }
+      .pb-receipt-doc { box-shadow: none !important; border: none !important; }
+    }
   </style>
 </head>
 <body>${inner}</body>

@@ -16,6 +16,8 @@ export {
 } from './receiptTypes'
 export type { ReceiptAction } from './receiptTypes'
 
+const DEFAULT_SITE_URL = 'https://projectbacklight.com'
+
 function slugForReceipt(data: ReceiptData) {
   return data.projectTitle.replace(/[^\w]+/g, '-').slice(0, 40)
 }
@@ -28,11 +30,27 @@ function receiptSiteUrl() {
   if (typeof window !== 'undefined' && window.location?.origin) {
     return window.location.origin
   }
-  return undefined
+  return DEFAULT_SITE_URL
+}
+
+async function waitForImages(root: HTMLElement) {
+  const images = [...root.querySelectorAll('img')]
+  await Promise.all(
+    images.map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          if (img.complete && img.naturalWidth > 0) {
+            resolve()
+            return
+          }
+          img.onload = () => resolve()
+          img.onerror = () => resolve()
+        }),
+    ),
+  )
 }
 
 function writeHtmlToNewTab(html: string): boolean {
-  // Do not pass noopener — it prevents writing document content (blank tab).
   const tab = window.open('about:blank', '_blank')
   if (!tab) return false
   tab.document.open()
@@ -63,6 +81,72 @@ export function openReceiptDocument(data: ReceiptData) {
   return false
 }
 
+async function captureReceiptToPdf(data: ReceiptData, filename: string) {
+  const { default: html2canvas } = await import('html2canvas')
+  const { jsPDF } = await import('jspdf')
+  const siteUrl = receiptSiteUrl()
+
+  const fromDom = document.querySelector(
+    '#studio-receipt .pb-receipt-doc',
+  ) as HTMLElement | null
+
+  const wrapper = document.createElement('div')
+  let removeWrapper = false
+  let target = fromDom
+
+  if (!target) {
+    removeWrapper = true
+    wrapper.style.position = 'fixed'
+    wrapper.style.left = '-10000px'
+    wrapper.style.top = '0'
+    wrapper.style.width = '720px'
+    wrapper.style.background = '#fff'
+    wrapper.innerHTML = buildReceiptDocumentInnerHtml(data, { siteUrl })
+    document.body.appendChild(wrapper)
+    target = wrapper.querySelector('.pb-receipt-doc') as HTMLElement
+  }
+
+  await waitForImages(target ?? wrapper)
+  await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
+
+  const canvas = await html2canvas(target ?? wrapper, {
+    scale: 1.5,
+    useCORS: true,
+    allowTaint: true,
+    backgroundColor: '#ffffff',
+    logging: false,
+    width: 720,
+    windowWidth: 720,
+    height: target?.scrollHeight,
+    windowHeight: target?.scrollHeight,
+    scrollY: -window.scrollY,
+  })
+
+  if (removeWrapper) wrapper.remove()
+
+  const img = canvas.toDataURL('image/jpeg', 0.92)
+  const doc = new jsPDF({ unit: 'mm', format: 'letter' })
+  const pageWidth = doc.internal.pageSize.getWidth()
+  const pageHeight = doc.internal.pageSize.getHeight()
+  const margin = 8
+  const imgWidth = pageWidth - margin * 2
+  const imgHeight = (canvas.height * imgWidth) / canvas.width
+  let heightLeft = imgHeight
+  let position = margin
+
+  doc.addImage(img, 'JPEG', margin, position, imgWidth, imgHeight)
+  heightLeft -= pageHeight - margin * 2
+
+  while (heightLeft > 0) {
+    position = margin - (imgHeight - heightLeft)
+    doc.addPage()
+    doc.addImage(img, 'JPEG', margin, position, imgWidth, imgHeight)
+    heightLeft -= pageHeight - margin * 2
+  }
+
+  doc.save(filename)
+}
+
 async function downloadPdfFromApi(data: ReceiptData, filename: string) {
   const response = await fetch('/api/generate-receipt-pdf', {
     method: 'POST',
@@ -82,89 +166,30 @@ async function downloadPdfFromApi(data: ReceiptData, filename: string) {
   return true
 }
 
+/** Download matches on-screen work order (canvas). Server PDF is fallback only. */
 export async function downloadReceiptPdf(data: ReceiptData) {
   const filename = `${receiptFilenameBase(data)}.pdf`
+
+  try {
+    await captureReceiptToPdf(data, filename)
+    return { ok: true as const }
+  } catch (error) {
+    console.warn('[receipt] canvas pdf failed', error)
+  }
 
   try {
     if (await downloadPdfFromApi(data, filename)) {
       return { ok: true as const }
     }
   } catch {
-    /* try client fallback */
+    /* ignore */
   }
 
-  try {
-    const { default: html2canvas } = await import('html2canvas')
-    const { jsPDF } = await import('jspdf')
-
-    const fromDom = document.querySelector(
-      '#studio-receipt .pb-receipt-doc',
-    ) as HTMLElement | null
-
-    const wrapper = document.createElement('div')
-    let target = fromDom
-    if (!target) {
-      wrapper.style.position = 'fixed'
-      wrapper.style.left = '0'
-      wrapper.style.top = '0'
-      wrapper.style.width = '720px'
-      wrapper.style.zIndex = '-1'
-      wrapper.style.opacity = '0'
-      wrapper.style.pointerEvents = 'none'
-      wrapper.style.background = '#fff'
-      wrapper.innerHTML = buildReceiptDocumentInnerHtml(data, {
-        siteUrl: receiptSiteUrl(),
-      })
-      document.body.appendChild(wrapper)
-      target = wrapper.querySelector('.pb-receipt-doc') as HTMLElement
-    }
-
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
-
-    const canvas = await html2canvas(target ?? wrapper, {
-      scale: 1.5,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-      width: 720,
-      windowWidth: 720,
-      height: target?.scrollHeight,
-      windowHeight: target?.scrollHeight,
-      scrollY: 0,
-    })
-
-    if (!fromDom) wrapper.remove()
-
-    const img = canvas.toDataURL('image/jpeg', 0.92)
-    const doc = new jsPDF({ unit: 'mm', format: 'letter' })
-    const pageWidth = doc.internal.pageSize.getWidth()
-    const pageHeight = doc.internal.pageSize.getHeight()
-    const margin = 8
-    const imgWidth = pageWidth - margin * 2
-    const imgHeight = (canvas.height * imgWidth) / canvas.width
-    let heightLeft = imgHeight
-    let position = margin
-
-    doc.addImage(img, 'JPEG', margin, position, imgWidth, imgHeight)
-    heightLeft -= pageHeight - margin * 2
-
-    while (heightLeft > 0) {
-      position = margin - (imgHeight - heightLeft)
-      doc.addPage()
-      doc.addImage(img, 'JPEG', margin, position, imgWidth, imgHeight)
-      heightLeft -= pageHeight - margin * 2
-    }
-
-    doc.save(filename)
-    return { ok: true as const }
-  } catch {
-    const html = renderReceiptPrintDocument(data, { siteUrl: receiptSiteUrl() })
-    if (writeHtmlToNewTab(html)) {
-      return { ok: false as const, reason: 'opened_tab' as const }
-    }
-    return { ok: false as const, reason: 'failed' as const }
+  const html = renderReceiptPrintDocument(data, { siteUrl: receiptSiteUrl() })
+  if (writeHtmlToNewTab(html)) {
+    return { ok: false as const, reason: 'opened_tab' as const }
   }
+  return { ok: false as const, reason: 'failed' as const }
 }
 
 export function printReceiptHtml(data: ReceiptData) {
