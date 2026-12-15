@@ -40,7 +40,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (error instanceof Error && error.message === 'SESSION_EXPIRED') {
-      navigate('/login', { replace: true, state: { from: '/dashboard' } })
+      navigate('/login', { replace: true, state: { from: '/dashboard/projects' } })
     }
   }, [error, navigate])
 
@@ -52,7 +52,7 @@ export function DashboardPage() {
             Operations
           </p>
           <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
-            Client projects
+            Projects
           </h1>
           <p className="mt-2 text-sm text-[#666]">
             Balances and milestones from Supabase and Stripe.

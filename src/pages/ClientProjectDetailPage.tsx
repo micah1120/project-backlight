@@ -50,7 +50,7 @@ export function ClientProjectDetailPage() {
     }
     if (error instanceof Error && error.message === 'NOT_FOUND') {
       toast.error('Project not found')
-      navigate('/dashboard', { replace: true })
+      navigate('/dashboard/projects', { replace: true })
     }
   }, [error, navigate, projectId])
 
@@ -65,7 +65,7 @@ export function ClientProjectDetailPage() {
       toast.success('Project removed')
       void queryClient.invalidateQueries({ queryKey: ['studio-dashboard'] })
       void queryClient.invalidateQueries({ queryKey: ['client-book'] })
-      navigate('/dashboard', { replace: true })
+      navigate('/dashboard/projects', { replace: true })
     },
     onError: () => toast.error('Could not delete project'),
   })
@@ -97,11 +97,11 @@ export function ClientProjectDetailPage() {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link
-            to="/dashboard"
+            to="/dashboard/projects"
             className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#7a7a7a] uppercase hover:text-black"
           >
             <ArrowLeft className="size-3.5" aria-hidden />
-            All clients
+            All projects
           </Link>
           <p className="mt-4 text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
             {data.milestoneLabel}

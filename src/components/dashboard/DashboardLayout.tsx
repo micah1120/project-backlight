@@ -1,9 +1,9 @@
 import {
   BookUser,
   CreditCard,
+  FolderKanban,
   LayoutGrid,
   LogOut,
-  Users,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -13,16 +13,16 @@ import { siteConfig } from '@/config/site'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 
-type DashboardNavId = 'overview' | 'book' | 'stripe'
+type DashboardNavId = 'projects' | 'book' | 'stripe'
 
 const navItems: {
   id: DashboardNavId
   to: string
   label: string
-  icon: typeof Users
+  icon: typeof FolderKanban
   end?: boolean
 }[] = [
-  { id: 'overview', to: '/dashboard', label: 'Clients', icon: Users },
+  { id: 'projects', to: '/dashboard/projects', label: 'Projects', icon: FolderKanban },
   { id: 'book', to: '/dashboard/book', label: 'Client book', icon: BookUser, end: true },
 ]
 
@@ -40,9 +40,10 @@ function isDashboardNavActive(
   pathname: string,
 ) {
   if (navId === 'book') return pathname.startsWith('/dashboard/book')
-  if (navId === 'overview') {
+  if (navId === 'projects') {
     return (
       pathname === '/dashboard' ||
+      pathname === '/dashboard/projects' ||
       pathname.startsWith('/dashboard/clients/')
     )
   }
@@ -105,7 +106,7 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
               <span className="hidden lg:inline">{item.label}</span>
             </NavLink>
           ))}
-          <a href="/dashboard#stripe" className={stripeNavClass(false)}>
+          <a href="/dashboard/projects#stripe" className={stripeNavClass(false)}>
             <CreditCard className="size-5 shrink-0" strokeWidth={1.6} aria-hidden />
             <span className="hidden lg:inline">Stripe</span>
           </a>

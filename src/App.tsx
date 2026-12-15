@@ -85,7 +85,11 @@ function App() {
           </Route>
           <Route element={<ProtectedRoute />}>
             <Route element={<DashboardLayout />}>
-              <Route path="dashboard" element={<DashboardPage />} />
+              <Route
+                path="dashboard"
+                element={<Navigate to="/dashboard/projects" replace />}
+              />
+              <Route path="dashboard/projects" element={<DashboardPage />} />
               <Route path="dashboard/book" element={<ClientBookPage />} />
               <Route
                 path="dashboard/clients/:projectId"

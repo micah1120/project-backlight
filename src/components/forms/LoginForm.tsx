@@ -22,7 +22,7 @@ export function LoginForm() {
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in')
 
   const from =
-    (location.state as { from?: string } | null)?.from ?? '/dashboard'
+    (location.state as { from?: string } | null)?.from ?? '/dashboard/projects'
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
