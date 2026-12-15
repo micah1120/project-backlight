@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-import { isStudioBackendConfigured } from './supabaseAdmin'
+import { isStudioBackendConfigured } from './supabaseAdmin.js'
 
 export function methodNotAllowed(res: VercelResponse, methods: string[]) {
   res.setHeader('Allow', methods.join(', '))

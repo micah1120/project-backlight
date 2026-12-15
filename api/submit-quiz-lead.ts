@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-import { backendUnavailable, requirePost } from './http'
-import { notifyStudio } from './notifyStudio'
-import { insertSubmission } from './studioDb'
-import { isStudioBackendConfigured } from './supabaseAdmin'
+import { backendUnavailable, requirePost } from './http.js'
+import { notifyStudio } from './notifyStudio.js'
+import { insertSubmission } from './studioDb.js'
+import { isStudioBackendConfigured } from './supabaseAdmin.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requirePost(req, res)) return

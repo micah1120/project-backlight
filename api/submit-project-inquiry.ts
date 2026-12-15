@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-import { backendUnavailable, requirePost } from './http'
-import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio'
-import { insertSubmission, upsertClientProject } from './studioDb'
-import { isStudioBackendConfigured } from './supabaseAdmin'
+import { backendUnavailable, requirePost } from './http.js'
+import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio.js'
+import { insertSubmission, upsertClientProject } from './studioDb.js'
+import { isStudioBackendConfigured } from './supabaseAdmin.js'
 
 function formatLineItems(payload: Record<string, unknown>) {
   if (!Array.isArray(payload.quoteLineItems)) return []

@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import Stripe from 'stripe'
 
-import { notifyStudio } from './notifyStudio'
-import { applyStripePayment } from './studioDb'
+import { notifyStudio } from './notifyStudio.js'
+import { applyStripePayment } from './studioDb.js'
 
 export const config = {
   api: {

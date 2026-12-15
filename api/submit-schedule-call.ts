@@ -1,10 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-import { backendUnavailable, requirePost } from './http'
-import { notifyStudio, sendClientEmail } from './notifyStudio'
-import { scheduleCallSummaryText } from './scheduleCallSummary'
-import { insertSubmission } from './studioDb'
-import { isStudioBackendConfigured } from './supabaseAdmin'
+import { backendUnavailable, requirePost } from './http.js'
+import { notifyStudio, sendClientEmail } from './notifyStudio.js'
+import { scheduleCallSummaryText } from './scheduleCallSummary.js'
+import { insertSubmission } from './studioDb.js'
+import { isStudioBackendConfigured } from './supabaseAdmin.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requirePost(req, res)) return

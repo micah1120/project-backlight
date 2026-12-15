@@ -1,15 +1,15 @@
 import {
   BALANCE_PERCENT,
   DEPOSIT_PERCENT,
-} from '../src/data/projectPricing'
-import type { QuoteLineItem } from '../src/data/projectPricing'
+} from '../src/data/projectPricing.js'
+import type { QuoteLineItem } from '../src/data/projectPricing.js'
 import {
   commercialAgreementPlainText,
   communityAgreementPlainText,
   carePlanIdFromName,
-} from '../src/lib/agreementDocument'
-import type { CarePlanId } from '../src/data/carePlans'
-import { DEFAULT_CARE_PLAN_ID } from '../src/data/carePlans'
+} from '../src/lib/agreementDocument.js'
+import type { CarePlanId } from '../src/data/carePlans.js'
+import { DEFAULT_CARE_PLAN_ID } from '../src/data/carePlans.js'
 
 const RETAINER_PERCENT = 0.5
 

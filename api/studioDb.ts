@@ -1,5 +1,5 @@
-import { createClientProjectId } from './clientProjectId'
-import { getSupabaseAdmin } from './supabaseAdmin'
+import { createClientProjectId } from './clientProjectId.js'
+import { getSupabaseAdmin } from './supabaseAdmin.js'
 
 /** Stored on client_projects.signed_agreement — kept local so API handlers don't import frontend @/ modules. */
 export type SignedAgreement = {

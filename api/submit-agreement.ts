@@ -1,14 +1,14 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-import { backendUnavailable, requirePost } from './http'
+import { backendUnavailable, requirePost } from './http.js'
 import {
   commercialAgreementEmailBody,
   communityAgreementEmailBody,
-} from './agreementEmailText'
-import { agreementReceiptFromPayload } from './agreementReceiptData'
-import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio'
-import { insertSubmission, upsertClientProject } from './studioDb'
-import { isStudioBackendConfigured } from './supabaseAdmin'
+} from './agreementEmailText.js'
+import { agreementReceiptFromPayload } from './agreementReceiptData.js'
+import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio.js'
+import { insertSubmission, upsertClientProject } from './studioDb.js'
+import { isStudioBackendConfigured } from './supabaseAdmin.js'
 
 /** Matches DEPOSIT_PERCENT in src/data/projectPricing.ts */
 const RETAINER_PERCENT = 0.5

@@ -1,4 +1,4 @@
-import { publicSiteUrl } from './notifyStudio'
+import { publicSiteUrl } from './notifyStudio.js'
 
 export function scheduleCallSummaryText(
   payload: Record<string, unknown>,

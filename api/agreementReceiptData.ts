@@ -1,15 +1,15 @@
 import {
   BALANCE_PERCENT,
   DEPOSIT_PERCENT,
-} from '../src/data/projectPricing'
-import type { QuoteLineItem } from '../src/data/projectPricing'
-import { carePlanIdFromName } from '../src/lib/agreementDocument'
-import type { CarePlanId } from '../src/data/carePlans'
-import { DEFAULT_CARE_PLAN_ID } from '../src/data/carePlans'
+} from '../src/data/projectPricing.js'
+import type { QuoteLineItem } from '../src/data/projectPricing.js'
+import { carePlanIdFromName } from '../src/lib/agreementDocument.js'
+import type { CarePlanId } from '../src/data/carePlans.js'
+import { DEFAULT_CARE_PLAN_ID } from '../src/data/carePlans.js'
 import type {
   AgreementReceiptData,
   CommunityAgreementReceiptData,
-} from '../src/lib/receiptTypes'
+} from '../src/lib/receiptTypes.js'
 
 function quoteLines(payload: Record<string, unknown>): QuoteLineItem[] {
   if (!Array.isArray(payload.quoteLineItems)) return []

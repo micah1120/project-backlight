@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-import { backendUnavailable, requirePost } from './http'
-import { getClientProjectById, rowToClientProject } from './studioDb'
-import { isStudioBackendConfigured } from './supabaseAdmin'
+import { backendUnavailable, requirePost } from './http.js'
+import { getClientProjectById, rowToClientProject } from './studioDb.js'
+import { isStudioBackendConfigured } from './supabaseAdmin.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requirePost(req, res)) return
