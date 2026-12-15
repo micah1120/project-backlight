@@ -1,18 +1,24 @@
-import { useQuery } from '@tanstack/react-query'
-import { Calendar, ChevronLeft, ChevronRight, Phone } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Calendar, ChevronLeft, ChevronRight, Phone, Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 
 import {
   formatStudioUsd,
   studioCardClass,
 } from '@/components/dashboard/dashboardUi'
+import { DeleteCallDialog } from '@/components/dashboard/DeleteCallDialog'
+import { EditCallDialog } from '@/components/dashboard/EditCallDialog'
 import { useAuth } from '@/contexts/AuthContext'
 import {
+  deleteStudioCall,
   fetchStudioCalls,
   formatCallDayHeading,
   groupAppointmentsByDate,
+  updateStudioCall,
   type StudioCallAppointment,
+  type StudioCallPatch,
 } from '@/lib/studioCalls'
 import { cn } from '@/lib/utils'
 
@@ -25,21 +31,45 @@ function parseMonth(cursor: string) {
   return { year: y ?? new Date().getFullYear(), month: m ?? 1 }
 }
 
-function CallCard({ appointment }: { appointment: StudioCallAppointment }) {
+type CallCardProps = {
+  appointment: StudioCallAppointment
+  onEdit: (appointment: StudioCallAppointment) => void
+  onDelete: (appointment: StudioCallAppointment) => void
+}
+
+function CallCard({ appointment, onEdit, onDelete }: CallCardProps) {
   return (
     <article
       className={cn(
         studioCardClass,
-        'border-l-4 border-l-black py-4',
+        'relative border-l-4 border-l-black py-4',
       )}
     >
+      <div className="absolute top-3 right-3 flex gap-1">
+        <button
+          type="button"
+          aria-label={`Edit call with ${appointment.name}`}
+          onClick={() => onEdit(appointment)}
+          className="rounded-full border border-[#e5e5e5] p-2 text-[#555] hover:border-black hover:text-black"
+        >
+          <Pencil className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          aria-label={`Delete call with ${appointment.name}`}
+          onClick={() => onDelete(appointment)}
+          className="rounded-full border border-[#e5e5e5] p-2 text-[#555] hover:border-red-700 hover:text-red-800"
+        >
+          <Trash2 className="size-3.5" />
+        </button>
+      </div>
       <time
         dateTime={`${appointment.callDate}T${appointment.callTime || '00:00'}`}
         className="font-mono text-sm font-semibold text-black"
       >
         {appointment.callTime || 'Time TBD'}
       </time>
-      <h3 className="font-heading mt-2 text-lg text-black">{appointment.name}</h3>
+      <h3 className="font-heading mt-2 pr-16 text-lg text-black">{appointment.name}</h3>
       <p className="text-sm text-[#666]">{appointment.projectTitle}</p>
       <p className="mt-2 text-xs text-[#888]">{appointment.service}</p>
       <dl className="mt-4 space-y-1 text-sm text-[#666]">
@@ -68,17 +98,56 @@ function CallCard({ appointment }: { appointment: StudioCallAppointment }) {
 export function CallsPage() {
   const { session } = useAuth()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const token = session?.access_token ?? ''
 
   const now = new Date()
   const [monthCursor, setMonthCursor] = useState(
     monthStart(now.getFullYear(), now.getMonth() + 1),
   )
+  const [editTarget, setEditTarget] = useState<StudioCallAppointment | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<StudioCallAppointment | null>(
+    null,
+  )
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['studio-calls'],
     queryFn: () => fetchStudioCalls(token),
     enabled: Boolean(token),
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: (input: { id: string; patch: StudioCallPatch }) =>
+      updateStudioCall(token, input.id, input.patch),
+    onSuccess: (appointment) => {
+      queryClient.setQueryData<StudioCallAppointment[]>(
+        ['studio-calls'],
+        (prev) =>
+          (prev ?? []).map((row) =>
+            row.submissionId === appointment.submissionId ? appointment : row,
+          ),
+      )
+      setEditTarget(null)
+      setMonthCursor(monthStart(
+        Number(appointment.callDate.slice(0, 4)),
+        Number(appointment.callDate.slice(5, 7)),
+      ))
+      toast.success('Appointment updated')
+    },
+    onError: () => toast.error('Could not update appointment'),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (submissionId: string) => deleteStudioCall(token, submissionId),
+    onSuccess: (_data, submissionId) => {
+      queryClient.setQueryData<StudioCallAppointment[]>(
+        ['studio-calls'],
+        (prev) => (prev ?? []).filter((row) => row.submissionId !== submissionId),
+      )
+      setDeleteTarget(null)
+      toast.success('Appointment removed')
+    },
+    onError: () => toast.error('Could not delete appointment'),
   })
 
   useEffect(() => {
@@ -114,6 +183,11 @@ export function CallsPage() {
     return (data ?? []).filter((row) => row.callDate >= today).slice(0, 6)
   }, [data])
 
+  const cardActions = {
+    onEdit: setEditTarget,
+    onDelete: setDeleteTarget,
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
       <header>
@@ -125,7 +199,8 @@ export function CallsPage() {
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[#666]">
           Discovery calls booked from Build your quote and Schedule a call on
-          the site.
+          the site. Edit date, time, or contact details; delete to remove the
+          submission from the calendar.
         </p>
       </header>
 
@@ -137,7 +212,7 @@ export function CallsPage() {
           <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {upcoming.map((row) => (
               <li key={row.id}>
-                <CallCard appointment={row} />
+                <CallCard appointment={row} {...cardActions} />
               </li>
             ))}
           </ul>
@@ -200,7 +275,7 @@ export function CallsPage() {
               <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                 {items.map((appointment) => (
                   <li key={appointment.id}>
-                    <CallCard appointment={appointment} />
+                    <CallCard appointment={appointment} {...cardActions} />
                   </li>
                 ))}
               </ul>
@@ -208,6 +283,28 @@ export function CallsPage() {
           ))}
         </div>
       )}
+
+      <EditCallDialog
+        open={editTarget != null}
+        appointment={editTarget}
+        saving={updateMutation.isPending}
+        onClose={() => setEditTarget(null)}
+        onSave={(patch) => {
+          if (!editTarget) return
+          updateMutation.mutate({ id: editTarget.submissionId, patch })
+        }}
+      />
+
+      <DeleteCallDialog
+        open={deleteTarget != null}
+        appointment={deleteTarget}
+        deleting={deleteMutation.isPending}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (!deleteTarget) return
+          deleteMutation.mutate(deleteTarget.submissionId)
+        }}
+      />
     </div>
   )
 }

@@ -645,6 +645,151 @@ export async function listStudioSubmissions(input?: {
   })) satisfies StudioSubmissionListRow[]
 }
 
+export const studioCallSubmissionKinds = [
+  'project_inquiry',
+  'schedule_call',
+] as const
+
+export type StudioCallSubmissionKind = (typeof studioCallSubmissionKinds)[number]
+
+function mapSubmissionListRow(row: {
+  id: string
+  kind: string
+  created_at: string
+  client_email: string | null
+  project_title: string | null
+  quote_total: number | null
+  payload: unknown
+}): StudioSubmissionListRow {
+  return {
+    id: row.id,
+    kind: row.kind,
+    created_at: row.created_at,
+    client_email: row.client_email,
+    project_title: row.project_title,
+    quote_total: row.quote_total,
+    payload:
+      row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+        ? (row.payload as Record<string, unknown>)
+        : {},
+  }
+}
+
+export async function getStudioSubmissionById(id: string) {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) return null
+
+  const trimmed = id.trim()
+  if (!trimmed) return null
+
+  const { data, error } = await supabase
+    .from('studio_submissions')
+    .select(
+      'id, kind, created_at, client_email, project_title, quote_total, payload',
+    )
+    .eq('id', trimmed)
+    .maybeSingle()
+
+  if (error) {
+    console.error('[studio-db] get submission', error)
+    throw error
+  }
+
+  if (!data) return null
+  return mapSubmissionListRow(data)
+}
+
+export type StudioCallSubmissionPatch = {
+  callDate?: string
+  callTime?: string
+  name?: string
+  email?: string
+  phone?: string
+  service?: string
+  comments?: string
+}
+
+export async function updateStudioCallSubmission(
+  id: string,
+  patch: StudioCallSubmissionPatch,
+) {
+  const row = await getStudioSubmissionById(id)
+  if (!row) throw new Error('NOT_FOUND')
+  if (
+    !(studioCallSubmissionKinds as readonly string[]).includes(row.kind)
+  ) {
+    throw new Error('NOT_CALL_SUBMISSION')
+  }
+
+  const supabase = getSupabaseAdmin()
+  if (!supabase) throw new Error('NO_DB')
+
+  const payload = { ...row.payload }
+  if (patch.callDate !== undefined) {
+    payload.callDate = patch.callDate
+    payload.date = patch.callDate
+  }
+  if (patch.callTime !== undefined) {
+    payload.callTime = patch.callTime
+    payload.time = patch.callTime
+  }
+  if (patch.name !== undefined) payload.name = patch.name
+  if (patch.phone !== undefined) payload.phone = patch.phone
+  if (patch.service !== undefined) payload.service = patch.service
+  if (patch.comments !== undefined) {
+    payload.comments = patch.comments
+    if (row.kind === 'schedule_call') payload.question = patch.comments
+  }
+
+  let clientEmail = row.client_email
+  if (patch.email !== undefined) {
+    payload.email = patch.email
+    clientEmail = patch.email || null
+  }
+
+  const { data, error } = await supabase
+    .from('studio_submissions')
+    .update({
+      payload,
+      client_email: clientEmail,
+    })
+    .eq('id', id)
+    .select(
+      'id, kind, created_at, client_email, project_title, quote_total, payload',
+    )
+    .single()
+
+  if (error) {
+    console.error('[studio-db] update call submission', error)
+    throw error
+  }
+
+  return mapSubmissionListRow(data)
+}
+
+export async function deleteStudioCallSubmission(id: string) {
+  const row = await getStudioSubmissionById(id)
+  if (!row) throw new Error('NOT_FOUND')
+  if (
+    !(studioCallSubmissionKinds as readonly string[]).includes(row.kind)
+  ) {
+    throw new Error('NOT_CALL_SUBMISSION')
+  }
+
+  const supabase = getSupabaseAdmin()
+  if (!supabase) throw new Error('NO_DB')
+
+  const { error } = await supabase
+    .from('studio_submissions')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    console.error('[studio-db] delete call submission', error)
+    throw error
+  }
+}
+
 export async function listPaymentsForClient(email: string, projectId?: string) {
   const supabase = getSupabaseAdmin()
   if (!supabase) return []
