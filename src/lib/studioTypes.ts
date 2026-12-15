@@ -48,6 +48,7 @@ export type StudioClientDetail = {
   signedAgreement?: StudioSignedAgreement
   milestone: string
   milestoneLabel: string
+  liveSiteUrl?: string
   updatedAt?: string
   submissions: StudioSubmissionSummary[]
   payments: StudioPaymentSummary[]

@@ -47,6 +47,7 @@ export type StudioClientUpdateInput = {
   depositDue?: number
   estimatedTimeline?: string
   amountPaid?: number
+  liveSiteUrl?: string | null
 }
 
 export async function updateStudioClient(

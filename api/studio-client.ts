@@ -118,6 +118,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           : undefined,
         amountPaid:
           typeof body.amountPaid === 'number' ? body.amountPaid : undefined,
+        liveSiteUrl:
+          typeof body.liveSiteUrl === 'string'
+            ? body.liveSiteUrl
+            : body.liveSiteUrl === null
+              ? null
+              : undefined,
       })
 
       const row = await getClientProjectById(id)

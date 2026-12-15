@@ -1,6 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Download, Pencil, Printer, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  ArrowLeft,
+  Download,
+  ExternalLink,
+  Pencil,
+  Printer,
+  Trash2,
+} from 'lucide-react'
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
@@ -21,6 +33,7 @@ import {
   printReceiptHtml,
   type ReceiptData,
 } from '@/lib/receipts'
+import { liveSiteDisplayLabel, liveSiteHref } from '@/lib/liveSiteUrl'
 import {
   deleteStudioClient,
   fetchStudioClient,
@@ -110,8 +123,33 @@ export function ClientProjectDetailPage() {
             {data.projectTitle}
           </h1>
           <p className="mt-2 font-mono text-sm text-[#666]">{data.id}</p>
+          {data.liveSiteUrl ? (
+            <a
+              href={liveSiteHref(data.liveSiteUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-black underline underline-offset-4 hover:text-[#444]"
+            >
+              <ExternalLink className="size-4 shrink-0" aria-hidden />
+              {liveSiteDisplayLabel(data.liveSiteUrl)}
+            </a>
+          ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
+          {data.liveSiteUrl ? (
+            <a
+              href={liveSiteHref(data.liveSiteUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                'inline-flex h-9 items-center justify-center gap-2 rounded-full bg-black px-4 text-sm font-medium text-white',
+                'hover:bg-black/90',
+              )}
+            >
+              <ExternalLink className="size-4" aria-hidden />
+              Live site
+            </a>
+          ) : null}
           <Button
             type="button"
             variant="outline"
@@ -162,6 +200,23 @@ export function ClientProjectDetailPage() {
             <DetailField label="Paid" value={formatStudioUsd(data.amountPaid)} />
             <DetailField label="Owed" value={formatStudioUsd(data.amountOwed)} />
             <DetailField label="Updated" value={data.updatedAt ?? '—'} />
+            <DetailField
+              label="Live website"
+              value={
+                data.liveSiteUrl ? (
+                  <a
+                    href={liveSiteHref(data.liveSiteUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-black underline underline-offset-4"
+                  >
+                    {liveSiteDisplayLabel(data.liveSiteUrl)}
+                  </a>
+                ) : (
+                  '—'
+                )
+              }
+            />
           </dl>
         </section>
       )}
@@ -308,7 +363,13 @@ function DetailShell({ children }: { children: ReactNode }) {
   )
 }
 
-function DetailField({ label, value }: { label: string; value: string }) {
+function DetailField({
+  label,
+  value,
+}: {
+  label: string
+  value: React.ReactNode
+}) {
   return (
     <div>
       <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
@@ -372,6 +433,7 @@ function EditProjectForm({
     amountPaid: String(project.amountPaid),
     depositDue: project.depositDue != null ? String(project.depositDue) : '',
     estimatedTimeline: project.estimatedTimeline ?? '',
+    liveSiteUrl: project.liveSiteUrl ?? '',
   })
 
   return (
@@ -390,11 +452,25 @@ function EditProjectForm({
           amountPaid: Number(form.amountPaid) || 0,
           depositDue: form.depositDue ? Number(form.depositDue) : undefined,
           estimatedTimeline: form.estimatedTimeline || undefined,
+          liveSiteUrl: form.liveSiteUrl.trim() || null,
         })
       }}
     >
       <h2 className="font-display text-lg font-bold text-black">Edit project</h2>
       <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm sm:col-span-2">
+          <span className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
+            Live website domain
+          </span>
+          <Input
+            className="mt-1 rounded-xl"
+            placeholder="clientdomain.com or https://…"
+            value={form.liveSiteUrl}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, liveSiteUrl: e.target.value }))
+            }
+          />
+        </label>
         {(
           [
             ['name', 'Client name'],
