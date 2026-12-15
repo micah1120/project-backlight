@@ -9,6 +9,7 @@ import { CommunityAgreementProvider } from '@/components/layout/CommunityAgreeme
 import { CommunityInquiryProvider } from '@/components/layout/CommunityInquiry'
 import { ClientProjectSearchProvider } from '@/components/layout/ClientProjectSearch'
 import { MakePaymentProvider } from '@/components/layout/MakePayment'
+import { StripePaymentReturn } from '@/components/layout/StripePaymentReturn'
 import { TransactionReceiptProvider } from '@/components/layout/TransactionReceipt'
 import { ScheduleCallProvider } from '@/components/layout/ScheduleCall'
 import { StartProjectProvider } from '@/components/layout/StartProject'
@@ -37,6 +38,7 @@ export function SiteLayout() {
         <ClientProjectSearchProvider>
           <TransactionReceiptProvider>
             <MakePaymentProvider>
+              <StripePaymentReturn />
               <ClientAgreementProvider>
                 <CommunityInquiryProvider>
                 <CommunityAgreementProvider>

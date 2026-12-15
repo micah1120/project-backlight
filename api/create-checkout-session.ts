@@ -108,8 +108,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           },
         },
       ],
-      success_url: `${siteUrl}/payment?status=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/payment?status=cancelled`,
+      success_url: `${siteUrl}/?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${siteUrl}/?payment=cancelled`,
     })
 
     if (!session.url) {

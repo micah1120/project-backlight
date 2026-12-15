@@ -1,18 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { toast } from 'sonner'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useClientAgreement } from '@/components/layout/ClientAgreement'
 import { useMakePayment } from '@/components/layout/MakePayment'
-import { useTransactionReceipt } from '@/components/layout/TransactionReceipt'
-import { rememberProjectPayment } from '@/lib/clientProjectsDb'
-import { createReceiptId } from '@/lib/receipts'
-import {
-  StripeCheckoutError,
-  clearPendingPayment,
-  loadPendingPayment,
-  verifyStripeCheckoutSession,
-} from '@/lib/stripeCheckout'
 import { PageBanner } from '@/components/layout/PageBanner'
 import { siteConfig } from '@/config/site'
 import { DEPOSIT_PERCENT } from '@/data/projectPricing'
@@ -384,9 +374,9 @@ export function PolicyPage() {
 
 export function PaymentPage() {
   usePageTitle('Make a payment')
+  const navigate = useNavigate()
   const { openPayment } = useMakePayment()
-  const { showReceipt } = useTransactionReceipt()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const flowStarted = useRef(false)
 
   useEffect(() => {
@@ -395,67 +385,24 @@ export function PaymentPage() {
     const status = searchParams.get('status')
     const sessionId = searchParams.get('session_id')
 
-    const clearQuery = () => {
-      setSearchParams({}, { replace: true })
-    }
-
     if (status === 'success' && sessionId) {
       flowStarted.current = true
-      void (async () => {
-        try {
-          const verified = await verifyStripeCheckoutSession(sessionId)
-          const pending = loadPendingPayment()
-          if (pending?.projectId) {
-            rememberProjectPayment(
-              pending.projectId,
-              verified.amount || pending.amount || 0,
-            )
-          }
-          showReceipt({
-            data: {
-              kind: 'payment',
-              receiptId:
-                verified.receiptId ??
-                pending?.receiptId ??
-                createReceiptId('payment'),
-              issuedAt: new Date().toISOString(),
-              name: pending?.name ?? verified.name ?? '',
-              phone: pending?.phone ?? verified.phone ?? '',
-              email: pending?.email ?? verified.email ?? '',
-              projectTitle:
-                pending?.projectTitle ?? verified.projectTitle ?? '',
-              amount: verified.amount || pending?.amount || 0,
-              stripeSessionId: verified.sessionId,
-              paymentStatus: 'Paid via Stripe Checkout',
-            },
-          })
-          clearPendingPayment()
-          toast.success('Payment received')
-        } catch (error) {
-          const message =
-            error instanceof StripeCheckoutError
-              ? error.message
-              : 'Payment could not be confirmed.'
-          toast.error(message)
-          openPayment()
-        } finally {
-          clearQuery()
-        }
-      })()
+      navigate(
+        `/?payment=success&session_id=${encodeURIComponent(sessionId)}`,
+        { replace: true },
+      )
       return
     }
 
     if (status === 'cancelled') {
       flowStarted.current = true
-      clearQuery()
-      toast.message('Checkout cancelled — you can try again when ready.')
-      openPayment()
+      navigate('/?payment=cancelled', { replace: true })
       return
     }
 
     flowStarted.current = true
     openPayment()
-  }, [openPayment, searchParams, setSearchParams, showReceipt])
+  }, [navigate, openPayment, searchParams])
 
   return null
 }
