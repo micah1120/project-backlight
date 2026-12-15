@@ -1,18 +1,18 @@
 export type StudioLead = {
   id: string
+  submissionId: string
+  source: 'schedule_call' | 'contact'
+  sourceLabel: string
   name: string
   email: string
   phone: string
-  businessName?: string
   serviceType?: string
   projectTitle: string
-  quoteTotal: number
-  depositDue?: number
-  amountPaid: number
-  milestone: string
-  milestoneLabel: string
-  updatedAt?: string
-  createdAt?: string
+  message?: string
+  callLabel?: string
+  quoteTotal: number | null
+  projectId?: string
+  createdAt: string
 }
 
 export async function fetchStudioLeads(
@@ -27,4 +27,14 @@ export async function fetchStudioLeads(
   if (!response.ok) throw new Error('Could not load leads')
   const data = (await response.json()) as { leads: StudioLead[] }
   return data.leads ?? []
+}
+
+export function formatLeadSubmittedAt(iso: string) {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return iso.slice(0, 10)
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
 }
