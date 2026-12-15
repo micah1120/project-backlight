@@ -3,6 +3,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { backendUnavailable, requirePost } from './http.js'
 import { quoteIntakeReceiptFromPayload } from './inquiryReceiptData.js'
 import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio.js'
+import { renderReceiptEmailHtml } from '../src/lib/receiptDocumentHtml.js'
 import { insertSubmission, upsertClientProject } from './studioDb.js'
 import { isStudioBackendConfigured } from './supabaseAdmin.js'
 
@@ -155,9 +156,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const site = publicSiteUrl()
       let clientHtml: string | undefined
       try {
-        const { renderReceiptEmailHtml } = await import(
-          '../src/lib/receiptDocumentHtml.js'
-        )
         const receiptData = quoteIntakeReceiptFromPayload(payload, savedId)
         receiptData.projectTitle = titleForRow
         clientHtml = renderReceiptEmailHtml(

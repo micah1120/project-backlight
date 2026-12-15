@@ -9,6 +9,7 @@ import { agreementReceiptFromPayload } from './agreementReceiptData.js'
 import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio.js'
 import { insertSubmission, upsertClientProject } from './studioDb.js'
 import { isStudioBackendConfigured } from './supabaseAdmin.js'
+import { renderReceiptEmailHtml } from '../src/lib/receiptDocumentHtml.js'
 
 /** Matches DEPOSIT_PERCENT in src/data/projectPricing.ts */
 const RETAINER_PERCENT = 0.5
@@ -132,9 +133,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let studioHtml: string | undefined
     let clientHtml: string | undefined
     try {
-      const { renderReceiptEmailHtml } = await import(
-        '../src/lib/receiptDocumentHtml'
-      )
       studioHtml = renderReceiptEmailHtml(
         receiptData,
         'A client signed this agreement. Full work order attached.',
