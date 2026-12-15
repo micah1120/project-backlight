@@ -6,6 +6,7 @@ import { PageBanner } from '@/components/layout/PageBanner'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 import { cn } from '@/lib/utils'
+import { submitContactForm } from '@/lib/contactSubmit'
 import {
   type ContactFormValues,
   contactSchema,
@@ -22,7 +23,16 @@ export function ContactPage() {
   })
 
   const onSubmit = form.handleSubmit(async (values) => {
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    const result = await submitContactForm(values)
+    if (!result.ok) {
+      toast.error('Could not send your message', {
+        description:
+          result.status === 503
+            ? 'Email is not configured on this environment. Try projectbacklight.com or npm run dev:api.'
+            : 'Please try again in a moment or email the studio directly.',
+      })
+      return
+    }
     toast.success('Message sent', {
       description: `Thanks, ${values.name}. I'll reply shortly.`,
     })

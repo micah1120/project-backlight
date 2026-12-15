@@ -10,6 +10,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { submitContactForm } from '@/lib/contactSubmit'
 import {
   type ContactFormValues,
   contactSchema,
@@ -22,9 +23,15 @@ export function ContactForm() {
   })
 
   const onSubmit = form.handleSubmit(async (values) => {
-    await new Promise((r) => setTimeout(r, 400))
-    toast.success('Message sent (demo)', {
-      description: `Thanks, ${values.name}. Wire this form to your API next.`,
+    const result = await submitContactForm(values)
+    if (!result.ok) {
+      toast.error('Could not send your message', {
+        description: 'Try again on projectbacklight.com.',
+      })
+      return
+    }
+    toast.success('Message sent', {
+      description: `Thanks, ${values.name}. I'll reply shortly.`,
     })
     form.reset()
   })
