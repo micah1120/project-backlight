@@ -321,8 +321,13 @@ export function buildReceiptDocumentInnerHtml(
 </div>`
 }
 
-export function renderReceiptPrintDocument(data: ReceiptData) {
-  const inner = buildReceiptDocumentInnerHtml(data)
+export function renderReceiptPrintDocument(
+  data: ReceiptData,
+  options?: { siteUrl?: string },
+) {
+  const inner = buildReceiptDocumentInnerHtml(data, {
+    siteUrl: options?.siteUrl,
+  })
   return `<!DOCTYPE html>
 <html lang="en">
 <head>

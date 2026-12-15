@@ -4,6 +4,8 @@ import { backendUnavailable, requirePost } from './http.js'
 import { quoteIntakeReceiptFromPayload } from './inquiryReceiptData.js'
 import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio.js'
 import { renderReceiptEmailHtml } from '../src/lib/receiptDocumentHtml.js'
+import { receiptPdfBase64, receiptPdfFilename } from './receiptPdf.js'
+import type { EmailAttachment } from './notifyStudio.js'
 import { insertSubmission, upsertClientProject } from './studioDb.js'
 import { isStudioBackendConfigured } from './supabaseAdmin.js'
 
@@ -167,15 +169,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         console.error('[api] quote receipt html', error)
       }
 
+      let attachments: EmailAttachment[] | undefined
+      try {
+        const receiptData = quoteIntakeReceiptFromPayload(payload, savedId)
+        receiptData.projectTitle = titleForRow
+        const pdf = await receiptPdfBase64(receiptData)
+        attachments = [
+          { filename: receiptPdfFilename(receiptData), content: pdf },
+        ]
+      } catch (error) {
+        console.error('[api] quote receipt pdf', error)
+      }
+
       await sendClientEmail(email, {
         subject: `Your quote work order — ${savedId}`,
         text: [
           summaryForClient,
           '',
-          'Your quote work order is included in the HTML version of this email. Print or save as PDF from your mail app.',
+          'Your quote work order is attached as a PDF, with the full HTML layout in this message.',
           `Look up this project: ${site}/payment`,
         ].join('\n'),
         html: clientHtml,
+        attachments,
       })
     }
 

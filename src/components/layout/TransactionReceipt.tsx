@@ -121,9 +121,11 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                 <h2 className="font-heading mt-2 text-center text-2xl text-black sm:text-3xl">
                   {data.kind === 'payment'
                     ? 'Payment recorded'
-                    : data.kind === 'community-agreement'
-                      ? 'Community agreement signed'
-                      : 'Agreement signed'}
+                    : data.kind === 'quote-intake'
+                      ? 'Quote work order'
+                      : data.kind === 'community-agreement'
+                        ? 'Community agreement signed'
+                        : 'Agreement signed'}
                 </h2>
                 <p className="mt-2 text-center text-sm leading-7 text-[#666]">
                   Scroll to read the full work order. Open in a new tab, print,
@@ -138,12 +140,7 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                   <button
                     type="button"
                     onClick={() => {
-                      const opened = openReceiptDocument(data)
-                      if (!opened) {
-                        toast.error(
-                          'Allow pop-ups to open the full work order.',
-                        )
-                      }
+                      openReceiptDocument(data)
                     }}
                     className={actionClass('secondary')}
                   >
@@ -153,12 +150,7 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                   <button
                     type="button"
                     onClick={() => {
-                      const opened = printReceiptHtml(data)
-                      if (!opened) {
-                        toast.error(
-                          'Allow pop-ups to view and print this receipt.',
-                        )
-                      }
+                      printReceiptHtml(data)
                     }}
                     className={actionClass('secondary')}
                   >
@@ -174,14 +166,9 @@ export function TransactionReceiptProvider({ children }: { children: ReactNode }
                           toast.success('PDF downloaded')
                           return
                         }
-                        if (result.reason === 'opened_tab') {
-                          toast.message('Opened in a new tab', {
-                            description:
-                              'Use Print → Save as PDF if download did not start.',
-                          })
-                          return
-                        }
-                        toast.error('Could not create PDF. Try Open or Print.')
+                        toast.error(
+                          'Could not create PDF. Try Open full document or Print.',
+                        )
                       })()
                     }}
                     className={actionClass('secondary')}

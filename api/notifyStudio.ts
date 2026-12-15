@@ -1,7 +1,14 @@
+export type EmailAttachment = {
+  filename: string
+  /** Base64-encoded file bytes (Resend API). */
+  content: string
+}
+
 type NotifyOptions = {
   subject: string
   text: string
   html?: string
+  attachments?: EmailAttachment[]
 }
 
 export function publicSiteUrl() {
@@ -53,6 +60,7 @@ async function sendEmail(options: NotifyOptions & { to: string }) {
       subject: options.subject,
       text: options.text,
       html: options.html ?? `<pre style="font-family:system-ui;font-size:14px;white-space:pre-wrap">${escapeHtml(options.text)}</pre>`,
+      attachments: options.attachments?.length ? options.attachments : undefined,
     }),
   })
 

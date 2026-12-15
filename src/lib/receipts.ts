@@ -22,16 +22,31 @@ function slugForReceipt(data: ReceiptData) {
   return data.projectTitle.replace(/[^\w]+/g, '-').slice(0, 40)
 }
 
+function receiptSiteUrl() {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin
+  }
+  return undefined
+}
+
+function openHtmlInNewTab(html: string) {
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 120_000)
+  return true
+}
+
 /** Full work order in a new tab — view, print, or Save as PDF from the browser. */
 export function openReceiptDocument(data: ReceiptData) {
-  const win = window.open('', '_blank', 'noopener,noreferrer')
-  if (!win) return false
-
-  win.document.open()
-  win.document.write(renderReceiptPrintDocument(data))
-  win.document.close()
-  win.focus()
-  return true
+  const html = renderReceiptPrintDocument(data, { siteUrl: receiptSiteUrl() })
+  return openHtmlInNewTab(html)
 }
 
 export async function downloadReceiptPdf(data: ReceiptData) {
@@ -56,7 +71,9 @@ export async function downloadReceiptPdf(data: ReceiptData) {
     wrapper.style.opacity = '0'
     wrapper.style.pointerEvents = 'none'
     wrapper.style.background = '#fff'
-    wrapper.innerHTML = buildReceiptDocumentInnerHtml(data)
+    wrapper.innerHTML = buildReceiptDocumentInnerHtml(data, {
+      siteUrl: receiptSiteUrl(),
+    })
     document.body.appendChild(wrapper)
     target = wrapper.querySelector('.pb-receipt-doc') as HTMLElement
   }
@@ -99,27 +116,37 @@ export async function downloadReceiptPdf(data: ReceiptData) {
     doc.save(filename)
     return { ok: true as const }
   } catch {
-    const opened = openReceiptDocument(data)
-    return opened
-      ? ({ ok: false as const, reason: 'opened_tab' as const })
-      : ({ ok: false as const, reason: 'failed' as const })
+    return { ok: false as const, reason: 'failed' as const }
   } finally {
     if (removeWrapper) wrapper.remove()
   }
 }
 
 export function printReceiptHtml(data: ReceiptData) {
-  const win = window.open('', '_blank')
-  if (!win) return false
-
-  const body = renderReceiptPrintDocument(data)
-  win.document.open()
-  win.document.write(body)
-  win.document.close()
-  win.opener = null
-  win.focus()
-  window.setTimeout(() => {
-    win.print()
-  }, 300)
+  const html = renderReceiptPrintDocument(data, { siteUrl: receiptSiteUrl() })
+  const iframe = document.createElement('iframe')
+  iframe.setAttribute(
+    'style',
+    'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none',
+  )
+  document.body.appendChild(iframe)
+  const doc = iframe.contentDocument
+  if (!doc) {
+    iframe.remove()
+    return openHtmlInNewTab(html)
+  }
+  doc.open()
+  doc.write(html)
+  doc.close()
+  const printFrame = () => {
+    iframe.contentWindow?.focus()
+    iframe.contentWindow?.print()
+    window.setTimeout(() => iframe.remove(), 1000)
+  }
+  if (iframe.contentWindow?.document.readyState === 'complete') {
+    printFrame()
+  } else {
+    iframe.onload = printFrame
+  }
   return true
 }

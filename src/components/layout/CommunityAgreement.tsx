@@ -10,9 +10,9 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 
-import { AgreementDocumentView } from '@/components/agreement/AgreementDocumentView'
 import { SignaturePad } from '@/components/agreement/SignaturePad'
-import { buildCommunityAgreementSections } from '@/lib/agreementDocument'
+import { ReceiptView } from '@/components/receipt/ReceiptView'
+import { communityAgreementReceiptFromDraft } from '@/lib/agreementReceiptDraft'
 import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { siteConfig } from '@/config/site'
 import { submitSignedAgreement } from '@/lib/agreementSubmit'
@@ -66,12 +66,18 @@ export function useCommunityAgreement() {
 const inputClass =
   'w-full border-0 border-b border-[#ddd] bg-transparent py-2.5 text-sm text-black outline-none placeholder:text-[#999] focus:border-black'
 
-function CommunityAgreementBody() {
+function CommunityAgreementBody({ draft }: { draft: Draft }) {
+  const data = communityAgreementReceiptFromDraft({
+    name: draft.name,
+    phone: draft.phone,
+    email: draft.email,
+    organizationName: draft.organizationName,
+    projectTitle: draft.projectTitle,
+  })
   return (
-    <AgreementDocumentView
-      title="Community nonprofit website agreement"
-      sections={buildCommunityAgreementSections()}
-    />
+    <div className="rounded-xl border border-[#eee] bg-[#ececec] p-3 sm:p-4">
+      <ReceiptView data={data} />
+    </div>
   )
 }
 
@@ -285,7 +291,7 @@ export function CommunityAgreementProvider({ children }: { children: ReactNode }
 
                 {step === 1 ? (
                   <div className="mt-6">
-                    <CommunityAgreementBody />
+                    <CommunityAgreementBody draft={draft} />
                   </div>
                 ) : null}
 

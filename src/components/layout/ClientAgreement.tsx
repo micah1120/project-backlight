@@ -12,14 +12,14 @@ import { createPortal } from 'react-dom'
 import { SignaturePad } from '@/components/agreement/SignaturePad'
 import { useModalOverlayScrollReset } from '@/components/layout/ModalScrollHint'
 import { siteConfig } from '@/config/site'
-import { AgreementDocumentView } from '@/components/agreement/AgreementDocumentView'
+import { ReceiptView } from '@/components/receipt/ReceiptView'
 import {
   DEFAULT_CARE_PLAN_ID,
   getCarePlan,
   type CarePlanId,
 } from '@/data/carePlans'
 import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
-import { buildCommercialAgreementSections } from '@/lib/agreementDocument'
+import { agreementReceiptFromDraft } from '@/lib/agreementReceiptDraft'
 import { CarePlanPicker } from '@/components/project/ProjectQuotePanels'
 import {
   BALANCE_PERCENT,
@@ -119,31 +119,26 @@ export function useClientAgreement() {
 const inputClass =
   'w-full border-0 border-b border-[#ddd] bg-transparent py-2.5 text-sm text-black outline-none placeholder:text-[#999] focus:border-black'
 
-function AgreementSections(props: {
-  quoteTotal: number
-  deposit: number
-  balanceDue: number
-  serviceType: string
-  setupFee: number
-  quoteLineItems: QuoteLineItem[]
-  estimatedTimeline: string
-  carePlanId: CarePlanId
-}) {
-  const sections = buildCommercialAgreementSections({
-    serviceType: props.serviceType,
+function AgreementSections(props: { draft: Draft; quoteTotal: number }) {
+  const data = agreementReceiptFromDraft({
+    name: props.draft.name,
+    phone: props.draft.phone,
+    email: props.draft.email,
+    businessName: props.draft.businessName,
+    serviceType: props.draft.serviceType,
+    projectTitle: props.draft.projectTitle,
+    projectId: props.draft.projectId,
     quoteTotal: props.quoteTotal,
-    setupFee: props.setupFee,
-    quoteLineItems: props.quoteLineItems,
-    estimatedTimeline: props.estimatedTimeline,
-    carePlanId: props.carePlanId,
-    deposit: props.deposit,
-    balanceDue: props.balanceDue,
+    setupFee: props.draft.setupFee,
+    quoteLineItems: props.draft.quoteLineItems,
+    estimatedTimeline: props.draft.estimatedTimeline,
+    carePlanId: props.draft.carePlanId,
+    receiptId: props.draft.projectId || undefined,
   })
   return (
-    <AgreementDocumentView
-      title="Web design & development agreement"
-      sections={sections}
-    />
+    <div className="rounded-xl border border-[#eee] bg-[#ececec] p-3 sm:p-4">
+      <ReceiptView data={data} />
+    </div>
   )
 }
 
@@ -598,16 +593,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                       />
                     </div>
                     <div className="mt-6">
-                      <AgreementSections
-                        quoteTotal={quoteNumber}
-                        deposit={quoteNumber * DEPOSIT_PERCENT}
-                        balanceDue={quoteNumber * BALANCE_PERCENT}
-                        serviceType={draft.serviceType}
-                        setupFee={draft.setupFee}
-                        quoteLineItems={draft.quoteLineItems}
-                        estimatedTimeline={draft.estimatedTimeline}
-                        carePlanId={draft.carePlanId}
-                      />
+                      <AgreementSections draft={draft} quoteTotal={quoteNumber} />
                     </div>
                   </div>
                 ) : null}

@@ -10,6 +10,8 @@ import { notifyStudio, publicSiteUrl, sendClientEmail } from './notifyStudio.js'
 import { insertSubmission, upsertClientProject } from './studioDb.js'
 import { isStudioBackendConfigured } from './supabaseAdmin.js'
 import { renderReceiptEmailHtml } from '../src/lib/receiptDocumentHtml.js'
+import { receiptPdfBase64, receiptPdfFilename } from './receiptPdf.js'
+import type { EmailAttachment } from './notifyStudio.js'
 
 /** Matches DEPOSIT_PERCENT in src/data/projectPricing.ts */
 const RETAINER_PERCENT = 0.5
@@ -147,10 +149,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       console.error('[api] agreement receipt html', error)
     }
 
+    let attachments: EmailAttachment[] | undefined
+    try {
+      const pdf = await receiptPdfBase64(receiptData)
+      attachments = [{ filename: receiptPdfFilename(receiptData), content: pdf }]
+    } catch (error) {
+      console.error('[api] agreement receipt pdf', error)
+    }
+
     await notifyStudio({
       subject: `Signed agreement — ${projectTitle || email}`,
       text: agreementCopy,
       html: studioHtml,
+      attachments,
     })
 
     if (email) {
@@ -166,11 +177,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         subject: `Your signed agreement — ${projectTitle || receiptId}`,
         text: [
           `Thank you — this is your full copy of the agreement as signed.`,
+          'A PDF work order is attached; the HTML body matches the branded layout on the site.',
           '',
           agreementCopy,
           paymentNote,
         ].join('\n'),
         html: clientHtml,
+        attachments,
       })
     }
 
