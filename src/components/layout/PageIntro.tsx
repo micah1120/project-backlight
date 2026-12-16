@@ -16,7 +16,8 @@ import { cn } from '@/lib/utils'
 const INTRO_START_DELAY_MS = 1000
 const CHAR_STEP_MS = 64
 const CHAR_FADE_MS = 1260
-const HOLD_MS = 2200
+/** After the accent word finishes animating in, pause before explode. */
+const POST_ACCENT_HOLD_MS = 1500
 const EXPLODE_MS = 720
 const EXPLODE_STAGGER_STEP_MS = 18
 const EXPLODE_STAGGER_SLOTS = 8
@@ -82,10 +83,13 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
   const leadChars = animatedWordChars(lead, 0)
   const accentChars = animatedWordChars(accent, leadChars.nextIndex + 1)
   const textRevealMs = lastCharDelay(wordmarkLine) + CHAR_FADE_MS
-  const textDoneMs = INTRO_START_DELAY_MS + textRevealMs
   const iconDelayMs = INTRO_START_DELAY_MS
   const iconDrawMs = textRevealMs
-  const iconDoneMs = iconDelayMs + iconDrawMs
+  const accentStartIndex = leadChars.nextIndex + 1
+  const accentDoneMs =
+    INTRO_START_DELAY_MS +
+    (accentStartIndex + [...accent].length - 1) * CHAR_STEP_MS +
+    CHAR_FADE_MS
 
   useEffect(() => {
     const previous = document.body.style.overflow
@@ -93,7 +97,7 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const hold = reduce
       ? 480
-      : Math.max(textDoneMs, iconDoneMs) + HOLD_MS
+      : accentDoneMs + POST_ACCENT_HOLD_MS
     const charOutro = EXPLODE_MS + (EXPLODE_STAGGER_SLOTS - 1) * EXPLODE_STAGGER_STEP_MS
     const markOutro = MARK_EXPLODE_MS + MARK_EXPLODE_DELAY_MS
     const explode = reduce ? 200 : Math.max(charOutro, markOutro)
@@ -107,7 +111,7 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
       window.clearTimeout(flashTimer)
       window.clearTimeout(doneTimer)
     }
-  }, [iconDoneMs, onDone, textDoneMs])
+  }, [accentDoneMs, onDone])
 
   return (
     <div
@@ -149,9 +153,21 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
   )
 }
 
-export function PageIntro({ children }: { children: ReactNode }) {
-  const [done, setDone] = useState(false)
+export function PageIntro({
+  children,
+  skip = false,
+}: {
+  children: ReactNode
+  skip?: boolean
+}) {
+  const [done, setDone] = useState(skip)
   const finish = useCallback(() => setDone(true), [])
+
+  if (skip) {
+    return (
+      <IntroDoneContext.Provider value={true}>{children}</IntroDoneContext.Provider>
+    )
+  }
 
   return (
     <IntroDoneContext.Provider value={done}>

@@ -31,6 +31,8 @@ export function SiteLayout() {
     pathname === '/portfolio' ||
     pathname.startsWith('/portfolio/')
 
+  const skipPageIntro = pathname === '/login'
+
   return (
     <ScheduleCallProvider>
       <QuizProvider>
@@ -42,7 +44,7 @@ export function SiteLayout() {
               <ClientAgreementProvider>
                 <CommunityInquiryProvider>
                 <CommunityAgreementProvider>
-                <PageIntro>
+                <PageIntro skip={skipPageIntro}>
                 <div className="flex min-h-svh flex-col bg-white text-[#666]">
                   <Header />
                   <div className="pointer-events-none relative z-10 flex flex-1 flex-col">
