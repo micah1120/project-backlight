@@ -13,12 +13,19 @@ PUBLIC = ROOT / "public" / "portfolio"
 OUT_W, OUT_H = 3200, 2000
 BEZEL = (22, 22, 22)
 
-# Light tints pulled from each site, kept close to a warm neutral.
+WHITE = (255, 255, 255)
 BACKGROUNDS = {
-    "acf-sf": (214, 222, 228),
-    "chef-abbie": (236, 226, 228),
-    "sk-window-cleaning": (242, 228, 210),
-    "sonoma-window-cleaning": (228, 224, 218),
+    "acf-sf": WHITE,
+    "chef-abbie": WHITE,
+    "sk-window-cleaning": WHITE,
+    "sonoma-window-cleaning": WHITE,
+    "marlowe": WHITE,
+    "wick-house": WHITE,
+    "dan-serbin": WHITE,
+}
+
+SCALES = {
+    "chef-abbie": 3840 / 3200,
 }
 
 
@@ -98,18 +105,27 @@ def device(
     canvas.paste(clipped, (inner[0], inner[1]), clipped)
 
 
-def compose(slug: str) -> Path:
-    folder = PUBLIC / slug
-    desktop = trim_blank_bottom(Image.open(folder / "desktop.jpg").convert("RGB"))
-    mobile = Image.open(folder / "mobile.jpg").convert("RGB")
+def shot(folder: Path, name: str) -> Image.Image:
+    png = folder / f"{name}.png"
+    jpg = folder / f"{name}.jpg"
+    return Image.open(png if png.exists() else jpg).convert("RGB")
 
-    canvas = Image.new("RGB", (OUT_W, OUT_H), BACKGROUNDS[slug])
+
+def compose(slug: str, scale: float = 1.0) -> Path:
+    folder = PUBLIC / slug
+    desktop = trim_blank_bottom(shot(folder, "desktop"))
+    mobile = shot(folder, "mobile")
+
+    def s(value: int) -> int:
+        return max(1, round(value * scale))
+
+    canvas = Image.new("RGB", (s(OUT_W), s(OUT_H)), BACKGROUNDS[slug])
     # Landscape browser and a phone, same visual height, screenshots flush to the glass.
-    device(canvas, desktop, (150, 310, 2280, 1630), bezel=14, radius=36)
-    device(canvas, mobile, (2380, 250, 3050, 1690), bezel=16, radius=58)
+    device(canvas, desktop, (s(150), s(310), s(2280), s(1630)), bezel=s(14), radius=s(36))
+    device(canvas, mobile, (s(2380), s(250), s(3050), s(1690)), bezel=s(16), radius=s(58))
 
     out = folder / "mockup.jpg"
-    canvas.save(out, "JPEG", quality=92, optimize=True, subsampling=0)
+    canvas.save(out, "JPEG", quality=95, optimize=True, subsampling=0)
     return out
 
 
@@ -119,8 +135,11 @@ def main() -> None:
         "chef-abbie",
         "sk-window-cleaning",
         "sonoma-window-cleaning",
+        "marlowe",
+        "wick-house",
+        "dan-serbin",
     ):
-        print(f"Wrote {compose(slug)}")
+        print(f"Wrote {compose(slug, scale=SCALES.get(slug, 1))}")
 
 
 if __name__ == "__main__":

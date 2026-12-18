@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Wick House</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Nunito+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: #f4f0e8; color: #243028; }
+      body { font-family: "Nunito Sans", sans-serif; }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 28px;
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      nav { display: flex; gap: 20px; }
+      main { padding: 8px 28px 40px; }
+      .eyebrow { margin: 0; letter-spacing: 0.26em; text-transform: uppercase; font-size: 11px; color: #5d6b60; }
+      h1 {
+        margin: 12px 0 0;
+        font-family: "Libre Baskerville", serif;
+        font-weight: 400;
+        font-size: 12vw;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+      }
+      .lede { max-width: 32rem; font-size: 18px; line-height: 1.6; color: #3d4a40; }
+      .cta {
+        display: inline-block;
+        margin-top: 8px;
+        background: #243028;
+        color: #f4f0e8;
+        text-decoration: none;
+        padding: 14px 22px;
+        border-radius: 999px;
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .hero {
+        margin-top: 28px;
+        width: 100%;
+        height: 52vh;
+        object-fit: cover;
+        border-radius: 18px;
+      }
+      @media (min-width: 800px) {
+        header, main { padding-left: 64px; padding-right: 64px; }
+        h1 { font-size: 6.4vw; }
+        .split { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: end; }
+        .hero { height: 64vh; margin-top: 36px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>The Wick House</strong>
+      <nav>
+        <span>Rooms</span>
+        <span>Breakfast</span>
+        <span>The coast</span>
+      </nav>
+    </header>
+    <main>
+      <div class="split">
+        <div>
+          <p class="eyebrow">Bed & breakfast · Sonoma coast</p>
+          <h1>The Wick House</h1>
+        </div>
+        <p class="lede">
+          Six rooms, a long breakfast table, and a path down to the bluff.
+          Mornings start with the kettle and stay unhurried.
+        </p>
+      </div>
+      <a class="cta" href="#stay">Check dates</a>
+      <img
+        class="hero"
+        alt="A light-filled inn bedroom"
+        src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1800&q=80"
+      />
+    </main>
+  </body>
+</html>

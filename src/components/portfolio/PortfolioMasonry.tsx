@@ -101,12 +101,9 @@ export function PortfolioMasonry({ query = '' }: PortfolioMasonryProps) {
         </p>
       ) : (
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
-          {visible.map((project) => (
-            <article key={project.slug} className="group min-w-0">
-              <Link
-                to={`/portfolio/${project.slug}`}
-                className="relative block cursor-crosshair overflow-hidden"
-              >
+          {visible.map((project) => {
+            const frame = (
+              <>
                 <img
                   src={project.image}
                   alt={project.alt}
@@ -126,7 +123,22 @@ export function PortfolioMasonry({ query = '' }: PortfolioMasonryProps) {
                     {project.discipline}
                   </span>
                 </span>
+              </>
+            )
+            return (
+            <article key={project.slug} className="group min-w-0">
+              {project.previewOnly ? (
+                <div className="relative block overflow-hidden rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.14)]">
+                  {frame}
+                </div>
+              ) : (
+              <Link
+                to={`/portfolio/${project.slug}`}
+                className="relative block cursor-crosshair overflow-hidden rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.14)]"
+              >
+                {frame}
               </Link>
+              )}
               {project.websiteUrl ? (
                 <div className="mt-3">
                   <a
@@ -140,7 +152,8 @@ export function PortfolioMasonry({ query = '' }: PortfolioMasonryProps) {
                 </div>
               ) : null}
             </article>
-          ))}
+            )
+          })}
         </div>
       )}
 

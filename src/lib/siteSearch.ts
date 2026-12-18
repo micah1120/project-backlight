@@ -201,8 +201,8 @@ function buildIndex(): SiteSearchResult[] {
     })
   }
 
-  for (const project of projects.filter((item) =>
-    item.image.startsWith('/portfolio/'),
+  for (const project of projects.filter(
+    (item) => item.image.startsWith('/portfolio/') && !item.previewOnly,
   )) {
     items.push({
       id: `project-${project.slug}`,

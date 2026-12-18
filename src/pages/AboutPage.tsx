@@ -39,12 +39,12 @@ const stack: { name: string; role: string; why: string; icon: LucideIcon }[] = [
 ]
 
 export function AboutPage() {
-  usePageTitle('The Studio')
+  usePageTitle('How We Begin')
   const cardsRef = useScrollSpyFade<HTMLUListElement>()
 
   return (
     <>
-      <PageBanner eyebrow="About" title="The Studio" />
+      <PageBanner eyebrow="About" title="How We Begin" />
       <section className="bg-white px-6 pt-16 pb-2 md:pt-24 md:pb-3">
         <DeskReveal />
       </section>
@@ -55,7 +55,7 @@ export function AboutPage() {
             Getting started
           </p>
           <h2 className="font-heading mt-3 text-3xl text-black sm:text-4xl">
-            How I begin
+            How we begin
           </h2>
           <p className="mt-5 text-base leading-8 text-[#444]">
             I start with a conversation—through the site inquiry, a scheduled

@@ -125,6 +125,8 @@ export type Project = {
   websiteUrl?: string
   /** Development stack shown on live case studies. */
   stack?: string[]
+  /** Shown on the portfolio grid only. No case study or outbound link. */
+  previewOnly?: boolean
 }
 
 export const caseStudyStackLayers = {
@@ -205,6 +207,55 @@ export const projects: Project[] = [
     stack: caseStudyStack,
     summary:
       'A Sonoma County window and gutter site with a clear booking path, service chips, and a homepage built around the work itself.',
+  },
+  {
+    slug: 'dan-serbin',
+    title: 'Dan Serbin Fine Art',
+    discipline: 'Artist website',
+    image: '/portfolio/dan-serbin/mockup.jpg',
+    alt: 'Desktop and phone showing the Dan Serbin Fine Art site',
+    categories: ['freelancer'],
+    frame: 'wide',
+    client: 'Dan Serbin',
+    date: '2026',
+    team: 'Micah — Design & development',
+    services: 'Artist site, Painting gallery, Inquiry',
+    websiteUrl: 'https://danserbinfineart.com/',
+    stack: caseStudyStack,
+    summary:
+      'An oil painter’s site for palms, landscapes, and portraits. The work leads, with a short biography and a way to ask about a painting.',
+  },
+  {
+    slug: 'marlowe',
+    title: 'Marlowe',
+    discipline: 'Restaurant website',
+    image: '/portfolio/marlowe/mockup.jpg',
+    alt: 'Desktop and phone showing the Marlowe restaurant site',
+    categories: ['food', 'hospitality-venues'],
+    frame: 'wide',
+    client: 'Marlowe',
+    date: '2026',
+    team: 'Studio sample',
+    services: 'Restaurant site, Reservations, Menu',
+    previewOnly: true,
+    summary:
+      'A wood-fired dining room with a short menu, a reservation path, and a homepage built around the room.',
+  },
+  {
+    slug: 'wick-house',
+    title: 'The Wick House',
+    discipline: 'Bed and breakfast website',
+    image: '/portfolio/wick-house/mockup.jpg',
+    alt: 'Desktop and phone showing The Wick House inn site',
+    categories: ['hospitality-venues'],
+    frame: 'wide',
+    client: 'The Wick House',
+    date: '2026',
+    team: 'Studio sample',
+    services: 'Inn site, Room dates, Stay inquiry',
+    previewOnly: true,
+    summary:
+      'A six-room Sonoma coast inn with a quiet homepage, room dates, and breakfast as the reason to stay.',
   },
   {
     slug: 'northline',

@@ -8,7 +8,9 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function PortfolioDetailsPage() {
   const { slug } = useParams()
-  const project = projects.find((item) => item.slug === slug)
+  const project = projects.find(
+    (item) => item.slug === slug && !item.previewOnly,
+  )
   usePageTitle(project?.title ?? 'Clients')
 
   if (!project) {
@@ -78,7 +80,7 @@ export function PortfolioDetailsPage() {
           <img
             src={project.image}
             alt={project.alt}
-            className="mt-8 w-full object-cover"
+            className="mt-8 w-full rounded-2xl object-cover shadow-[0_16px_40px_rgba(0,0,0,0.14)]"
           />
           {project.image.startsWith('/portfolio/') ? (
             <p className="mt-3 text-center text-xs tracking-[0.12em] text-[#999] uppercase">
