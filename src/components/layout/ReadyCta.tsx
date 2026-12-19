@@ -38,8 +38,14 @@ export function ReadyCta() {
 
   return (
     <section className="mt-auto w-full shrink-0 px-4 pb-8 sm:px-6 md:pb-10">
-      <div className="mx-auto w-full max-w-6xl rounded-3xl bg-black px-6 py-14 text-center text-white shadow-[0_14px_40px_rgba(0,0,0,0.22)] sm:px-10 sm:py-16 md:py-20">
-        <div className="mx-auto flex max-w-3xl flex-col items-center">
+      <div className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-3xl px-6 py-14 text-center text-white shadow-[0_14px_40px_rgba(0,0,0,0.22)] sm:px-10 sm:py-16 md:py-20">
+        <img
+          src="/hero/cta-coast.jpg"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-bottom grayscale"
+        />
+        <div className="absolute inset-0 bg-black/55" aria-hidden />
+        <div className="relative mx-auto flex max-w-3xl flex-col items-center">
           <div className="flex w-full flex-col items-center justify-center gap-3 lg:flex-row lg:gap-4">
             <Spark />
             <h2 className="font-heading w-full text-3xl text-white sm:text-4xl md:text-5xl lg:w-auto">
