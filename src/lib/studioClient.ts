@@ -68,6 +68,42 @@ export async function updateStudioClient(
   return data.project
 }
 
+export type StudioClientCreateInput = {
+  email: string
+  projectTitle: string
+  quoteTotal?: number
+  name?: string
+  phone?: string
+  businessName?: string
+  serviceType?: string
+}
+
+export async function createStudioClient(
+  accessToken: string,
+  input: StudioClientCreateInput,
+): Promise<{ projectId: string }> {
+  const response = await studioFetch(accessToken, '/api/studio-client', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) throw new Error('Could not create project')
+  return (await response.json()) as { projectId: string }
+}
+
+export async function deleteStudioSubmission(
+  accessToken: string,
+  submissionId: string,
+): Promise<void> {
+  const id = encodeURIComponent(submissionId.trim())
+  const response = await studioFetch(
+    accessToken,
+    `/api/studio-submissions?id=${id}`,
+    { method: 'DELETE' },
+  )
+  if (!response.ok) throw new Error('Could not delete submission')
+}
+
 export async function deleteStudioClient(
   accessToken: string,
   projectId: string,

@@ -52,6 +52,18 @@ export async function fetchStudioCalls(
   return data.appointments ?? []
 }
 
+export async function createStudioCall(
+  accessToken: string,
+  input: StudioCallPatch & { projectTitle?: string },
+): Promise<void> {
+  const response = await studioFetch(accessToken, '/api/studio-calls', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) throw new Error('Could not create appointment')
+}
+
 export async function updateStudioCall(
   accessToken: string,
   submissionId: string,

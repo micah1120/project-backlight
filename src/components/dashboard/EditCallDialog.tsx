@@ -7,6 +7,7 @@ import type { StudioCallAppointment, StudioCallPatch } from '@/lib/studioCalls'
 type EditCallDialogProps = {
   open: boolean
   appointment: StudioCallAppointment | null
+  creating?: boolean
   saving: boolean
   onClose: () => void
   onSave: (patch: StudioCallPatch) => void
@@ -15,6 +16,7 @@ type EditCallDialogProps = {
 export function EditCallDialog({
   open,
   appointment,
+  creating = false,
   saving,
   onClose,
   onSave,
@@ -28,7 +30,17 @@ export function EditCallDialog({
   const [comments, setComments] = useState('')
 
   useEffect(() => {
-    if (!open || !appointment) return
+    if (!open) return
+    if (!appointment) {
+      setCallDate('')
+      setCallTime('')
+      setName('')
+      setEmail('')
+      setPhone('')
+      setService('')
+      setComments('')
+      return
+    }
     setCallDate(appointment.callDate)
     setCallTime(appointment.callTime)
     setName(appointment.name)
@@ -38,7 +50,7 @@ export function EditCallDialog({
     setComments(appointment.comments ?? '')
   }, [open, appointment])
 
-  if (!open || !appointment) return null
+  if (!open || (!appointment && !creating)) return null
 
   const canSave = Boolean(callDate.trim())
 
@@ -54,9 +66,11 @@ export function EditCallDialog({
           id="edit-call-title"
           className="font-display text-lg font-bold text-black"
         >
-          Edit appointment
+          {creating ? 'Add appointment' : 'Edit appointment'}
         </h3>
-        <p className="mt-1 text-sm text-[#666]">{appointment.projectTitle}</p>
+        {appointment ? (
+          <p className="mt-1 text-sm text-[#666]">{appointment.projectTitle}</p>
+        ) : null}
 
         <div className="mt-6 space-y-4">
           <label className="block text-sm">
@@ -140,7 +154,7 @@ export function EditCallDialog({
               })
             }
           >
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? 'Saving…' : creating ? 'Add call' : 'Save changes'}
           </Button>
         </div>
       </div>

@@ -1,16 +1,29 @@
-import { useQuery } from '@tanstack/react-query'
-import { Search } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 
 import {
   formatStudioUsd,
   studioCardClass,
 } from '@/components/dashboard/dashboardUi'
+import { DeleteProjectDialog } from '@/components/dashboard/DeleteProjectDialog'
+import { ProjectRecordDialog } from '@/components/dashboard/ProjectRecordDialog'
 import { ProjectStageIndicator } from '@/components/dashboard/ProjectStageIndicator'
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/AuthContext'
 import { bookStageFromPipelineProject } from '@/lib/bookMilestone'
-import { fetchStudioDashboard } from '@/lib/studioDashboard'
+import {
+  createStudioClient,
+  deleteStudioClient,
+  updateStudioClient,
+  type StudioClientCreateInput,
+} from '@/lib/studioClient'
+import {
+  fetchStudioDashboard,
+  type StudioDashboardClient,
+} from '@/lib/studioDashboard'
 import { cn } from '@/lib/utils'
 
 function ProjectCardStatus({
@@ -33,8 +46,13 @@ function ProjectCardStatus({
 export function DashboardPage() {
   const { session } = useAuth()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [searchInput, setSearchInput] = useState('')
   const [query, setQuery] = useState('')
+  const [editor, setEditor] = useState<'add' | StudioDashboardClient | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<StudioDashboardClient | null>(
+    null,
+  )
 
   useEffect(() => {
     const t = window.setTimeout(() => setQuery(searchInput.trim()), 280)
@@ -49,6 +67,34 @@ export function DashboardPage() {
     enabled: Boolean(token),
   })
 
+  const saveMutation = useMutation({
+    mutationFn: async (input: StudioClientCreateInput) => {
+      if (editor && editor !== 'add') {
+        await updateStudioClient(token, editor.id, input)
+        return
+      }
+      await createStudioClient(token, input)
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['studio-dashboard'] })
+      void queryClient.invalidateQueries({ queryKey: ['client-book'] })
+      setEditor(null)
+      toast.success(editor === 'add' ? 'Project added' : 'Project saved')
+    },
+    onError: () => toast.error('Could not save project'),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (projectId: string) => deleteStudioClient(token, projectId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['studio-dashboard'] })
+      void queryClient.invalidateQueries({ queryKey: ['client-book'] })
+      setDeleteTarget(null)
+      toast.success('Project removed')
+    },
+    onError: () => toast.error('Could not delete project'),
+  })
+
   useEffect(() => {
     if (error instanceof Error && error.message === 'SESSION_EXPIRED') {
       navigate('/login', { replace: true, state: { from: '/dashboard/projects' } })
@@ -57,16 +103,26 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
-      <header>
-        <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-          Operations
-        </p>
-        <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
-          Projects
-        </h1>
-        <p className="mt-2 text-sm text-[#666]">
-          Client milestones and amounts from your studio database.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+            Operations
+          </p>
+          <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
+            Projects
+          </h1>
+          <p className="mt-2 text-sm text-[#666]">
+            Client milestones and amounts from your studio database.
+          </p>
+        </div>
+        <Button
+          type="button"
+          className="rounded-full"
+          onClick={() => setEditor('add')}
+        >
+          <Plus className="size-4" aria-hidden />
+          Add project
+        </Button>
       </header>
 
       <section className="mt-8">
@@ -100,14 +156,7 @@ export function DashboardPage() {
         <ul className="mt-8 grid gap-5 sm:grid-cols-2">
           {(data?.clients ?? []).map((client) => (
             <li key={client.id}>
-              <Link
-                to={`/dashboard/clients/${client.id}`}
-                className={cn(
-                  studioCardClass,
-                  'block h-full transition-shadow hover:shadow-[0_16px_48px_rgba(0,0,0,0.09)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
-                )}
-              >
-              <article>
+              <article className={cn(studioCardClass, 'flex h-full flex-col')}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <ProjectCardStatus
                     label={client.milestoneLabel}
@@ -129,7 +178,12 @@ export function DashboardPage() {
                   </span>
                 </div>
                 <h3 className="font-heading mt-4 text-xl text-black">
-                  {client.projectTitle}
+                  <Link
+                    to={`/dashboard/clients/${client.id}`}
+                    className="hover:underline"
+                  >
+                    {client.projectTitle}
+                  </Link>
                 </h3>
                 {client.businessName ? (
                   <p className="mt-1 text-sm text-[#666]">{client.businessName}</p>
@@ -170,8 +224,33 @@ export function DashboardPage() {
                     </div>
                   </div>
                 </dl>
+                <div className="mt-5 flex flex-wrap gap-2 border-t border-[#eee] pt-4">
+                  <Link
+                    to={`/dashboard/clients/${client.id}`}
+                    className="inline-flex h-9 items-center justify-center rounded-full bg-black px-4 text-sm font-medium text-white hover:bg-black/90"
+                  >
+                    Open
+                  </Link>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full"
+                    onClick={() => setEditor(client)}
+                  >
+                    <Pencil className="size-4" aria-hidden />
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full text-red-800"
+                    onClick={() => setDeleteTarget(client)}
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                    Delete
+                  </Button>
+                </div>
               </article>
-              </Link>
             </li>
           ))}
         </ul>
@@ -184,6 +263,25 @@ export function DashboardPage() {
             : 'No client projects in the database yet.'}
         </p>
       ) : null}
+
+      <ProjectRecordDialog
+        open={editor != null}
+        project={editor && editor !== 'add' ? editor : null}
+        saving={saveMutation.isPending}
+        onClose={() => setEditor(null)}
+        onSave={(input) => saveMutation.mutate(input)}
+      />
+      <DeleteProjectDialog
+        open={deleteTarget != null}
+        projectId={deleteTarget?.id ?? ''}
+        projectTitle={deleteTarget?.projectTitle ?? ''}
+        deleting={deleteMutation.isPending}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (!deleteTarget) return
+          deleteMutation.mutate(deleteTarget.id)
+        }}
+      />
     </div>
   )
 }

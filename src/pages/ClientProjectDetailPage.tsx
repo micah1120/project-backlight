@@ -38,6 +38,7 @@ import {
 import { liveSiteDisplayLabel, liveSiteHref } from '@/lib/liveSiteUrl'
 import {
   deleteStudioClient,
+  deleteStudioSubmission,
   fetchStudioClient,
   updateStudioClient,
 } from '@/lib/studioClient'
@@ -94,6 +95,18 @@ export function ClientProjectDetailPage() {
       clientDashboardNa,
     })
   }, [data, clientDashboardNa])
+
+  const deleteSubmissionMutation = useMutation({
+    mutationFn: (submissionId: string) =>
+      deleteStudioSubmission(token, submissionId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['studio-client', projectId] })
+      void queryClient.invalidateQueries({ queryKey: ['studio-leads'] })
+      void queryClient.invalidateQueries({ queryKey: ['studio-calls'] })
+      toast.success('Submission removed')
+    },
+    onError: () => toast.error('Could not delete submission'),
+  })
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteStudioClient(token, projectId),
@@ -361,28 +374,49 @@ export function ClientProjectDetailPage() {
                       {new Date(sub.createdAt).toLocaleString()}
                     </p>
                   </div>
-                  {receipt ? (
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="rounded-full"
-                        onClick={() => setPreviewReceipt(receipt)}
-                      >
-                        Preview
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="rounded-full"
-                        onClick={() => openReceiptDocument(receipt)}
-                      >
-                        Open / print
-                      </Button>
-                    </div>
-                  ) : null}
+                  <div className="flex flex-wrap gap-2">
+                    {receipt ? (
+                      <>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="rounded-full"
+                          onClick={() => setPreviewReceipt(receipt)}
+                        >
+                          Preview
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="rounded-full"
+                          onClick={() => openReceiptDocument(receipt)}
+                        >
+                          Open / print
+                        </Button>
+                      </>
+                    ) : null}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full text-red-800"
+                      disabled={deleteSubmissionMutation.isPending}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Delete this ${submissionKindLabel(sub.kind).toLowerCase()}?`,
+                          )
+                        ) {
+                          deleteSubmissionMutation.mutate(sub.id)
+                        }
+                      }}
+                    >
+                      <Trash2 className="size-3.5" aria-hidden />
+                      Delete
+                    </Button>
+                  </div>
                 </li>
               )
             })

@@ -1,21 +1,36 @@
-import { useQuery } from '@tanstack/react-query'
-import { Mail, PhoneCall, Search, UserPlus } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Mail, Pencil, PhoneCall, Plus, Search, Trash2, UserPlus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 
 import {
   formatStudioUsd,
   studioCardClass,
 } from '@/components/dashboard/dashboardUi'
+import { LeadRecordDialog } from '@/components/dashboard/LeadRecordDialog'
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/AuthContext'
 import {
+  createStudioLead,
+  deleteStudioLead,
   fetchStudioLeads,
   formatLeadSubmittedAt,
+  updateStudioLead,
   type StudioLead,
+  type StudioLeadInput,
 } from '@/lib/studioLeads'
 import { cn } from '@/lib/utils'
 
-function LeadCard({ lead }: { lead: StudioLead }) {
+function LeadCard({
+  lead,
+  onEdit,
+  onDelete,
+}: {
+  lead: StudioLead
+  onEdit: (lead: StudioLead) => void
+  onDelete: (lead: StudioLead) => void
+}) {
   const inner = (
     <article>
       <div className="flex items-start justify-between gap-2">
@@ -117,6 +132,34 @@ function LeadCard({ lead }: { lead: StudioLead }) {
           </div>
         ) : null}
       </dl>
+      <div className="mt-5 flex flex-wrap gap-2 border-t border-[#eee] pt-4">
+        <Button
+          type="button"
+          variant="outline"
+          className="rounded-full"
+          onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            onEdit(lead)
+          }}
+        >
+          <Pencil className="size-4" aria-hidden />
+          Edit
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="rounded-full text-red-800"
+          onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            onDelete(lead)
+          }}
+        >
+          <Trash2 className="size-4" aria-hidden />
+          Delete
+        </Button>
+      </div>
     </article>
   )
 
@@ -140,13 +183,41 @@ function LeadCard({ lead }: { lead: StudioLead }) {
 export function LeadsPage() {
   const { session } = useAuth()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const token = session?.access_token ?? ''
   const [search, setSearch] = useState('')
+  const [editor, setEditor] = useState<'add' | StudioLead | null>(null)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['studio-leads'],
     queryFn: () => fetchStudioLeads(token),
     enabled: Boolean(token),
+  })
+
+  const saveMutation = useMutation({
+    mutationFn: (input: StudioLeadInput) => {
+      if (editor && editor !== 'add') {
+        return updateStudioLead(token, editor.submissionId, input)
+      }
+      return createStudioLead(token, input)
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['studio-leads'] })
+      void queryClient.invalidateQueries({ queryKey: ['studio-calls'] })
+      setEditor(null)
+      toast.success(editor === 'add' ? 'Lead added' : 'Lead saved')
+    },
+    onError: () => toast.error('Could not save lead'),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (submissionId: string) => deleteStudioLead(token, submissionId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['studio-leads'] })
+      void queryClient.invalidateQueries({ queryKey: ['studio-calls'] })
+      toast.success('Lead removed')
+    },
+    onError: () => toast.error('Could not delete lead'),
   })
 
   useEffect(() => {
@@ -179,17 +250,24 @@ export function LeadsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
-      <header>
-        <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-          Pipeline
-        </p>
-        <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
-          Leads
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[#666]">
-          Inbound interest from Schedule a call and the contact page. When a
-          lead ties to a project ID, open the card to jump to that client.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+            Pipeline
+          </p>
+          <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
+            Leads
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-[#666]">
+            Inbound interest from Schedule a call and the contact page. Add,
+            edit, or remove a lead here. When a lead ties to a project ID, open
+            the card to jump to that client.
+          </p>
+        </div>
+        <Button type="button" className="rounded-full" onClick={() => setEditor('add')}>
+          <Plus className="size-4" aria-hidden />
+          Add lead
+        </Button>
       </header>
 
       <label className="relative mt-8 block">
@@ -215,7 +293,15 @@ export function LeadsPage() {
         <ul className="mt-8 grid gap-5 sm:grid-cols-2">
           {leads.map((lead) => (
             <li key={lead.id}>
-              <LeadCard lead={lead} />
+              <LeadCard
+              lead={lead}
+              onEdit={setEditor}
+              onDelete={(row) => {
+                if (window.confirm(`Delete the lead for ${row.name || row.email}?`)) {
+                  deleteMutation.mutate(row.submissionId)
+                }
+              }}
+            />
             </li>
           ))}
         </ul>
@@ -235,6 +321,15 @@ export function LeadsPage() {
           </p>
         </div>
       ) : null}
+
+      <LeadRecordDialog
+        open={editor != null}
+        creating={editor === 'add'}
+        lead={editor && editor !== 'add' ? editor : null}
+        saving={saveMutation.isPending}
+        onClose={() => setEditor(null)}
+        onSave={(input) => saveMutation.mutate(input)}
+      />
     </div>
   )
 }

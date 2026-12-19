@@ -15,6 +15,7 @@ import {
   listSubmissionsForClient,
   rowToClientProject,
   updateClientProject,
+  upsertClientProject,
 } from './studioDb.js'
 import { isStudioBackendConfigured } from './supabaseAdmin.js'
 
@@ -32,6 +33,48 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const id = projectIdFromQuery(req)
+
+  if (req.method === 'POST') {
+    const body =
+      req.body && typeof req.body === 'object'
+        ? (req.body as Record<string, unknown>)
+        : {}
+    const email = typeof body.email === 'string' ? body.email.trim() : ''
+    const projectTitle =
+      typeof body.projectTitle === 'string' ? body.projectTitle.trim() : ''
+    if (!email || !projectTitle) {
+      return res.status(400).json({ error: 'Email and project title are required' })
+    }
+    const quoteTotal =
+      typeof body.quoteTotal === 'number' && Number.isFinite(body.quoteTotal)
+        ? body.quoteTotal
+        : 0
+
+    try {
+      const saved = await upsertClientProject({
+        email,
+        projectTitle,
+        quoteTotal,
+        name: typeof body.name === 'string' ? body.name.trim() : undefined,
+        phone: typeof body.phone === 'string' ? body.phone.trim() : undefined,
+        businessName:
+          typeof body.businessName === 'string'
+            ? body.businessName.trim()
+            : undefined,
+        serviceType:
+          typeof body.serviceType === 'string'
+            ? body.serviceType.trim()
+            : undefined,
+      })
+      if (!saved.stored || !saved.id) {
+        return res.status(503).json({ error: 'Studio database not configured' })
+      }
+      return res.status(200).json({ projectId: saved.id })
+    } catch (error) {
+      console.error('[api] studio-client POST', error)
+      return res.status(500).json({ error: 'Could not create project' })
+    }
+  }
 
   if (req.method === 'GET') {
     if (!id) return res.status(400).json({ error: 'Project id required' })
@@ -194,5 +237,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  return methodNotAllowed(res, ['GET', 'PATCH', 'DELETE'])
+  return methodNotAllowed(res, ['GET', 'POST', 'PATCH', 'DELETE'])
 }

@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -16,10 +15,9 @@ import { useAuth } from '@/contexts/AuthContext'
 import { type LoginFormValues, loginSchema } from '@/lib/schemas/auth'
 
 export function LoginForm() {
-  const { signIn, signUp } = useAuth()
+  const { signIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in')
 
   const from =
     (location.state as { from?: string } | null)?.from ?? '/dashboard/projects'
@@ -31,13 +29,8 @@ export function LoginForm() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      if (mode === 'sign-in') {
-        await signIn(values.email, values.password)
-        toast.success('Signed in')
-      } else {
-        await signUp(values.email, values.password)
-        toast.success('Account created — check email if confirmation is required')
-      }
+      await signIn(values.email, values.password)
+      toast.success('Signed in')
       navigate(from, { replace: true })
     } catch (err) {
       toast.error((err as Error).message || 'Authentication failed')
@@ -63,31 +56,15 @@ export function LoginForm() {
           <Input
             id="login-password"
             type="password"
-            autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
+            autoComplete="current-password"
             {...form.register('password')}
           />
           <FieldError errors={[form.formState.errors.password]} />
         </Field>
       </FieldGroup>
 
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="size-4 rounded border border-input accent-primary"
-          checked={mode === 'sign-up'}
-          onChange={(e) =>
-            setMode(e.target.checked ? 'sign-up' : 'sign-in')
-          }
-        />
-        <span className="text-muted-foreground">Create new account instead</span>
-      </label>
-
       <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
-        {form.formState.isSubmitting
-          ? 'Please wait…'
-          : mode === 'sign-in'
-            ? 'Sign in'
-            : 'Create account'}
+        {form.formState.isSubmitting ? 'Please wait…' : 'Sign in'}
       </Button>
     </form>
   )

@@ -3,7 +3,10 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { methodNotAllowed } from './http.js'
 import { requireStudioSession } from './studioAuth.js'
 import {
+  deleteStudioLeadSubmission,
+  insertSubmission,
   listStudioSubmissions,
+  updateStudioLeadSubmission,
   type StudioSubmissionListRow,
 } from './studioDb.js'
 import { isStudioBackendConfigured } from './supabaseAdmin.js'
@@ -140,9 +143,42 @@ function leadFromSubmission(
   }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'GET') return methodNotAllowed(res, ['GET'])
+function submissionIdFromQuery(req: VercelRequest) {
+  const raw = req.query.id
+  return typeof raw === 'string' ? raw.trim() : ''
+}
 
+function bodyRecord(req: VercelRequest) {
+  return req.body && typeof req.body === 'object'
+    ? (req.body as Record<string, unknown>)
+    : {}
+}
+
+function leadPatchFromBody(body: Record<string, unknown>) {
+  const patch: {
+    name?: string
+    email?: string
+    phone?: string
+    message?: string
+    businessName?: string
+    service?: string
+    callDate?: string
+    callTime?: string
+  } = {}
+  if (typeof body.name === 'string') patch.name = body.name.trim()
+  if (typeof body.email === 'string') patch.email = body.email.trim()
+  if (typeof body.phone === 'string') patch.phone = body.phone.trim()
+  if (typeof body.message === 'string') patch.message = body.message.trim()
+  if (typeof body.businessName === 'string') {
+    patch.businessName = body.businessName.trim()
+  }
+  if (typeof body.service === 'string') patch.service = body.service.trim()
+  if (typeof body.callDate === 'string') patch.callDate = body.callDate.trim()
+  if (typeof body.callTime === 'string') patch.callTime = body.callTime.trim()
+  return patch
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   const user = await requireStudioSession(req, res)
   if (!user) return
 
@@ -150,25 +186,117 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(503).json({ error: 'Studio database not configured' })
   }
 
-  try {
-    const rows = await listStudioSubmissions({
-      kinds: ['schedule_call', 'contact', 'project_inquiry'],
-      limit: 300,
-    })
+  if (req.method === 'GET') {
+    try {
+      const rows = await listStudioSubmissions({
+        kinds: ['schedule_call', 'contact', 'project_inquiry'],
+        limit: 300,
+      })
 
-    const leadRows = rows.filter(
-      (row) => row.kind === 'schedule_call' || row.kind === 'contact',
-    )
-    const inquiryLookup = inquiryContactLookup(rows)
+      const leadRows = rows.filter(
+        (row) => row.kind === 'schedule_call' || row.kind === 'contact',
+      )
+      const inquiryLookup = inquiryContactLookup(rows)
 
-    const leads = leadRows
-      .map((row) => leadFromSubmission(row, inquiryLookup))
-      .filter((row): row is StudioLead => row !== null)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      const leads = leadRows
+        .map((row) => leadFromSubmission(row, inquiryLookup))
+        .filter((row): row is StudioLead => row !== null)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
-    return res.status(200).json({ leads })
-  } catch (error) {
-    console.error('[api] studio-leads', error)
-    return res.status(500).json({ error: 'Could not load leads' })
+      return res.status(200).json({ leads })
+    } catch (error) {
+      console.error('[api] studio-leads GET', error)
+      return res.status(500).json({ error: 'Could not load leads' })
+    }
   }
+
+  if (req.method === 'POST') {
+    const body = bodyRecord(req)
+    const source = body.source === 'schedule_call' ? 'schedule_call' : 'contact'
+    const name = typeof body.name === 'string' ? body.name.trim() : ''
+    const email = typeof body.email === 'string' ? body.email.trim() : ''
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : ''
+    const message = typeof body.message === 'string' ? body.message.trim() : ''
+    const businessName =
+      typeof body.businessName === 'string' ? body.businessName.trim() : ''
+    const service = typeof body.service === 'string' ? body.service.trim() : ''
+    const callDate =
+      typeof body.callDate === 'string' ? body.callDate.trim() : ''
+    const callTime =
+      typeof body.callTime === 'string' ? body.callTime.trim() : ''
+
+    if (!name && !email) {
+      return res.status(400).json({ error: 'Name or email is required' })
+    }
+    if (source === 'schedule_call' && !/^\d{4}-\d{2}-\d{2}$/.test(callDate)) {
+      return res.status(400).json({ error: 'Call date is required' })
+    }
+
+    try {
+      const saved = await insertSubmission({
+        kind: source,
+        clientEmail: email || undefined,
+        projectTitle: businessName || name || undefined,
+        payload: {
+          name,
+          email,
+          phone,
+          message,
+          question: message,
+          comments: message,
+          businessName,
+          service,
+          callDate,
+          callTime,
+          date: callDate,
+          time: callTime,
+        },
+      })
+      if (!saved.stored) {
+        return res.status(503).json({ error: 'Studio database not configured' })
+      }
+      return res.status(200).json({ ok: true, id: saved.id })
+    } catch (error) {
+      console.error('[api] studio-leads POST', error)
+      return res.status(500).json({ error: 'Could not create lead' })
+    }
+  }
+
+  if (req.method === 'PATCH') {
+    const id = submissionIdFromQuery(req)
+    if (!id) return res.status(400).json({ error: 'Lead id required' })
+    const patch = leadPatchFromBody(bodyRecord(req))
+    if (Object.keys(patch).length === 0) {
+      return res.status(400).json({ error: 'No fields to update' })
+    }
+    try {
+      await updateStudioLeadSubmission(id, patch)
+      return res.status(200).json({ ok: true })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : ''
+      if (message === 'NOT_FOUND' || message === 'NOT_LEAD') {
+        return res.status(404).json({ error: 'Lead not found' })
+      }
+      console.error('[api] studio-leads PATCH', error)
+      return res.status(500).json({ error: 'Could not update lead' })
+    }
+  }
+
+  if (req.method === 'DELETE') {
+    const id = submissionIdFromQuery(req)
+    if (!id) return res.status(400).json({ error: 'Lead id required' })
+    try {
+      await deleteStudioLeadSubmission(id)
+      return res.status(200).json({ ok: true })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : ''
+      if (message === 'NOT_FOUND' || message === 'NOT_LEAD') {
+        return res.status(404).json({ error: 'Lead not found' })
+      }
+      console.error('[api] studio-leads DELETE', error)
+      return res.status(500).json({ error: 'Could not delete lead' })
+    }
+  }
+
+  return methodNotAllowed(res, ['GET', 'POST', 'PATCH', 'DELETE'])
 }

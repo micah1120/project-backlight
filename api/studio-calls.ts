@@ -11,6 +11,7 @@ import { requireStudioSession } from './studioAuth.js'
 import {
   deleteStudioCallSubmission,
   getStudioSubmissionById,
+  insertSubmission,
   listStudioSubmissions,
   updateStudioCallSubmission,
   type StudioSubmissionListRow,
@@ -190,6 +191,53 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
+  if (req.method === 'POST') {
+    const body =
+      req.body && typeof req.body === 'object'
+        ? (req.body as Record<string, unknown>)
+        : {}
+    const callDate = typeof body.callDate === 'string' ? body.callDate.trim() : ''
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(callDate)) {
+      return res.status(400).json({ error: 'Call date is required' })
+    }
+    const callTime = typeof body.callTime === 'string' ? body.callTime.trim() : ''
+    const name = typeof body.name === 'string' ? body.name.trim() : ''
+    const email = typeof body.email === 'string' ? body.email.trim() : ''
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : ''
+    const service = typeof body.service === 'string' ? body.service.trim() : ''
+    const comments = typeof body.comments === 'string' ? body.comments.trim() : ''
+    const projectTitle =
+      (typeof body.projectTitle === 'string' && body.projectTitle.trim()) ||
+      (name && service ? `${name} — ${service}` : name || 'Scheduled call')
+
+    try {
+      const saved = await insertSubmission({
+        kind: 'schedule_call',
+        clientEmail: email || undefined,
+        projectTitle,
+        payload: {
+          name,
+          email,
+          phone,
+          service,
+          comments,
+          question: comments,
+          callDate,
+          callTime,
+          date: callDate,
+          time: callTime,
+        },
+      })
+      if (!saved.stored) {
+        return res.status(503).json({ error: 'Studio database not configured' })
+      }
+      return res.status(200).json({ ok: true, id: saved.id })
+    } catch (error) {
+      console.error('[api] studio-calls POST', error)
+      return res.status(500).json({ error: 'Could not create appointment' })
+    }
+  }
+
   if (req.method === 'PATCH') {
     const id = submissionIdFromQuery(req)
     if (!id) return res.status(400).json({ error: 'Submission id required' })
@@ -282,5 +330,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  return methodNotAllowed(res, ['GET', 'PATCH', 'DELETE'])
+  return methodNotAllowed(res, ['GET', 'POST', 'PATCH', 'DELETE'])
 }

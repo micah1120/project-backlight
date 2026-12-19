@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Calendar, ChevronLeft, ChevronRight, Phone, Pencil, Trash2 } from 'lucide-react'
+import { Calendar, ChevronLeft, ChevronRight, Phone, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -10,8 +10,10 @@ import {
 } from '@/components/dashboard/dashboardUi'
 import { DeleteCallDialog } from '@/components/dashboard/DeleteCallDialog'
 import { EditCallDialog } from '@/components/dashboard/EditCallDialog'
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/AuthContext'
 import {
+  createStudioCall,
   deleteStudioCall,
   fetchStudioCalls,
   formatCallDayHeading,
@@ -105,6 +107,7 @@ export function CallsPage() {
   const [monthCursor, setMonthCursor] = useState(
     monthStart(now.getFullYear(), now.getMonth() + 1),
   )
+  const [creating, setCreating] = useState(false)
   const [editTarget, setEditTarget] = useState<StudioCallAppointment | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<StudioCallAppointment | null>(
     null,
@@ -114,6 +117,17 @@ export function CallsPage() {
     queryKey: ['studio-calls'],
     queryFn: () => fetchStudioCalls(token),
     enabled: Boolean(token),
+  })
+
+  const createMutation = useMutation({
+    mutationFn: (patch: StudioCallPatch) => createStudioCall(token, patch),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['studio-calls'] })
+      void queryClient.invalidateQueries({ queryKey: ['studio-leads'] })
+      setCreating(false)
+      toast.success('Appointment added')
+    },
+    onError: () => toast.error('Could not add appointment'),
   })
 
   const updateMutation = useMutation({
@@ -199,18 +213,28 @@ export function CallsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
-      <header>
-        <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-          Calendar
-        </p>
-        <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
-          Calls & appointments
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[#666]">
-          Discovery calls booked from Build your quote and Schedule a call on
-          the site. Edit date, time, or contact details; delete to remove the
-          submission from the calendar.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
+            Calendar
+          </p>
+          <h1 className="font-heading mt-1 text-3xl text-black sm:text-4xl">
+            Calls & appointments
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-[#666]">
+            Discovery calls booked from Build your quote and Schedule a call on
+            the site. Add a call, edit the date and contact details, or delete
+            it from the calendar.
+          </p>
+        </div>
+        <Button
+          type="button"
+          className="rounded-full"
+          onClick={() => setCreating(true)}
+        >
+          <Plus className="size-4" aria-hidden />
+          Add call
+        </Button>
       </header>
 
       {upcoming.length > 0 ? (
@@ -294,11 +318,19 @@ export function CallsPage() {
       )}
 
       <EditCallDialog
-        open={editTarget != null}
+        open={creating || editTarget != null}
+        creating={creating}
         appointment={editTarget}
-        saving={updateMutation.isPending}
-        onClose={() => setEditTarget(null)}
+        saving={creating ? createMutation.isPending : updateMutation.isPending}
+        onClose={() => {
+          setCreating(false)
+          setEditTarget(null)
+        }}
         onSave={(patch) => {
+          if (creating) {
+            createMutation.mutate(patch)
+            return
+          }
           if (!editTarget) return
           updateMutation.mutate({ id: editTarget.submissionId, patch })
         }}

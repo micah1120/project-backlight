@@ -56,20 +56,24 @@ export async function insertSubmission(input: {
   const supabase = getSupabaseAdmin()
   if (!supabase) return { stored: false as const }
 
-  const { error } = await supabase.from('studio_submissions').insert({
-    kind: input.kind,
-    payload: input.payload,
-    client_email: input.clientEmail ?? null,
-    project_title: input.projectTitle ?? null,
-    quote_total: input.quoteTotal ?? null,
-  })
+  const { data, error } = await supabase
+    .from('studio_submissions')
+    .insert({
+      kind: input.kind,
+      payload: input.payload,
+      client_email: input.clientEmail ?? null,
+      project_title: input.projectTitle ?? null,
+      quote_total: input.quoteTotal ?? null,
+    })
+    .select('id')
+    .single()
 
   if (error) {
     console.error('[studio-db] insert submission', error)
     throw error
   }
 
-  return { stored: true as const }
+  return { stored: true as const, id: data.id as string }
 }
 
 export async function getClientProjectById(id: string) {
@@ -765,6 +769,112 @@ export async function updateStudioCallSubmission(
   }
 
   return mapSubmissionListRow(data)
+}
+
+const studioLeadKinds = ['contact', 'schedule_call'] as const
+
+export type StudioLeadPatch = {
+  name?: string
+  email?: string
+  phone?: string
+  message?: string
+  businessName?: string
+  service?: string
+  callDate?: string
+  callTime?: string
+}
+
+export async function updateStudioLeadSubmission(
+  id: string,
+  patch: StudioLeadPatch,
+) {
+  const row = await getStudioSubmissionById(id)
+  if (!row) throw new Error('NOT_FOUND')
+  if (!(studioLeadKinds as readonly string[]).includes(row.kind)) {
+    throw new Error('NOT_LEAD')
+  }
+
+  const supabase = getSupabaseAdmin()
+  if (!supabase) throw new Error('NO_DB')
+
+  const payload = { ...row.payload }
+  if (patch.name !== undefined) payload.name = patch.name
+  if (patch.phone !== undefined) payload.phone = patch.phone
+  if (patch.businessName !== undefined) payload.businessName = patch.businessName
+  if (patch.service !== undefined) payload.service = patch.service
+  if (patch.message !== undefined) {
+    payload.message = patch.message
+    payload.question = patch.message
+    payload.comments = patch.message
+  }
+  if (patch.callDate !== undefined) {
+    payload.callDate = patch.callDate
+    payload.date = patch.callDate
+  }
+  if (patch.callTime !== undefined) {
+    payload.callTime = patch.callTime
+    payload.time = patch.callTime
+  }
+
+  let clientEmail = row.client_email
+  if (patch.email !== undefined) {
+    payload.email = patch.email
+    clientEmail = patch.email || null
+  }
+
+  const { error } = await supabase
+    .from('studio_submissions')
+    .update({
+      payload,
+      client_email: clientEmail,
+    })
+    .eq('id', id)
+
+  if (error) {
+    console.error('[studio-db] update lead submission', error)
+    throw error
+  }
+
+  return getStudioSubmissionById(id)
+}
+
+export async function deleteStudioSubmission(id: string) {
+  const row = await getStudioSubmissionById(id)
+  if (!row) throw new Error('NOT_FOUND')
+
+  const supabase = getSupabaseAdmin()
+  if (!supabase) throw new Error('NO_DB')
+
+  const { error } = await supabase
+    .from('studio_submissions')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    console.error('[studio-db] delete submission', error)
+    throw error
+  }
+}
+
+export async function deleteStudioLeadSubmission(id: string) {
+  const row = await getStudioSubmissionById(id)
+  if (!row) throw new Error('NOT_FOUND')
+  if (!(studioLeadKinds as readonly string[]).includes(row.kind)) {
+    throw new Error('NOT_LEAD')
+  }
+
+  const supabase = getSupabaseAdmin()
+  if (!supabase) throw new Error('NO_DB')
+
+  const { error } = await supabase
+    .from('studio_submissions')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    console.error('[studio-db] delete lead submission', error)
+    throw error
+  }
 }
 
 export async function deleteStudioCallSubmission(id: string) {
