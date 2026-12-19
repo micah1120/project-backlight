@@ -1,9 +1,14 @@
 import { Link } from 'react-router-dom'
 
 import { LoginForm } from '@/components/forms/LoginForm'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { isSupabaseConfigured } from '@/lib/supabase'
 
 export function LoginPage() {
+  usePageTitle('Sign in', {
+    description: 'Studio sign-in for the Project Backlight dashboard.',
+    noindex: true,
+  })
   return (
     <section className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16 sm:px-6">
       <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">

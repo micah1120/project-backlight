@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+Disallow: /dashboard
+Disallow: /login
+Disallow: /payment
+Disallow: /agreement
+Disallow: /community/agreement
+Disallow: /project-start/
+Disallow: /portal
+Disallow: /cms-demo
+
+Sitemap: https://projectbacklight.com/sitemap.xml

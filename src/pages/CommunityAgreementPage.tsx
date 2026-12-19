@@ -6,19 +6,12 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 
 export function CommunityAgreementPage() {
-  usePageTitle('Community agreement')
+  usePageTitle('Community agreement', {
+    description: 'Sign the community agreement for a Project Backlight site.',
+    noindex: true,
+  })
   const { openCommunityAgreement, isOpen } = useCommunityAgreement()
   const opened = useRef(false)
-
-  useEffect(() => {
-    const meta = document.createElement('meta')
-    meta.name = 'robots'
-    meta.content = 'noindex, nofollow'
-    document.head.appendChild(meta)
-    return () => {
-      meta.remove()
-    }
-  }, [])
 
   useEffect(() => {
     if (opened.current) return

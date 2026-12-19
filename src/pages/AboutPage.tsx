@@ -39,7 +39,10 @@ const stack: { name: string; role: string; why: string; icon: LucideIcon }[] = [
 ]
 
 export function AboutPage() {
-  usePageTitle('How We Begin')
+  usePageTitle('How We Begin', {
+    description:
+      'How a Project Backlight site starts: a conversation, a clear quote, and a build you can run yourself after launch.',
+  })
   const cardsRef = useScrollSpyFade<HTMLUListElement>()
 
   return (

@@ -6,7 +6,10 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 
 export function QuizPage() {
-  usePageTitle('Quiz')
+  usePageTitle('Quiz', {
+    description:
+      'A short quiz to see if you are ready to start a website with Project Backlight.',
+  })
   const { openQuiz } = useQuiz()
 
   useEffect(() => {

@@ -34,7 +34,10 @@ const labels: Record<string, string> = {
 }
 
 export function ProjectInquiryReviewPage() {
-  usePageTitle('Project inquiry')
+  usePageTitle('Project inquiry', {
+    description: 'Review a project inquiry before it is submitted.',
+    noindex: true,
+  })
   const data = loadProjectInquiry()
   const { openAgreement } = useClientAgreement()
   const { openSchedule } = useScheduleCall()

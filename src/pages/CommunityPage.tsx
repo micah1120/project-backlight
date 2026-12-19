@@ -7,7 +7,10 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 
 export function CommunityPage() {
-  usePageTitle('Community')
+  usePageTitle('Community', {
+    description:
+      'Two percent of every paid project goes to a charity you choose. Qualifying nonprofits can get a site at no cost.',
+  })
   const { openCommunityInquiry } = useCommunityInquiry()
 
   return (

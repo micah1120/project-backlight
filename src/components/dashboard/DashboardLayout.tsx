@@ -11,6 +11,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { useAuth } from '@/contexts/AuthContext'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn } from '@/lib/utils'
 
 type DashboardNavId = 'projects' | 'leads' | 'calls' | 'book' | 'stripe'
@@ -48,6 +49,10 @@ function isDashboardNavActive(
 }
 
 export function DashboardLayout({ children }: { children?: ReactNode }) {
+  usePageTitle('Studio', {
+    description: 'Private studio dashboard for Project Backlight.',
+    noindex: true,
+  })
   const { signOut, user } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()

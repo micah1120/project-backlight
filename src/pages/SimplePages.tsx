@@ -31,12 +31,14 @@ function LegalSection({
 
 function PlainPage({
   title,
+  description,
   children,
 }: {
   title: string
+  description: string
   children: ReactNode
 }) {
-  usePageTitle(title)
+  usePageTitle(title, { description })
   return (
     <>
       <PageBanner eyebrow="Project Backlight" title={title} />
@@ -52,7 +54,10 @@ export function TermsPage() {
   const balancePercent = 100 - retainerPercent
 
   return (
-    <PlainPage title="Term & Condition">
+    <PlainPage
+      title="Term & Condition"
+      description="The terms for using the Project Backlight site and for client projects, deposits, and delivery."
+    >
       <p className="text-[#555]">
         These terms summarize how {siteConfig.name} works with clients. They
         apply to this website and to informal inquiries. When you sign a
@@ -220,7 +225,10 @@ export function TermsPage() {
 
 export function PolicyPage() {
   return (
-    <PlainPage title="Privacy Policy">
+    <PlainPage
+      title="Privacy Policy"
+      description="How Project Backlight handles information from site visits, inquiries, payments, and client work."
+    >
       <p className="text-[#555]">
         This policy explains how {siteConfig.name} handles information when you
         use this website, submit an inquiry, or become a client. It is written in
@@ -376,7 +384,10 @@ export function PolicyPage() {
 }
 
 export function PaymentPage() {
-  usePageTitle('Make a payment')
+  usePageTitle('Make a payment', {
+    description: 'Pay a Project Backlight invoice with the project ID from your agreement.',
+    noindex: true,
+  })
   const navigate = useNavigate()
   const { openPayment } = useMakePayment()
   const [searchParams] = useSearchParams()
@@ -437,7 +448,10 @@ export function PaymentPage() {
 }
 
 export function AgreementPage() {
-  usePageTitle('Sign an agreement')
+  usePageTitle('Sign an agreement', {
+    description: 'Sign the agreement for your Project Backlight project.',
+    noindex: true,
+  })
   const { openAgreementLookup } = useClientAgreement()
   const opened = useRef(false)
 
@@ -452,7 +466,10 @@ export function AgreementPage() {
 
 export function MapPage() {
   return (
-    <PlainPage title="Map">
+    <PlainPage
+      title="Map"
+      description="Project Backlight is in Sonoma County. Studio visits are by appointment."
+    >
       <p>{studioContact.address}</p>
       <p>
         Studio visits are by appointment. Write to {studioContact.email} and I

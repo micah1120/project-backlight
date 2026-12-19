@@ -9,7 +9,10 @@ import { jumboButtonClassName } from '@/lib/jumboButton'
 const emailSchema = z.email({ message: 'Enter a valid email' })
 
 export function BlogPage() {
-  usePageTitle('Notes')
+  usePageTitle('Notes', {
+    description:
+      'Notes on building websites and web apps that stay clear to run after launch.',
+  })
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)

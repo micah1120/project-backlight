@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { EditableImage } from '@/lib/inline-cms/EditableImage'
 import { EditableText } from '@/lib/inline-cms/EditableText'
 import { useInlineCmsOptional } from '@/lib/inline-cms/InlineCmsContext'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { isSupabaseConfigured } from '@/lib/supabase'
 
 /**
@@ -10,6 +11,7 @@ import { isSupabaseConfigured } from '@/lib/supabase'
  * Sign in at /portal first to see dashed outlines and modals.
  */
 export function CmsDemoPage() {
+  usePageTitle('Editing preview', { noindex: true })
   const cms = useInlineCmsOptional()
 
   if (!isSupabaseConfigured) {

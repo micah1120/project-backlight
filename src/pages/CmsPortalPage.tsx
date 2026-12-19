@@ -2,9 +2,11 @@ import { Link } from 'react-router-dom'
 
 import { siteConfig } from '@/config/site'
 import { WebsitePortalPage } from '@/lib/inline-cms/WebsitePortalPage'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { isSupabaseConfigured } from '@/lib/supabase'
 
 export function CmsPortalPage() {
+  usePageTitle('Website portal', { noindex: true })
   if (!isSupabaseConfigured) {
     return (
       <div className="flex min-h-svh items-center justify-center bg-[#eef1f6] px-6">

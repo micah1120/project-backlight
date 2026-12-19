@@ -3,7 +3,10 @@ import { Link } from 'react-router-dom'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function NotFoundPage() {
-  usePageTitle('Not found')
+  usePageTitle('Not found', {
+    description: 'That page is not on the Project Backlight site.',
+    noindex: true,
+  })
 
   return (
     <section className="mx-auto flex max-w-lg flex-col items-center px-6 py-28 text-center">

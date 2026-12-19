@@ -16,7 +16,10 @@ const fieldClass =
   'w-full border-0 border-b-2 border-[#e8e8e8] bg-transparent py-3.5 text-base text-black outline-none transition-[border-color] placeholder:text-[#bbb] focus:border-black'
 
 export function ContactPage() {
-  usePageTitle('Contact')
+  usePageTitle('Contact', {
+    description:
+      'Start a project, schedule a call, or send a note. You hear back from Micah, not a ticket queue.',
+  })
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: { name: '', email: '', message: '' },

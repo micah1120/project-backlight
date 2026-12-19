@@ -11,7 +11,13 @@ export function PortfolioDetailsPage() {
   const project = projects.find(
     (item) => item.slug === slug && !item.previewOnly,
   )
-  usePageTitle(project?.title ?? 'Clients')
+  usePageTitle(project?.title ?? 'Clients', {
+    description:
+      project?.summary ??
+      'A client site built by Project Backlight.',
+    image: project?.image,
+    noindex: !project,
+  })
 
   if (!project) {
     return (

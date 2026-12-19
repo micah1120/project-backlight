@@ -7,7 +7,11 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 export function BlogPostPage() {
   const { slug } = useParams()
   const post = posts.find((item) => item.slug === slug)
-  usePageTitle(post?.title ?? 'Notes')
+  usePageTitle(post?.title ?? 'Notes', {
+    description: post?.excerpt ?? 'A note from Project Backlight.',
+    image: post?.image,
+    noindex: !post,
+  })
 
   if (!post) {
     return (
