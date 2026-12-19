@@ -3,16 +3,14 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 
 import { PageBanner } from '@/components/layout/PageBanner'
+import { pageSeo } from '@/config/seo'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 
 const emailSchema = z.email({ message: 'Enter a valid email' })
 
 export function BlogPage() {
-  usePageTitle('Notes', {
-    description:
-      'Notes on building websites and web apps that stay clear to run after launch.',
-  })
+  usePageTitle('Notes', pageSeo.notes)
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)

@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { useClientAgreement } from '@/components/layout/ClientAgreement'
 import { useMakePayment } from '@/components/layout/MakePayment'
 import { PageBanner } from '@/components/layout/PageBanner'
+import { pageSeo } from '@/config/seo'
 import { siteConfig } from '@/config/site'
 import { DEPOSIT_PERCENT } from '@/data/projectPricing'
 import { studioContact } from '@/data/studio'
@@ -32,13 +33,15 @@ function LegalSection({
 function PlainPage({
   title,
   description,
+  keywords,
   children,
 }: {
   title: string
   description: string
+  keywords?: readonly string[]
   children: ReactNode
 }) {
-  usePageTitle(title, { description })
+  usePageTitle(title, { description, keywords })
   return (
     <>
       <PageBanner eyebrow="Project Backlight" title={title} />
@@ -56,7 +59,8 @@ export function TermsPage() {
   return (
     <PlainPage
       title="Term & Condition"
-      description="The terms for using the Project Backlight site and for client projects, deposits, and delivery."
+      description={pageSeo.terms.description}
+      keywords={pageSeo.terms.keywords}
     >
       <p className="text-[#555]">
         These terms summarize how {siteConfig.name} works with clients. They
@@ -227,7 +231,8 @@ export function PolicyPage() {
   return (
     <PlainPage
       title="Privacy Policy"
-      description="How Project Backlight handles information from site visits, inquiries, payments, and client work."
+      description={pageSeo.policy.description}
+      keywords={pageSeo.policy.keywords}
     >
       <p className="text-[#555]">
         This policy explains how {siteConfig.name} handles information when you
@@ -468,7 +473,8 @@ export function MapPage() {
   return (
     <PlainPage
       title="Map"
-      description="Project Backlight is in Sonoma County. Studio visits are by appointment."
+      description={pageSeo.map.description}
+      keywords={pageSeo.map.keywords}
     >
       <p>{studioContact.address}</p>
       <p>

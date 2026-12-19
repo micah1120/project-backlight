@@ -2,14 +2,12 @@ import { useEffect } from 'react'
 
 import { PageBanner } from '@/components/layout/PageBanner'
 import { useQuiz } from '@/components/layout/WebsiteQuiz'
+import { pageSeo } from '@/config/seo'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 
 export function QuizPage() {
-  usePageTitle('Quiz', {
-    description:
-      'A short quiz to see if you are ready to start a website with Project Backlight.',
-  })
+  usePageTitle('Quiz', pageSeo.quiz)
   const { openQuiz } = useQuiz()
 
   useEffect(() => {

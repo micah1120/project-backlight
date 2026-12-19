@@ -3,14 +3,12 @@ import { Handshake } from 'lucide-react'
 import { useCommunityInquiry } from '@/components/layout/CommunityInquiry'
 import { PageBanner } from '@/components/layout/PageBanner'
 import { studioContact } from '@/data/studio'
+import { pageSeo } from '@/config/seo'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { jumboButtonClassName } from '@/lib/jumboButton'
 
 export function CommunityPage() {
-  usePageTitle('Community', {
-    description:
-      'Two percent of every paid project goes to a charity you choose. Qualifying nonprofits can get a site at no cost.',
-  })
+  usePageTitle('Community', pageSeo.community)
   const { openCommunityInquiry } = useCommunityInquiry()
 
   return (

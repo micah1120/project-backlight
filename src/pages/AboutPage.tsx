@@ -6,6 +6,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import { pageSeo } from '@/config/seo'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useScrollSpyFade } from '@/hooks/useScrollSpyFade'
 import { PageBanner } from '@/components/layout/PageBanner'
@@ -39,10 +40,7 @@ const stack: { name: string; role: string; why: string; icon: LucideIcon }[] = [
 ]
 
 export function AboutPage() {
-  usePageTitle('How We Begin', {
-    description:
-      'How a Project Backlight site starts: a conversation, a clear quote, and a build you can run yourself after launch.',
-  })
+  usePageTitle('How We Begin', pageSeo.about)
   const cardsRef = useScrollSpyFade<HTMLUListElement>()
 
   return (

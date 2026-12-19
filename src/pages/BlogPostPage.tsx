@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 
 import { PageBanner } from '@/components/layout/PageBanner'
+import { pageSeo } from '@/config/seo'
 import { posts } from '@/data/studio'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -8,7 +9,8 @@ export function BlogPostPage() {
   const { slug } = useParams()
   const post = posts.find((item) => item.slug === slug)
   usePageTitle(post?.title ?? 'Notes', {
-    description: post?.excerpt ?? 'A note from Project Backlight.',
+    description: post?.excerpt ?? pageSeo.notes.description,
+    keywords: post ? pageSeo.notes.keywords : undefined,
     image: post?.image,
     noindex: !post,
   })

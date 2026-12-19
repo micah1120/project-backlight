@@ -2,13 +2,11 @@ import { useSearchParams } from 'react-router-dom'
 
 import { PortfolioIntro } from '@/components/portfolio/PortfolioIntro'
 import { PortfolioMasonry } from '@/components/portfolio/PortfolioMasonry'
+import { pageSeo } from '@/config/seo'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function PortfolioPage() {
-  usePageTitle('Clients', {
-    description:
-      'Selected websites and web apps built for local businesses, trades, restaurants, and independent studios.',
-  })
+  usePageTitle('Clients', pageSeo.clients)
   const [params] = useSearchParams()
 
   return (

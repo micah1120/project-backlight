@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { PageBanner } from '@/components/layout/PageBanner'
 import { CaseStudyStack } from '@/components/portfolio/CaseStudyStack'
+import { pageSeo } from '@/config/seo'
 import { projects } from '@/data/studio'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -12,9 +13,8 @@ export function PortfolioDetailsPage() {
     (item) => item.slug === slug && !item.previewOnly,
   )
   usePageTitle(project?.title ?? 'Clients', {
-    description:
-      project?.summary ??
-      'A client site built by Project Backlight.',
+    description: project?.summary ?? pageSeo.clients.description,
+    keywords: project ? pageSeo.clients.keywords : undefined,
     image: project?.image,
     noindex: !project,
   })
