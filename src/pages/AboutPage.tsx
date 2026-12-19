@@ -11,6 +11,7 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { useScrollSpyFade } from '@/hooks/useScrollSpyFade'
 import { PageBanner } from '@/components/layout/PageBanner'
 import { DeskReveal } from '@/components/about/DeskReveal'
+import { IntegrationPartners } from '@/components/about/IntegrationPartners'
 
 const stack: { name: string; role: string; why: string; icon: LucideIcon }[] = [
   {
@@ -71,10 +72,10 @@ export function AboutPage() {
 
         <div className="mx-auto mt-14 max-w-5xl">
           <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-            The web stack
+            What we use
           </p>
           <h2 className="font-heading mt-3 text-center text-3xl text-black sm:text-4xl">
-            Why I use it
+            The web stack
           </h2>
           <ul
             ref={cardsRef}
@@ -118,6 +119,7 @@ export function AboutPage() {
             the build, and hand off with the accounts and docs so you know what
             runs where after launch.
           </p>
+          <IntegrationPartners />
         </div>
       </section>
     </>
