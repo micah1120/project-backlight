@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { InlineCmsShell } from '@/components/inline-cms/InlineCmsShell'
@@ -36,10 +37,34 @@ import {
   TermsPage,
 } from '@/pages/SimplePages'
 
+function resetPageScroll() {
+  const root = document.documentElement
+  const body = document.body
+  body.style.overflow = ''
+  root.style.overflow = ''
+  window.scrollTo(0, 0)
+  root.scrollTop = 0
+  body.scrollTop = 0
+}
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    resetPageScroll()
+    const frame = requestAnimationFrame(resetPageScroll)
+    return () => cancelAnimationFrame(frame)
+  }, [pathname])
+
+  return null
+}
+
 function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           <Route
             path="portal"

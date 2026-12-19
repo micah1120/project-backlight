@@ -41,12 +41,12 @@ const stack: { name: string; role: string; why: string; icon: LucideIcon }[] = [
 ]
 
 export function AboutPage() {
-  usePageTitle('How We Begin', pageSeo.about)
+  usePageTitle('The Studio', pageSeo.about)
   const cardsRef = useScrollSpyFade<HTMLUListElement>()
 
   return (
     <>
-      <PageBanner eyebrow="About" title="How We Begin" />
+      <PageBanner eyebrow="About" title="The Studio" />
       <section className="bg-white px-6 pt-16 pb-2 md:pt-24 md:pb-3">
         <DeskReveal />
       </section>

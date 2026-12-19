@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import { Header } from '@/components/layout/Header'
@@ -21,10 +20,6 @@ import { useFixedFooterReveal } from '@/hooks/useFixedFooterReveal'
 export function SiteLayout() {
   const { pathname } = useLocation()
   const { footerRef, footerHeight } = useFixedFooterReveal()
-
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
 
   const hideCta =
     pathname === '/project-start/review' ||

@@ -20,6 +20,7 @@ BACKGROUNDS = {
     "sk-window-cleaning": WHITE,
     "sonoma-window-cleaning": WHITE,
     "marlowe": WHITE,
+    "moss-goods": WHITE,
     "wick-house": WHITE,
     "dan-serbin": WHITE,
 }
@@ -136,6 +137,7 @@ def main() -> None:
         "sk-window-cleaning",
         "sonoma-window-cleaning",
         "marlowe",
+        "moss-goods",
         "wick-house",
         "dan-serbin",
     ):
