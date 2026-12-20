@@ -60,13 +60,11 @@ export function AboutPage() {
             How we begin
           </h2>
           <p className="mt-5 text-base leading-8 text-[#444]">
-            I start with a conversation—through the site inquiry, a scheduled
-            call, or email—so I understand your business and what the site needs
-            to do. You receive a written quote and agreement with scope, price,
-            and timeline spelled out. When you sign and the project retainer is
-            paid, your start date is held and work begins: structure and design
-            first, then build, review, and launch. You work with me directly from
-            that first message through handoff.
+            Tell me about the business by inquiry, call, or email. I send a
+            written quote and agreement—scope, price, and timeline—and once you
+            sign and pay the retainer, your start date is held. I stay with the
+            project from structure and design through build, review, launch, and
+            handoff.
           </p>
         </div>
 
@@ -108,16 +106,11 @@ export function AboutPage() {
             When APIs come in
           </h2>
           <p className="mt-5 text-base leading-8 text-[#444]">
-            Brochure sites can stay pages and photos you edit yourself. Booking,
-            checkout, alerts, or data from tools you already use run through
-            APIs—your site asks another service to charge, reserve, or notify, then
-            updates what the visitor sees. Those requests go from secure server
-            routes, not from public page code.
-          </p>
-          <p className="mt-4 text-base leading-8 text-[#444]">
-            I list which integrations a project needs in the quote, wire them in
-            the build, and hand off with the accounts and docs so you know what
-            runs where after launch.
+            An API is how your site asks another service to charge, book, or
+            notify, then shows the answer on the page. We use one when a brochure
+            is not enough, so checkout, reservations, and tools you already have
+            run through a secure server—and you leave with the accounts and docs
+            for each connection.
           </p>
           <IntegrationPartners />
         </div>

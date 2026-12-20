@@ -52,6 +52,14 @@ function inquirySummaryText(
     `Email: ${payload.email ?? '—'}`,
     `Phone: ${payload.phone ?? '—'}`,
     payload.businessName ? `Business: ${payload.businessName}` : '',
+    payload.instagramHandle
+      ? `Instagram: @${String(payload.instagramHandle).replace(/^@/, '')}`
+      : '',
+    Array.isArray(payload.webpageIncludes) && payload.webpageIncludes.length
+      ? `Website consists of: ${payload.webpageIncludes
+          .filter((item) => typeof item === 'string')
+          .join(', ')}`
+      : '',
     payload.region ? `Region: ${payload.region}` : '',
     Number.isFinite(quoteTotal)
       ? `Quote estimate: $${quoteTotal.toLocaleString()}`
@@ -65,7 +73,10 @@ function inquirySummaryText(
     lines.length ? 'Line items:' : '',
     ...lines,
     callWhen ? `Requested call: ${callWhen}` : '',
-    payload.comments ? `Notes: ${payload.comments}` : '',
+    payload.comments &&
+    !(Array.isArray(payload.webpageIncludes) && payload.webpageIncludes.length)
+      ? `Notes: ${payload.comments}`
+      : '',
     options?.forClient
       ? [
           '',

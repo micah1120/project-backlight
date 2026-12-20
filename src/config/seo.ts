@@ -52,6 +52,11 @@ export const pageSeo = {
       'Start a website or web app with a Sonoma County studio. Serving Petaluma, Santa Rosa, the North Bay, and the San Francisco Bay Area.',
     keywords: keywords('hire a web developer'),
   },
+  howItWorks: {
+    description:
+      'A CMS is the private dashboard for your website. Sign in, edit pages and photos, save, and log out — no developer for every small change.',
+    keywords: keywords('custom CMS', 'website dashboard'),
+  },
   community: {
     description:
       'Two percent of every paid project supports a charity you choose. Qualifying Sonoma County nonprofits can get a website at no cost.',

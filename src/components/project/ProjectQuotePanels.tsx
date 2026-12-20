@@ -1,4 +1,13 @@
-import { Check, ChevronDown, Globe, Plus } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  Globe,
+  KeyRound,
+  LifeBuoy,
+  Plus,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 
 import {
@@ -23,6 +32,12 @@ import type { ServiceType } from '@/data/serviceKinds'
 import { cn } from '@/lib/utils'
 
 import { ShopCommerceGuide } from '@/components/project/ShopCommerceGuide'
+
+const carePlanIcons: Record<CarePlanId, LucideIcon> = {
+  handoff: KeyRound,
+  essentials: LifeBuoy,
+  growth: TrendingUp,
+}
 
 const basePackageInclusions = [
   {
@@ -409,7 +424,7 @@ export function ProjectQuoteSummary({
       {!compact ? (
         <p className="mt-5 text-center text-xs leading-5 text-[#999]">
           Project total is one-time. Hosting (Vercel, Supabase) is billed to your
-          accounts unless you choose a care plan below. {retainerPolicySummary}{' '}
+          accounts unless you choose a care plan. {retainerPolicySummary}{' '}
           Pay the project retainer via Stripe after signing.
         </p>
       ) : null}
@@ -421,24 +436,32 @@ export function CarePlanPicker({
   value,
   onChange,
   compact = false,
+  showHeading = true,
 }: {
   value: CarePlanId
   onChange: (id: CarePlanId) => void
   compact?: boolean
+  showHeading?: boolean
 }) {
   return (
     <h3 className={cn('mx-auto max-w-2xl', compact ? 'mt-4' : 'mt-8')}>
       {!compact ? (
         <>
-          <span className="block text-center text-[11px] font-semibold tracking-[0.18em] text-[#7a7a7a] uppercase">
-            After launch
-          </span>
-          <span className="font-heading mt-2 block text-center text-xl text-black sm:text-2xl">
-            Hosting &amp; ongoing support
-          </span>
+          {showHeading ? (
+            <>
+              <span className="block text-center text-[11px] font-semibold tracking-[0.18em] text-[#7a7a7a] uppercase">
+                After launch
+              </span>
+              <span className="font-heading mt-2 block text-center text-xl text-black sm:text-2xl">
+                Hosting &amp; ongoing support
+              </span>
+            </>
+          ) : null}
           <p className="mt-2 text-center text-sm leading-6">
-            Recommended: you own your accounts. Optional care plans add monthly
-            support — they are not included in the project total.
+            You pay the providers. Hosting (Vercel), the database (Supabase),
+            your domain, and any third-party services and APIs stay on accounts
+            in your name. A care plan is optional studio support on top of those
+            bills, and it is not part of the project total.
           </p>
         </>
       ) : (
@@ -455,6 +478,7 @@ export function CarePlanPicker({
         {CARE_PLAN_IDS.map((id) => {
           const plan = carePlans[id]
           const selected = value === id
+          const Icon = carePlanIcons[id]
           return (
             <li key={id}>
               <button
@@ -468,6 +492,11 @@ export function CarePlanPicker({
                     : 'border-[#eee] bg-white hover:border-black',
                 )}
               >
+                <Icon
+                  className="mb-3 size-5 text-black"
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
                 {plan.recommended ? (
                   <span className="text-[10px] font-semibold tracking-[0.14em] text-[#7a7a7a] uppercase">
                     Recommended

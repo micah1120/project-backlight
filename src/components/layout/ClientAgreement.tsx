@@ -18,6 +18,8 @@ import {
   getCarePlan,
   type CarePlanId,
 } from '@/data/carePlans'
+import { isInstagramLeadOffer } from '@/data/instagramLeadOffer'
+import type { InstagramLeadService } from '@/data/instagramLeadOffer'
 import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
 import { agreementReceiptFromDraft } from '@/lib/agreementReceiptDraft'
 import { CarePlanPicker } from '@/components/project/ProjectQuotePanels'
@@ -61,7 +63,7 @@ type Draft = {
   phone: string
   email: string
   businessName: string
-  serviceType: ServiceType | ''
+  serviceType: ServiceType | InstagramLeadService | ''
   projectTitle: string
   projectId: string
   quoteTotal: string
@@ -69,6 +71,7 @@ type Draft = {
   quoteLineItems: QuoteLineItem[]
   estimatedTimeline: string
   carePlanId: CarePlanId
+  webpageIncludes?: string[]
   signedFullName: string
   signatureDataUrl: string
   accepted: boolean
@@ -132,6 +135,7 @@ function AgreementSections(props: { draft: Draft; quoteTotal: number }) {
     setupFee: props.draft.setupFee,
     quoteLineItems: props.draft.quoteLineItems,
     estimatedTimeline: props.draft.estimatedTimeline,
+    webpageIncludes: props.draft.webpageIncludes,
     carePlanId: props.draft.carePlanId,
     receiptId: props.draft.projectId || undefined,
   })
@@ -214,6 +218,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
   }, [open, closeAgreement])
 
   const quoteNumber = Number(draft.quoteTotal.replace(/,/g, '')) || 0
+  const instagramOffer = isInstagramLeadOffer(draft.quoteLineItems)
 
   const validateStep = (current: number): boolean => {
     const next: string[] = []
@@ -264,7 +269,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
       phone: draft.phone.trim(),
       email: draft.email.trim(),
       businessName: draft.businessName.trim(),
-      serviceType: draft.serviceType as ServiceType,
+      serviceType: draft.serviceType as ServiceType | InstagramLeadService,
       projectTitle: draft.projectTitle.trim(),
       quoteTotal,
       setupFee: draft.setupFee,
@@ -322,6 +327,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
       estimatedTimeline: record.estimatedTimeline,
       quoteLineItems: record.quoteLineItems,
       carePlanId: record.carePlanId,
+      webpageIncludes: draft.webpageIncludes,
       signedFullName: record.signedFullName,
       signatureDataUrl: record.signatureDataUrl,
     })
@@ -490,6 +496,14 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                       value={draft.projectTitle}
                       onChange={(e) => patch({ projectTitle: e.target.value })}
                     />
+                    {instagramOffer ? (
+                      <p className="text-sm text-black">
+                        <span className="text-[11px] font-semibold tracking-[0.16em] text-[#7a7a7a] uppercase">
+                          Project type
+                        </span>
+                        <span className="mt-1 block">{draft.serviceType}</span>
+                      </p>
+                    ) : (
                     <fieldset>
                       <legend className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
                         Project type
@@ -524,6 +538,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                         ))}
                       </div>
                     </fieldset>
+                    )}
                     <div className="flex flex-col items-center gap-2 border-t border-[#eee] pt-6">
                       <p className="text-center text-xs leading-5 text-[#999]">
                         Already have a project ID? Look it up to load your
@@ -563,7 +578,8 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
                         type="text"
                         inputMode="decimal"
                         placeholder="e.g. 3498"
-                        className={cn(inputClass, 'mt-2')}
+                        readOnly={instagramOffer}
+                        className={cn(inputClass, 'mt-2', instagramOffer && 'text-black')}
                         value={draft.quoteTotal}
                         onChange={(e) =>
                           patch({

@@ -6,7 +6,13 @@ export type HeroSlide = {
   title: string
   description: string
   image: string
-  cta: { label: string; href?: string; action?: 'statement' | 'how-it-works' }
+  cta: {
+    label: string
+    href?: string
+    action?: 'statement' | 'instagram-lead'
+  }
+  /** Corner ribbon. Christmas lights, or New Year confetti and fireworks. */
+  promo?: { offer: string; detail: string; theme?: 'christmas' | 'new-year' }
   highlight?: string
   /** Lighter gradient so dark photos keep readable copy without a heavy wash. */
   tone?: 'bright'
@@ -30,7 +36,7 @@ export const notWebsiteBuilderHero = {
 
 export const slides: HeroSlide[] = [
   {
-    highlight: 'Not your average website — get a web app!',
+    highlight: 'Start the year off right, get a web app',
     eyebrow: '',
     title: '',
     description:
@@ -38,7 +44,19 @@ export const slides: HeroSlide[] = [
     image: '/hero/studio-hero.jpg?v=18',
     backgroundPosition: 'center center',
     tone: 'bright',
+    promo: { offer: '10% off', detail: 'A project', theme: 'new-year' },
     cta: { label: 'The Studio', href: '/about' },
+  },
+  {
+    eyebrow: 'New',
+    title: 'Turn your Instagram into a website',
+    description:
+      'The account you already post on, turned into a website that asks for the next customer. Half to start, ready in one week.',
+    image: '/promo/instagram-to-leads.jpg?v=2',
+    backgroundPosition: 'center 42%',
+    tone: 'bright',
+    promo: { offer: '50% off', detail: 'Ends 1/11' },
+    cta: { label: 'Start this website', action: 'instagram-lead' },
   },
   {
     eyebrow: 'easy to manage',
@@ -47,7 +65,7 @@ export const slides: HeroSlide[] = [
       'I hand you a clear dashboard to edit pages, swap photos, and publish updates. No developer on speed dial for every small change.',
     image: '/hero/office.jpg?v=10',
     backgroundPosition: 'center 45%',
-    cta: { label: 'How it works', action: 'how-it-works' },
+    cta: { label: 'How it works', href: '/how-it-works' },
   },
   {
     eyebrow: 'my mission',

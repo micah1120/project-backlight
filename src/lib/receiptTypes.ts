@@ -35,6 +35,7 @@ export type AgreementReceiptData = {
   carePlanName?: string
   carePlanMonthly?: number
   carePlanId?: CarePlanId
+  webpageIncludes?: string[]
   signedFullName: string
   signatureDataUrl?: string
 }
@@ -57,6 +58,7 @@ export type QuoteIntakeReceiptData = {
   depositDue: number
   callWhen?: string
   comments?: string
+  webpageIncludes?: string[]
 }
 
 export type CommunityAgreementReceiptData = {

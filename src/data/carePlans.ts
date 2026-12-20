@@ -22,9 +22,9 @@ export const carePlans: Record<CarePlanId, CarePlan> = {
       'You own Vercel, Supabase, and Stripe. The one-time setup fee covers connecting everything at launch.',
     bullets: [
       'Accounts registered in your name (or transferred to you at handoff)',
-      'Hosting and database bills paid by you to the providers',
+      'Hosting, database, third-party services, and API bills paid by you',
       'Launch documentation and a short walkthrough',
-      'Studio not responsible for ongoing hosting bills unless a care plan is signed',
+      'Studio support is separate from hosting, database, and third-party bills',
     ],
     recommended: true,
   },
@@ -33,8 +33,9 @@ export const carePlans: Record<CarePlanId, CarePlan> = {
     name: 'Essentials care plan',
     monthlyPrice: 129,
     summary:
-      'After launch, the studio stays on call for small fixes and healthy uptime.',
+      'Studio support after launch. You still pay Vercel, Supabase, and any third-party services and APIs.',
     bullets: [
+      'You pay hosting, database, domain, third-party services, and APIs directly',
       'Quarterly dependency and security updates for the project stack',
       'Hosting and database health check-ins',
       'Up to 1 hour per month of small content or bug fixes (unused hours do not roll over)',
@@ -45,8 +46,10 @@ export const carePlans: Record<CarePlanId, CarePlan> = {
     id: 'growth',
     name: 'Growth care plan',
     monthlyPrice: 249,
-    summary: 'More hands-on help after launch — content, tweaks, and priority support.',
+    summary:
+      'More hands-on help after launch. Hosting, the database, and any third-party services and APIs stay yours.',
     bullets: [
+      'You pay hosting, database, domain, third-party services, and APIs directly',
       'Everything in Essentials',
       'Up to 3 hours per month of content, design, or feature tweaks within scope',
       'Priority support; response within 1 business day',
@@ -69,12 +72,12 @@ export function carePlanAgreementText(plan: CarePlan): string {
     return [
       'The client will own production accounts for Vercel, Supabase (or agreed database/CMS), domain DNS, and payment processors such as Stripe.',
       `The studio's one-time setup fee covers initial provisioning and handoff documentation.`,
-      'Ongoing hosting, database, and third-party subscription fees are paid by the client directly unless a separate care plan is in effect.',
+      'Ongoing hosting, database, domain, third-party services, and API bills are paid by the client directly to those providers. A care plan covers studio support, not those provider bills.',
     ].join(' ')
   }
   return [
-    `The client has selected the ${plan.name} at ${formatCarePlanPrice(plan)} (billed monthly, separate from the project quote).`,
-    'Production accounts remain in the client\'s name unless otherwise agreed in writing.',
+    `The client has selected the ${plan.name} at ${formatCarePlanPrice(plan)} (billed monthly, separate from the project quote and from provider bills).`,
+    'Production accounts for Vercel, Supabase or the agreed database, domain DNS, payment processors, and other third-party services and APIs stay in the client\'s name. The client pays those providers directly.',
     `Included: ${plan.bullets.join('; ')}.`,
     'Care plan work outside included hours is billed at the studio\'s then-current hourly rate. Either party may cancel with 30 days written notice.',
   ].join(' ')

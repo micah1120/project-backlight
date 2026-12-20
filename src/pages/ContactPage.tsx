@@ -1,6 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+
+import { offerMessage } from '@/components/home/InstagramLeadOffer'
 
 import { PageBanner } from '@/components/layout/PageBanner'
 import { pageSeo } from '@/config/seo'
@@ -18,9 +21,15 @@ const fieldClass =
 
 export function ContactPage() {
   usePageTitle('Contact', pageSeo.contact)
+  const [params] = useSearchParams()
+  const fromInstagramOffer = params.get('offer') === 'instagram-page'
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { name: '', email: '', message: '' },
+    defaultValues: {
+      name: '',
+      email: '',
+      message: fromInstagramOffer ? offerMessage : '',
+    },
   })
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -50,6 +59,11 @@ export function ContactPage() {
       <section className="mx-auto max-w-6xl px-6 pt-14 pb-14 md:pt-16 md:pb-20 lg:pt-20">
         <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16 xl:gap-20">
           <div>
+            <img
+              src="/about/micah-portrait.png"
+              alt="Micah, founder of Project Backlight"
+              className="mb-8 aspect-[4/5] w-full max-w-xs rounded-2xl object-cover object-[center_20%] shadow-[0_10px_30px_rgba(0,0,0,0.08)]"
+            />
             <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
               Start a conversation
             </p>
@@ -75,8 +89,9 @@ export function ContactPage() {
               Get in touch
             </h2>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-[#666]">
-              Share a bit about your project or question. I usually reply within
-              one business day.
+              {fromInstagramOffer
+                ? 'Your note about turning your Instagram into a website is filled in below. Add your name and I will reply within one business day.'
+                : 'Share a bit about your project or question. I usually reply within one business day.'}
             </p>
 
             <div className="mt-8 space-y-7">

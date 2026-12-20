@@ -20,6 +20,7 @@ import { ClientProjectDetailPage } from '@/pages/ClientProjectDetailPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { StripeDashboardPage } from '@/pages/StripeDashboardPage'
 import { HomePage } from '@/pages/HomePage'
+import { HowItWorksPage } from '@/pages/HowItWorksPage'
 import { CmsDemoPage } from '@/pages/CmsDemoPage'
 import { CmsPortalPage } from '@/pages/CmsPortalPage'
 import { LoginPage } from '@/pages/LoginPage'
@@ -87,6 +88,7 @@ function App() {
             <Route path="portfolio" element={<PortfolioPage />} />
             <Route path="portfolio/:slug" element={<PortfolioDetailsPage />} />
             <Route path="about" element={<AboutPage />} />
+            <Route path="how-it-works" element={<HowItWorksPage />} />
             <Route path="about/owner" element={<OwnerPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="community" element={<CommunityPage />} />

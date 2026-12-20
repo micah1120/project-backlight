@@ -16,6 +16,7 @@ export type AgreementDeliveryPayload =
       estimatedTimeline?: string
       quoteLineItems?: QuoteLineItem[]
       carePlanId?: CarePlanId
+      webpageIncludes?: string[]
       clientProjectId?: string
       receiptId?: string
       carePlanName?: string

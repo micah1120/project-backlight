@@ -1,4 +1,5 @@
 import type { CarePlanId } from '@/data/carePlans'
+import type { InstagramLeadService } from '@/data/instagramLeadOffer'
 import type { ServiceType } from '@/data/serviceKinds'
 import type { QuoteLineItem } from '@/data/projectPricing'
 
@@ -9,7 +10,7 @@ export type ClientAgreementRecord = {
   phone: string
   email: string
   businessName: string
-  serviceType: ServiceType
+  serviceType: ServiceType | InstagramLeadService
   projectTitle: string
   quoteTotal: number
   setupFee: number

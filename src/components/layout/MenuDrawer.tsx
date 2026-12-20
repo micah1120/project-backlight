@@ -42,8 +42,10 @@ function AboutSubmenu({
     <div
       data-about-submenu
       className={cn(
-        'grid min-h-0 w-full overflow-clip [contain:paint] transition-[grid-template-rows,margin-top] ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none motion-reduce:delay-0',
-        live ? 'mt-5 grid-rows-[1fr]' : 'mt-0 grid-rows-[0fr]',
+        'grid min-h-0 w-full overflow-clip [contain:paint] transition-[grid-template-rows,margin-top] ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none motion-reduce:delay-0 lg:w-max lg:transition-[grid-template-columns]',
+        live
+          ? 'mt-5 grid-rows-[1fr] lg:mt-0 lg:grid-rows-[1fr] lg:grid-cols-[1fr]'
+          : 'mt-0 grid-rows-[0fr] lg:grid-rows-[1fr] lg:grid-cols-[0fr]',
         !expanded && 'pointer-events-none',
       )}
       style={{
@@ -54,17 +56,17 @@ function AboutSubmenu({
     >
       <div
         className={cn(
-          'min-h-0 overflow-clip transition-[clip-path] ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none motion-reduce:delay-0',
+          'min-h-0 min-w-0 overflow-clip transition-[clip-path] ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none motion-reduce:delay-0',
           live
             ? '[clip-path:inset(0_0_0_0)]'
-            : '[clip-path:inset(100%_0_0_0)]',
+            : '[clip-path:inset(100%_0_0_0)] lg:[clip-path:inset(0_100%_0_0)]',
         )}
         style={{
           transitionDuration: `${SUB_PANEL_MS}ms`,
           transitionDelay: live ? `${SUB_OPEN_HOLD_MS}ms` : `${closeSpan}ms`,
         }}
       >
-        <ul className="flex flex-col items-center gap-3">
+        <ul className="flex flex-col items-center gap-3 lg:w-max lg:flex-row lg:items-center lg:gap-6 lg:pl-8">
           {children.map((child, childIndex) => {
             const childActive =
               child.href === '/about'
@@ -77,7 +79,7 @@ function AboutSubmenu({
                   onClick={onNavigate}
                   tabIndex={expanded ? undefined : -1}
                   className={cn(
-                    'font-logo inline-block text-lg font-normal tracking-[0.14em] uppercase transition-opacity ease-[cubic-bezier(0.76,0,0.24,1)] hover:text-white sm:text-xl motion-reduce:transition-none motion-reduce:delay-0',
+                    'font-logo inline-block text-sm leading-none font-normal tracking-[0.14em] uppercase transition-opacity ease-[cubic-bezier(0.76,0,0.24,1)] hover:text-white motion-reduce:transition-none motion-reduce:delay-0',
                     'text-white/70',
                     live ? 'opacity-100' : 'pointer-events-none opacity-0',
                     childActive && live && 'text-white',
@@ -132,8 +134,11 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
   const [aboutScrollExtra, setAboutScrollExtra] = useState(0)
   const navTopLocked = useRef<number | null>(null)
 
+  const desktopMenu = () => window.matchMedia('(min-width: 1024px)').matches
+
   const collapsedNavHeight = (nav: HTMLElement) => {
     const total = nav.getBoundingClientRect().height
+    if (desktopMenu()) return total
     const sub = nav.querySelector('[data-about-submenu]')
     const subHeight =
       sub instanceof HTMLElement ? sub.getBoundingClientRect().height : 0
@@ -205,6 +210,10 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
     }
 
     const measure = () => {
+      if (desktopMenu()) {
+        setAboutScrollExtra(0)
+        return
+      }
       setAboutScrollExtra(Math.ceil(sub.getBoundingClientRect().height))
     }
 
@@ -272,7 +281,10 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
               return (
                 <li
                   key={item.label}
-                  className={cn('text-center', children && 'relative isolate')}
+                  className={cn(
+                    'text-center',
+                    children && 'relative isolate lg:flex lg:items-center lg:justify-center',
+                  )}
                 >
                   {children ? (
                     <button

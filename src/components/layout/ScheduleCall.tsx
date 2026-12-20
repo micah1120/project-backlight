@@ -209,7 +209,11 @@ export function ScheduleCallProvider({ children }: { children: ReactNode }) {
 
     form.reset({
       ...emptyValues,
-      service: service ?? inquiry?.service ?? '',
+      service:
+        service ??
+        (inquiry && (serviceTypes as readonly string[]).includes(inquiry.service)
+          ? (inquiry.service as ServiceType)
+          : ''),
       name: quiz?.name ?? inquiry?.name ?? '',
       email: quiz?.email ?? inquiry?.email ?? '',
       question: prefilledQuestion,

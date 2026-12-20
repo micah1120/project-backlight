@@ -38,6 +38,7 @@ function agreementSectionsFor(data: ReceiptData): AgreementSection[] | null {
       carePlanId,
       deposit: data.depositDue,
       balanceDue: data.milestoneFinal,
+      webpageIncludes: data.webpageIncludes,
     })
   }
   if (data.kind === 'community-agreement') {
@@ -142,6 +143,9 @@ export async function receiptPdfBuffer(data: ReceiptData): Promise<Buffer> {
       if (data.paymentStatus) writeWrapped(doc, data.paymentStatus)
     }
     if (data.kind === 'quote-intake') {
+      if (data.webpageIncludes?.length) {
+        writeWrapped(doc, `Website consists of: ${data.webpageIncludes.join(', ')}`)
+      }
       writeWrapped(doc, `Estimate total: ${money(data.quoteTotal)}`, {
         bold: true,
       })

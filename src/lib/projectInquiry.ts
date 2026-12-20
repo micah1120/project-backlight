@@ -1,12 +1,14 @@
 import type { CarePlanId } from '@/data/carePlans'
 import { DEFAULT_CARE_PLAN_ID } from '@/data/carePlans'
-import type { ServiceType } from '@/data/serviceKinds'
+import type { InstagramLeadService } from '@/data/instagramLeadOffer'
+import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
 import type { QuoteLineItem } from '@/data/projectPricing'
+import type { ScheduleCallQuoteSnapshot } from '@/lib/scheduleCallSubmit'
 
 export const PROJECT_INQUIRY_STORAGE_KEY = 'projectbacklight-project-inquiry'
 
 export type ProjectInquirySubmission = {
-  service: ServiceType
+  service: ServiceType | InstagramLeadService
   selectedAddOnIds: string[]
   quoteLineItems: QuoteLineItem[]
   quoteTotal: number
@@ -20,7 +22,11 @@ export type ProjectInquirySubmission = {
   businessName: string
   region: string
   comments: string
-  timeline: '2–3 weeks' | '4–6 weeks' | 'Flexible / not sure'
+  timeline: '1 week' | '2–3 weeks' | '4–6 weeks' | 'Flexible / not sure'
+  /** Present for the Instagram lead-page offer. */
+  instagramHandle?: string
+  /** What the Instagram lead page should include, in the client's words. */
+  webpageIncludes?: string[]
   hasDomain: 'Yes' | 'No' | 'Not sure'
   hasLogo: 'Yes' | 'No' | 'Not sure'
   yearsInBusiness:
@@ -100,9 +106,12 @@ export function loadProjectInquiry(): ProjectInquirySubmission | null {
   }
 }
 
-export function inquiryToQuoteSnapshot(data: ProjectInquirySubmission) {
+export function inquiryToQuoteSnapshot(
+  data: ProjectInquirySubmission,
+): ScheduleCallQuoteSnapshot | null {
+  if (!(serviceTypes as readonly string[]).includes(data.service)) return null
   return {
-    service: data.service,
+    service: data.service as ServiceType,
     quoteTotal: data.quoteTotal,
     depositDue: data.depositDue,
     setupFee: data.setupFee,

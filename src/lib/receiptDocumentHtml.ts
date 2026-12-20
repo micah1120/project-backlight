@@ -51,6 +51,7 @@ function agreementSectionsFor(data: ReceiptData): AgreementSection[] | null {
       carePlanId,
       deposit: data.depositDue,
       balanceDue: data.milestoneFinal,
+      webpageIncludes: data.webpageIncludes,
     })
   }
   if (data.kind === 'community-agreement') {
@@ -141,6 +142,12 @@ function metaRows(data: ReceiptData) {
       rows.push({ label: 'Business', value: data.businessName })
     }
     rows.push({ label: 'Service type', value: data.serviceType })
+    if (data.webpageIncludes?.length) {
+      rows.push({
+        label: 'Website consists of',
+        value: data.webpageIncludes.join(', '),
+      })
+    }
     if (data.estimatedTimeline) {
       rows.push({ label: 'Timeline', value: data.estimatedTimeline })
     }

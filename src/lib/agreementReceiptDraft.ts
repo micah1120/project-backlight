@@ -1,6 +1,7 @@
 import { getCarePlan, type CarePlanId } from '@/data/carePlans'
 import { BALANCE_PERCENT, DEPOSIT_PERCENT } from '@/data/projectPricing'
 import type { QuoteLineItem } from '@/data/projectPricing'
+import type { InstagramLeadService } from '@/data/instagramLeadOffer'
 import type { ServiceType } from '@/data/serviceKinds'
 import type {
   AgreementReceiptData,
@@ -12,7 +13,7 @@ export function agreementReceiptFromDraft(input: {
   phone: string
   email: string
   businessName: string
-  serviceType: ServiceType | ''
+  serviceType: ServiceType | InstagramLeadService | ''
   projectTitle: string
   projectId: string
   quoteTotal: number
@@ -20,6 +21,7 @@ export function agreementReceiptFromDraft(input: {
   quoteLineItems: QuoteLineItem[]
   estimatedTimeline: string
   carePlanId: CarePlanId
+  webpageIncludes?: string[]
   signedFullName?: string
   signatureDataUrl?: string
   receiptId?: string
@@ -55,6 +57,7 @@ export function agreementReceiptFromDraft(input: {
     carePlanName: carePlan.name,
     carePlanMonthly: carePlan.monthlyPrice,
     carePlanId: input.carePlanId,
+    webpageIncludes: input.webpageIncludes?.filter(Boolean),
     signedFullName: input.signedFullName?.trim() ?? '',
     signatureDataUrl: input.signatureDataUrl,
   }

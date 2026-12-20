@@ -54,5 +54,10 @@ export function quoteIntakeReceiptFromPayload(
     depositDue: Number.isFinite(depositDue) ? depositDue : 0,
     callWhen: [payload.callDate, payload.callTime].filter(Boolean).join(' '),
     comments: typeof payload.comments === 'string' ? payload.comments : '',
+    webpageIncludes: Array.isArray(payload.webpageIncludes)
+      ? payload.webpageIncludes.filter(
+          (item): item is string => typeof item === 'string' && item.trim() !== '',
+        )
+      : undefined,
   }
 }

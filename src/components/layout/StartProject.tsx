@@ -39,7 +39,9 @@ import { toast } from 'sonner'
 
 const times = ['9:00 AM', '10:30 AM', '1:00 PM', '2:30 PM', '4:00 PM']
 
-type Draft = Omit<ProjectInquirySubmission, 'submittedAt'>
+type Draft = Omit<ProjectInquirySubmission, 'submittedAt' | 'service'> & {
+  service: ServiceType
+}
 
 const emptyDraft: Draft = {
   service: 'Freelancer',
@@ -187,14 +189,14 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
 
   const validateStep = (current: number): boolean => {
     const nextErrors: string[] = []
-    if (current === 3) {
+    if (current === 4) {
       if (!draft.name.trim()) nextErrors.push('Name is required.')
       if (!draft.phone.trim()) nextErrors.push('Phone is required.')
       if (!draft.email.trim() || !draft.email.includes('@')) {
         nextErrors.push('A valid email is required.')
       }
     }
-    if (current === 4) {
+    if (current === 5) {
       if (!draft.callDate) nextErrors.push('Choose a day for your call.')
       if (!draft.callTime) nextErrors.push('Choose a time for your call.')
     }
@@ -204,7 +206,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
 
   const goNext = () => {
     if (!validateStep(step)) return
-    setStep((s) => Math.min(s + 1, 4))
+    setStep((s) => Math.min(s + 1, 5))
   }
 
   const goBack = () => {
@@ -228,7 +230,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   }
 
   const submit = async () => {
-    if (!validateStep(4)) return
+    if (!validateStep(5)) return
     const quote = buildProjectQuote(draft.service, {
       optionalAddOnIds: optionalAddOnIdsFromSelection(
         draft.service,
@@ -301,6 +303,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   const stepTitles = [
     'What type of business are you in?',
     'Your service package',
+    'Hosting & ongoing support',
     'Optional add-ons',
     'Your information',
     'Schedule your call',
@@ -338,7 +341,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 </button>
 
                 <p className="text-center text-[11px] font-semibold tracking-[0.2em] text-[#7a7a7a] uppercase">
-                  Build your quote · Step {step + 1} of 5
+                  Build your quote · Step {step + 1} of {stepTitles.length}
                 </p>
                 <h2
                   id={titleId}
@@ -383,25 +386,22 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                 ) : null}
 
                 {step === 1 ? (
-                  <div className="mx-auto mt-8 max-w-3xl">
+                  <div className="mx-auto max-w-3xl">
                     <ProjectIncludedStep service={draft.service} />
-                    <div className="mt-10">
-                      <ProjectQuoteSummary
-                        service={draft.service}
-                        optionalAddOnIds={optionalAddOnIdsFromSelection(
-                          draft.service,
-                          draft.selectedAddOnIds,
-                        )}
-                      />
-                    </div>
+                  </div>
+                ) : null}
+
+                {step === 2 ? (
+                  <div className="mx-auto max-w-3xl">
                     <CarePlanPicker
+                      showHeading={false}
                       value={draft.carePlanId}
                       onChange={(carePlanId) => patch({ carePlanId })}
                     />
                   </div>
                 ) : null}
 
-                {step === 2 ? (
+                {step === 3 ? (
                   <div className="mx-auto mt-8 max-w-2xl">
                     <p className="text-center text-sm leading-7 text-[#555]">
                       Customize your quote. Add only what you need — we confirm
@@ -429,7 +429,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                   </div>
                 ) : null}
 
-                {step === 3 ? (
+                {step === 4 ? (
                   <div className="mx-auto mt-8 max-w-xl space-y-5">
                     <p className="text-center text-sm">
                       <span className="font-semibold text-black">
@@ -445,7 +445,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                   </div>
                 ) : null}
 
-                {step === 4 ? (
+                {step === 5 ? (
                   <div className="mx-auto mt-8 max-w-2xl space-y-5">
                     <p className="text-center text-sm leading-7">
                       Pick a time for a 30-minute project call. Your quote
@@ -522,7 +522,7 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
                     >
                       Back
                     </button>
-                    {step < 4 ? (
+                    {step < 5 ? (
                       <button
                         type="button"
                         onClick={goNext}

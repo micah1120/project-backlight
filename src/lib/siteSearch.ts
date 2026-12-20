@@ -44,6 +44,11 @@ const staticPages: Omit<SiteSearchResult, 'id' | 'haystack' | 'snippet'>[] = [
     group: 'Contact',
   },
   {
+    title: 'How it works',
+    href: '/how-it-works',
+    group: 'Page',
+  },
+  {
     title: 'Project inquiry review',
     href: '/project-start/review',
     group: 'Project',
@@ -89,6 +94,9 @@ function buildIndex(): SiteSearchResult[] {
       'payment',
       'agreement',
       'legal',
+      page.href === '/how-it-works'
+        ? 'cms dashboard content management sign in edit save log out'
+        : '',
     ])
     items.push({
       id: `page-${page.href}`,

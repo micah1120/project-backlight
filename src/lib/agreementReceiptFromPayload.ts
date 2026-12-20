@@ -97,6 +97,11 @@ export function agreementReceiptFromPayload(
             ? payload.carePlanName
             : undefined,
         ) ?? DEFAULT_CARE_PLAN_ID) as CarePlanId,
+    webpageIncludes: Array.isArray(payload.webpageIncludes)
+      ? payload.webpageIncludes.filter(
+          (item): item is string => typeof item === 'string' && item.trim() !== '',
+        )
+      : undefined,
     signedFullName:
       typeof payload.signedFullName === 'string' ? payload.signedFullName : '',
     signatureDataUrl:

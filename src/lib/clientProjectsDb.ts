@@ -1,3 +1,4 @@
+import type { InstagramLeadService } from '@/data/instagramLeadOffer'
 import type { ServiceType } from '@/data/serviceKinds'
 import { normalizeClientProjectId } from '@/lib/clientProjectId'
 import type { SignedAgreement } from '@/lib/signedAgreement'
@@ -16,7 +17,7 @@ export type ClientProject = {
   name: string
   phone: string
   businessName?: string
-  serviceType?: ServiceType
+  serviceType?: ServiceType | InstagramLeadService
   depositDue?: number
   /** Present once this client has signed the commercial agreement. */
   signedAgreement?: SignedAgreement

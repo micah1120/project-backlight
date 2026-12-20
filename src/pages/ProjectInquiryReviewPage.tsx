@@ -4,7 +4,14 @@ import { PageBanner } from '@/components/layout/PageBanner'
 import { useClientAgreement } from '@/components/layout/ClientAgreement'
 import { useScheduleCall } from '@/components/layout/ScheduleCall'
 import { getCarePlan } from '@/data/carePlans'
+import {
+  formatOfferUsd,
+  INSTAGRAM_LEAD_LIST_PRICE,
+  INSTAGRAM_LEAD_PRICE,
+  isInstagramLeadOffer,
+} from '@/data/instagramLeadOffer'
 import { formatUsd } from '@/data/projectPricing'
+import { serviceTypes, type ServiceType } from '@/data/serviceKinds'
 import {
   jumboButtonClassName,
   jumboButtonOutlineClassName,
@@ -14,6 +21,8 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 
 const labels: Record<string, string> = {
   service: 'Service type',
+  instagramHandle: 'Instagram',
+  webpageIncludes: 'Website consists of',
   name: 'Name',
   phone: 'Phone',
   email: 'Email',
@@ -39,6 +48,7 @@ export function ProjectInquiryReviewPage() {
     noindex: true,
   })
   const data = loadProjectInquiry()
+  const instagramOffer = isInstagramLeadOffer(data?.quoteLineItems)
   const { openAgreement } = useClientAgreement()
   const { openSchedule } = useScheduleCall()
 
@@ -81,7 +91,21 @@ export function ProjectInquiryReviewPage() {
 
   const detailKeys = (
     Object.keys(labels) as (keyof typeof labels)[]
-  ).map((key) => [key, String(data[key as keyof typeof data] ?? '')] as const)
+  )
+    .map((key) => {
+      const raw = data[key as keyof typeof data]
+      const value = Array.isArray(raw)
+        ? raw.filter((item) => typeof item === 'string').join(', ')
+        : String(raw ?? '')
+      return [key, value] as const
+    })
+    .filter(([key, value]) => {
+      if (!value && (key === 'instagramHandle' || key === 'webpageIncludes')) {
+        return false
+      }
+      if (key === 'comments' && data.webpageIncludes?.length) return false
+      return true
+    })
 
   const projectTitle =
     data.businessName.trim() ||
@@ -99,6 +123,7 @@ export function ProjectInquiryReviewPage() {
       quoteTotal: String(data.quoteTotal),
       setupFee: data.setupFee,
       quoteLineItems: data.quoteLineItems,
+      webpageIncludes: data.webpageIncludes,
       estimatedTimeline: data.estimatedTimeline,
       carePlanId: data.carePlanId,
     })
@@ -109,13 +134,9 @@ export function ProjectInquiryReviewPage() {
       <PageBanner eyebrow="Build your quote" title="Project inquiry" />
       <section className="mx-auto max-w-3xl px-6 pt-10 pb-16 md:pt-14 md:pb-24">
       <p className="text-center text-sm leading-7">
-        Review your one-time estimate and after-launch plan. You&apos;ll own
-        Vercel and Supabase on handoff unless you chose a care plan. Sign the
-        agreement and pay the project retainer to reserve your start date.
-        The retainer is part of the total. It holds the calendar and
-        compensates the studio for other work set aside. Once the project has
-        started, none of it is refunded. Up to 25% may be refunded depending
-        on the milestone.
+        {instagramOffer
+          ? `Turn your Instagram into a website: ${formatOfferUsd(INSTAGRAM_LEAD_LIST_PRICE)} marked down to ${formatOfferUsd(INSTAGRAM_LEAD_PRICE)} through 1/11, half to start and half at handover, ready in one week. The price includes the domain, the first year of hosting, and an admin dashboard. Sign the agreement and pay the retainer to reserve the week.`
+          : "Review your one-time estimate and after-launch plan. You'll own Vercel and Supabase on handoff unless you chose a care plan. Sign the agreement and pay the project retainer to reserve your start date. The retainer is part of the total. It holds the calendar and compensates the studio for other work set aside. Once the project has started, none of it is refunded. Up to 25% may be refunded depending on the milestone."}
       </p>
 
       {data.clientProjectId ? (
@@ -185,13 +206,17 @@ export function ProjectInquiryReviewPage() {
         >
           Sign agreement &amp; pay retainer
         </button>
-        <button
-          type="button"
-          onClick={() => openSchedule(data.service, { attachQuote: true })}
-          className={jumboButtonOutlineClassName()}
-        >
-          Schedule a call with quote
-        </button>
+        {(serviceTypes as readonly string[]).includes(data.service) ? (
+          <button
+            type="button"
+            onClick={() =>
+              openSchedule(data.service as ServiceType, { attachQuote: true })
+            }
+            className={jumboButtonOutlineClassName()}
+          >
+            Schedule a call with quote
+          </button>
+        ) : null}
         <Link to="/" className={jumboButtonOutlineClassName()}>
           Back home
         </Link>

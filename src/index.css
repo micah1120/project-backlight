@@ -354,6 +354,74 @@
   }
 }
 
+.cms-fill {
+  opacity: 0;
+}
+
+.cms-stroke {
+  fill: none;
+  stroke: #1a1a1a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.cms-reveal[data-play='true'] .cms-stroke {
+  animation: cms-draw 1s ease forwards;
+}
+
+.cms-reveal[data-play='true'] .cms-stroke-frame {
+  animation-duration: 0.85s;
+}
+
+.cms-reveal[data-play='true'] .cms-stroke-window {
+  animation-duration: 1.05s;
+  animation-delay: 0.72s;
+}
+
+.cms-reveal[data-play='true'] .cms-stroke-content {
+  animation-duration: 0.62s;
+}
+
+.cms-reveal[data-play='true'] .cms-fill {
+  animation: cms-fade 0.85s ease var(--cms-fade-at, 3.7s) forwards;
+}
+
+.cms-reveal[data-play='true'] .cms-strokes {
+  animation: cms-stroke-out 0.45s ease var(--cms-fade-at, 3.7s) forwards;
+}
+
+@keyframes cms-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cms-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cms-stroke-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms-strokes {
+    display: none;
+  }
+
+  .cms-fill {
+    opacity: 1;
+    animation: none;
+  }
+}
+
 .phone-nudge {
   transform-origin: center;
   animation: phone-nudge 2s ease-in-out infinite;
@@ -527,6 +595,84 @@
 @media (prefers-reduced-motion: reduce) {
   .spy-fade {
     opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ornament-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.ornament-sway {
+  transform-origin: top center;
+  animation: ornament-sway 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornament-sway {
+    animation: none;
+  }
+}
+
+@keyframes ny-confetti {
+  0% {
+    transform: translateY(-16px) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(148px) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+.ny-confetti {
+  animation: ny-confetti var(--ny-duration, 4.4s) linear infinite;
+  animation-delay: var(--ny-delay, 0s);
+}
+
+@keyframes ny-burst {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  20% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  58% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  82% {
+    transform: scale(1.05);
+    opacity: 0;
+  }
+}
+
+.ny-burst {
+  transform-origin: center;
+  animation: ny-burst 3.6s ease-in-out infinite;
+  animation-delay: var(--ny-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-confetti,
+  .ny-burst {
+    animation: none;
+    opacity: 0.85;
     transform: none;
   }
 }

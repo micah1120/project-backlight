@@ -6,9 +6,18 @@ import {
 } from 'react'
 import { Link } from 'react-router-dom'
 
-import { HowItWorksModal } from '@/components/home/HowItWorksModal'
+import {
+  ChristmasBannerFlare,
+  HolidayPriceSash,
+  NewYearBannerFlare,
+} from '@/components/home/HolidayPriceSash'
 import { StudioStatementModal } from '@/components/home/StudioStatementModal'
 import { usePageIntroDone } from '@/components/layout/PageIntro'
+import {
+  formatOfferUsd,
+  INSTAGRAM_LEAD_LIST_PRICE,
+  INSTAGRAM_LEAD_PRICE,
+} from '@/data/instagramLeadOffer'
 import { slides } from '@/data/studio'
 import { cn } from '@/lib/utils'
 
@@ -36,13 +45,16 @@ function preloadSlideImages() {
   )
 }
 
-export function HeroSlider() {
+export function HeroSlider({
+  onInstagramLead,
+}: {
+  onInstagramLead?: () => void
+}) {
   const introDone = usePageIntroDone()
   const [pageReady, setPageReady] = useState(false)
   const [heroLive, setHeroLive] = useState(false)
   const [index, setIndex] = useState(0)
   const [statementOpen, setStatementOpen] = useState(false)
-  const [howOpen, setHowOpen] = useState(false)
   const carouselRef = useRef<HTMLDivElement>(null)
   const userTookOver = useRef(false)
   const blockedLinkClick = useRef(false)
@@ -56,7 +68,6 @@ export function HeroSlider() {
   const wheelLocked = useRef(false)
 
   const closeStatement = useCallback(() => setStatementOpen(false), [])
-  const closeHow = useCallback(() => setHowOpen(false), [])
 
   useEffect(() => {
     const markReady = () => {
@@ -263,6 +274,23 @@ export function HeroSlider() {
               }}
               aria-hidden={!active}
             >
+              {slide.promo ? (
+                slide.promo.theme === 'new-year' ? (
+                  <>
+                    <NewYearBannerFlare />
+                    <HolidayPriceSash
+                      tone="new-year"
+                      offer={slide.promo.offer}
+                      detail={slide.promo.detail}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <ChristmasBannerFlare />
+                    <HolidayPriceSash offer={slide.promo.offer} detail={slide.promo.detail} />
+                  </>
+                )
+              ) : null}
               {slide.tone === 'bright' ? (
                 <span
                   aria-hidden
@@ -278,9 +306,18 @@ export function HeroSlider() {
                     : 'bg-[linear-gradient(to_top,rgba(0,0,0,0.7)_0%,rgba(0,0,0,0.62)_36%,rgba(0,0,0,0.48)_50%,rgba(0,0,0,0.16)_66%,transparent_78%)]',
                 )}
               />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute bottom-0 left-0 z-[2] h-[78%] w-[min(100%,46rem)]"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 115% 100% at 0% 100%, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.4) 36%, rgba(0,0,0,0.14) 62%, transparent 78%)',
+                }}
+              />
               {active && heroLive ? (
                 <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-14 text-left text-white sm:px-10 sm:pb-16 md:px-14">
-                  <div key={`${slideIndex}-${heroLive}`} className="max-w-md sm:max-w-lg">
+                  <div key={`${slideIndex}-${heroLive}`} className="relative max-w-md sm:max-w-lg">
+                    <div className="relative">
                     {slide.highlight ? (
                       <h2
                         className="hero-slide-title font-heading text-[28px] leading-[1.12] text-balance sm:text-4xl md:text-[42px]"
@@ -307,18 +344,31 @@ export function HeroSlider() {
                       </>
                     )}
                     <p
-                      className="hero-slide-rise mt-3 text-sm leading-relaxed text-white/88 sm:mt-4"
+                      className="hero-slide-rise mt-3 hidden text-sm leading-relaxed text-white/88 md:mt-4 md:block"
                       style={{ animationDelay: `${HERO_SUBTEXT_DELAY_MS}ms` }}
                     >
                       {slide.description}
                     </p>
+                    {slide.cta.action === 'instagram-lead' ? (
+                      <p
+                        className="hero-slide-rise mt-3 flex items-baseline gap-3"
+                        style={{ animationDelay: `${HERO_SUBTEXT_DELAY_MS}ms` }}
+                      >
+                        <span className="text-base text-white/60 line-through">
+                          {formatOfferUsd(INSTAGRAM_LEAD_LIST_PRICE)}
+                        </span>
+                        <span className="font-display text-2xl font-bold">
+                          {formatOfferUsd(INSTAGRAM_LEAD_PRICE)}
+                        </span>
+                      </p>
+                    ) : null}
                     {slide.cta.action ? (
                       <button
                         type="button"
                         onClick={() => {
                           if (blockedLinkClick.current) return
                           if (slide.cta.action === 'statement') setStatementOpen(true)
-                          if (slide.cta.action === 'how-it-works') setHowOpen(true)
+                          if (slide.cta.action === 'instagram-lead') onInstagramLead?.()
                         }}
                         className="hero-slide-rise mt-5 inline-block cursor-pointer bg-transparent p-0 text-sm font-semibold tracking-[0.12em] text-white uppercase underline underline-offset-4 sm:text-base"
                         style={{ animationDelay: `${HERO_CTA_DELAY_MS}ms` }}
@@ -339,6 +389,7 @@ export function HeroSlider() {
                         {slide.cta.label}
                       </Link>
                     )}
+                    </div>
                   </div>
                 </div>
               ) : null}
@@ -373,7 +424,6 @@ export function HeroSlider() {
         </div>
       </div>
       <StudioStatementModal open={statementOpen} onClose={closeStatement} />
-      <HowItWorksModal open={howOpen} onClose={closeHow} />
     </section>
   )
 }

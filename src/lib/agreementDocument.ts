@@ -16,6 +16,7 @@ import {
   DEPOSIT_PERCENT,
   RETAINER_REFUND_CAP_PERCENT,
 } from '../data/projectPricing.js'
+import { INSTAGRAM_LEAD_LINE_ID } from '../data/instagramLeadOffer.js'
 import { shopsAgreementCommerceSection } from '../data/shopCommerce.js'
 import { serviceTypes, type ServiceType } from '../data/serviceKinds.js'
 function formatSignedAt(iso: string) {
@@ -41,6 +42,8 @@ export type CommercialAgreementInput = {
   carePlanId: CarePlanId
   deposit: number
   balanceDue: number
+  /** Instagram lead page: what the client asked the page to include. */
+  webpageIncludes?: string[]
 }
 
 export type AgreementSignatureMeta = {
@@ -72,24 +75,51 @@ export function buildCommercialAgreementSections(
   input: CommercialAgreementInput,
 ): AgreementSection[] {
   const carePlan = getCarePlan(input.carePlanId)
-  const scopeNotes = scopeNotesForLineItems(input.quoteLineItems)
+  const instagramLead = input.quoteLineItems.some(
+    (line) => line.id === INSTAGRAM_LEAD_LINE_ID,
+  )
+  const scopeNotes = instagramLead
+    ? []
+    : scopeNotesForLineItems(input.quoteLineItems)
   const includedScope =
-    input.serviceType && serviceTypes.includes(input.serviceType as ServiceType)
+    !instagramLead &&
+    input.serviceType &&
+    serviceTypes.includes(input.serviceType as ServiceType)
       ? scopeNotesForIncludedFeatures(input.serviceType as ServiceType)
       : []
 
   const sections: AgreementSection[] = [
     {
       paragraphs: [
-        `This agreement is between ${siteConfig.name} (the studio) and the client named in this form. It covers design and development for a ${input.serviceType || 'selected'} website or application project.`,
+        instagramLead
+          ? `This agreement is between ${siteConfig.name} (the studio) and the client named in this form. It covers one website built from the client's existing Instagram account.`
+          : `This agreement is between ${siteConfig.name} (the studio) and the client named in this form. It covers design and development for a ${input.serviceType || 'selected'} website or application project.`,
       ],
     },
-    {
-      heading: 'Project scope',
-      paragraphs: [
-        `Base delivery is a 5-view React responsive web application (marketing pages, contact, and core flows), hosted on Vercel with Supabase or a headless CMS when appropriate. Typical timeline for this quote: ${input.estimatedTimeline} with good consistent client communication.`,
-      ],
-    },
+    instagramLead
+      ? {
+          heading: 'Project scope',
+          paragraphs: [
+            `The studio will turn the public name, photos, and posts on the client's Instagram account into a website. Delivery is ${input.estimatedTimeline} from the date the retainer is received and the client has shared the account.`,
+          ],
+          bullets: [
+            'A page that uses the account name, photos, and a short introduction',
+            'A form that collects a lead: name, email, and what they want',
+            ...(input.webpageIncludes?.length
+              ? [`The website consists of ${input.webpageIncludes.join(', ')}.`]
+              : []),
+            'An admin dashboard so the client can change the copy and photos',
+            'A domain, registered for the client, included in this price',
+            'The first year of hosting, paid by the studio as part of this price',
+            'The Instagram account stays the client\'s. The studio does not post, advertise, or manage the account.',
+          ],
+        }
+      : {
+          heading: 'Project scope',
+          paragraphs: [
+            `Base delivery is a 5-view React responsive web application (marketing pages, contact, and core flows), hosted on Vercel with Supabase or a headless CMS when appropriate. Typical timeline for this quote: ${input.estimatedTimeline} with good consistent client communication.`,
+          ],
+        },
   ]
 
   if (input.quoteLineItems.length > 0) {
@@ -149,17 +179,28 @@ export function buildCommercialAgreementSections(
     },
     {
       heading: 'Technology',
-      paragraphs: [
-        'Projects are built on a modern stack: React, Supabase, and Vercel. When appropriate, a headless CMS is used so you can manage content after launch. If a headless CMS is not the right fit, a simplified custom client portal will be built so you can log in and update content easily.',
-        'For e-commerce, the studio uses a custom React storefront with Stripe and a client admin dashboard for smaller catalogs, or Shopify when inventory and store operations exceed the standard shop scope.',
-        ...(input.serviceType === 'Shops'
-          ? [shopsAgreementCommerceSection()]
-          : []),
-      ],
+      paragraphs: instagramLead
+        ? [
+            'The page is built on React, Supabase, and Vercel, with an admin login so the client can update the copy and photos after launch.',
+          ]
+        : [
+            'Projects are built on a modern stack: React, Supabase, and Vercel. When appropriate, a headless CMS is used so you can manage content after launch. If a headless CMS is not the right fit, a simplified custom client portal will be built so you can log in and update content easily.',
+            'For e-commerce, the studio uses a custom React storefront with Stripe and a client admin dashboard for smaller catalogs, or Shopify when inventory and store operations exceed the standard shop scope.',
+            ...(input.serviceType === 'Shops'
+              ? [shopsAgreementCommerceSection()]
+              : []),
+          ],
     },
     {
       heading: 'Hosting, accounts & care plan',
-      paragraphs: [carePlanAgreementText(carePlan)],
+      paragraphs: instagramLead
+        ? [
+            'The first year of hosting is included in this quote and paid by the studio. After that year, hosting, the database, domain renewal, and any third-party services and APIs are paid by the client on accounts in the client\'s name.',
+            carePlan.monthlyPrice > 0
+              ? `The client selected ${carePlan.name} at $${carePlan.monthlyPrice}/mo for studio support after launch. That monthly fee is separate from this quote and from provider bills.`
+              : 'No monthly care plan is selected. A care plan is optional studio support after launch. It does not cover hosting, the database, the domain, or third-party services and APIs.',
+          ]
+        : [carePlanAgreementText(carePlan)],
     },
     {
       heading: 'Domains & integrations',
@@ -204,7 +245,7 @@ export function buildCommunityAgreementSections(): AgreementSection[] {
     {
       heading: 'Your responsibilities',
       paragraphs: [
-        "Ongoing third-party costs remain the organization's responsibility. These may include yearly domain renewal, monthly database service fees, and monthly hosting fees.",
+        "Ongoing third-party costs remain the organization's responsibility. These may include yearly domain renewal, monthly database service fees, monthly hosting fees, and any third-party services and APIs.",
         'You agree to keep those accounts in good standing and provide timely access when the studio needs it for maintenance or handover.',
       ],
     },
