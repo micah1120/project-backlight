@@ -8,7 +8,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { HolidayPriceSash } from '@/components/home/HolidayPriceSash'
@@ -21,8 +21,7 @@ import {
 import { usePageIntroDone } from '@/components/layout/PageIntro'
 import { cn } from '@/lib/utils'
 
-const STORAGE_KEY = 'pb-instagram-lead-offer'
-const SHOW_AFTER_READY_MS = 5000
+const SHOW_AFTER_READY_MS = 1200
 
 export const offerMessage = `I'd like to turn my Instagram into a website — ${formatOfferUsd(INSTAGRAM_LEAD_PRICE)} (50% off ${formatOfferUsd(INSTAGRAM_LEAD_LIST_PRICE)}), half to start and half at handover.`
 
@@ -38,30 +37,29 @@ const included = [
   { icon: LayoutDashboard, label: 'Admin dashboard to manage content' },
 ]
 
-function wasDismissed() {
-  try {
-    return sessionStorage.getItem(STORAGE_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function rememberDismissed() {
-  try {
-    sessionStorage.setItem(STORAGE_KEY, '1')
-  } catch {
-    /* private mode */
-  }
-}
-
-export function InstagramLeadOffer({ onStart }: { onStart: () => void }) {
+export function InstagramLeadOffer({
+  onStart,
+  openRequest = 0,
+  suspended = false,
+}: {
+  onStart: () => void
+  /** Bumps when the Instagram slide is on screen. */
+  openRequest?: number
+  suspended?: boolean
+}) {
   const introDone = usePageIntroDone()
   const titleId = useId()
+  const dismissed = useRef(false)
   const [pageLoaded, setPageLoaded] = useState(
     () => document.readyState === 'complete',
   )
   const [open, setOpen] = useState(false)
   const [entered, setEntered] = useState(false)
+
+  function reveal() {
+    if (dismissed.current || suspended) return
+    setOpen(true)
+  }
 
   useEffect(() => {
     if (pageLoaded) return
@@ -71,10 +69,18 @@ export function InstagramLeadOffer({ onStart }: { onStart: () => void }) {
   }, [pageLoaded])
 
   useEffect(() => {
-    if (!introDone || !pageLoaded || wasDismissed()) return
-    const timer = window.setTimeout(() => setOpen(true), SHOW_AFTER_READY_MS)
+    if (!introDone || !pageLoaded) return
+    const timer = window.setTimeout(() => reveal(), SHOW_AFTER_READY_MS)
     return () => window.clearTimeout(timer)
   }, [introDone, pageLoaded])
+
+  useEffect(() => {
+    if (openRequest > 0) reveal()
+  }, [openRequest])
+
+  useEffect(() => {
+    if (suspended) setOpen(false)
+  }, [suspended])
 
   useEffect(() => {
     if (!open) {
@@ -100,7 +106,7 @@ export function InstagramLeadOffer({ onStart }: { onStart: () => void }) {
   }, [open])
 
   function dismiss() {
-    rememberDismissed()
+    dismissed.current = true
     setOpen(false)
   }
 

@@ -166,8 +166,14 @@ const emptyFields: Fields = {
   email: '',
 }
 
+function cleanHandle(value: string) {
+  const fromUrl = value.match(/instagram\.com\/([A-Za-z0-9._]+)/i)
+  const handle = (fromUrl?.[1] ?? value).replace(/@/g, '').split(/[/?#\s]/)[0] ?? ''
+  return handle
+}
+
 function displayHandle(value: string) {
-  const trimmed = value.trim().replace(/^@+/, '')
+  const trimmed = cleanHandle(value)
   return trimmed ? `@${trimmed}` : ''
 }
 
@@ -395,10 +401,10 @@ export function InstagramLeadInquiry({
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
-                    value={fields.handle.replace(/^@+/, '')}
+                    value={cleanHandle(fields.handle)}
                     onChange={(event) =>
                       patch({
-                        handle: event.target.value.replace(/@/g, '').replace(/\s/g, ''),
+                        handle: cleanHandle(event.target.value),
                       })
                     }
                   />

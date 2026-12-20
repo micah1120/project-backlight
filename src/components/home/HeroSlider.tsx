@@ -47,8 +47,10 @@ function preloadSlideImages() {
 
 export function HeroSlider({
   onInstagramLead,
+  onInstagramSlide,
 }: {
   onInstagramLead?: () => void
+  onInstagramSlide?: () => void
 }) {
   const introDone = usePageIntroDone()
   const [pageReady, setPageReady] = useState(false)
@@ -83,6 +85,14 @@ export function HeroSlider({
     setIndex(0)
     setHeroLive(true)
   }, [introDone, pageReady])
+
+  const onInstagramSlideRef = useRef(onInstagramSlide)
+  onInstagramSlideRef.current = onInstagramSlide
+
+  useEffect(() => {
+    if (!heroLive) return
+    if (slides[index]?.cta.action === 'instagram-lead') onInstagramSlideRef.current?.()
+  }, [heroLive, index])
 
   const step = useCallback((direction: 1 | -1, fromUser: boolean) => {
     if (fromUser) {
