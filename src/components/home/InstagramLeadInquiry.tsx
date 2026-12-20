@@ -76,8 +76,8 @@ function HeroSample({
   const photo = preview?.images?.[0] || preview?.avatar || ''
   const title = businessName.trim() || preview?.name || 'Your website'
   const line =
-    goal.trim() ||
     preview?.biography?.trim() ||
+    goal.trim() ||
     'A short line from the account, and a way to get in touch.'
 
   return (
