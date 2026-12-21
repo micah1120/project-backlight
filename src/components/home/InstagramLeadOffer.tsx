@@ -128,7 +128,7 @@ export function InstagramLeadOffer({
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          'relative flex max-h-[calc(100svh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.18)] transition-all duration-300 ease-[cubic-bezier(0.22,1.2,0.36,1)] motion-reduce:transition-none',
+          'relative flex max-h-[calc(100svh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.18)] transition-all duration-300 ease-[cubic-bezier(0.22,1.2,0.36,1)] motion-reduce:transition-none lg:max-w-5xl lg:flex-row',
           entered ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-4 scale-95 opacity-0',
         )}
       >
@@ -141,11 +141,20 @@ export function InstagramLeadOffer({
         >
           <X className="size-4" strokeWidth={1.5} />
         </button>
-        <img
-          src="/promo/instagram-to-leads.jpg"
-          alt="An Instagram profile for a flower shop beside a laptop showing the matching website"
-          className="aspect-[2/1] w-full shrink-0 object-cover object-center"
-        />
+        <div className="relative aspect-[2/1] w-full shrink-0 overflow-hidden lg:aspect-auto lg:w-1/2 lg:self-stretch">
+          <picture className="contents">
+            <source
+              media="(min-width: 1024px)"
+              srcSet="/promo/instagram-to-leads-tall.jpg"
+            />
+            <img
+              src="/promo/instagram-to-leads.jpg"
+              alt="An Instagram profile for a flower shop beside a laptop showing the matching website"
+              className="size-full object-cover object-center lg:absolute lg:inset-0"
+            />
+          </picture>
+        </div>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <ModalScrollBody
           active={open && entered}
           scrollKey={open}
@@ -212,6 +221,7 @@ export function InstagramLeadOffer({
           >
             Start this website
           </button>
+        </div>
         </div>
       </div>
     </div>,
