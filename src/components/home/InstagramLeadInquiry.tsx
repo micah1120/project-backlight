@@ -391,24 +391,15 @@ export function InstagramLeadInquiry({
                 <span className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
                   Instagram handle
                 </span>
-                <div className={cn(inputClass, 'mt-2 flex items-center')}>
-                  <span className="text-black" aria-hidden>
-                    @
-                  </span>
-                  <input
-                    className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#999]"
-                    placeholder="youraccount"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    value={cleanHandle(fields.handle)}
-                    onChange={(event) =>
-                      patch({
-                        handle: cleanHandle(event.target.value),
-                      })
-                    }
-                  />
-                </div>
+                <input
+                  className={cn(inputClass, 'mt-2')}
+                  placeholder="@YourAccount"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  value={fields.handle}
+                  onChange={(event) => patch({ handle: event.target.value })}
+                />
               </label>
               <label className="block">
                 <span className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
