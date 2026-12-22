@@ -21,7 +21,7 @@ import {
 import { usePageIntroDone } from '@/components/layout/PageIntro'
 import { cn } from '@/lib/utils'
 
-const SHOW_AFTER_READY_MS = 1200
+const SHOW_AFTER_INTRO_MS = 5000
 
 export const offerMessage = `I'd like to turn my Instagram into a website — ${formatOfferUsd(INSTAGRAM_LEAD_PRICE)} (50% off ${formatOfferUsd(INSTAGRAM_LEAD_LIST_PRICE)}), half to start and half at handover.`
 
@@ -50,6 +50,7 @@ export function InstagramLeadOffer({
   const introDone = usePageIntroDone()
   const titleId = useId()
   const dismissed = useRef(false)
+  const introFinishedAt = useRef(0)
   const [pageLoaded, setPageLoaded] = useState(
     () => document.readyState === 'complete',
   )
@@ -58,6 +59,7 @@ export function InstagramLeadOffer({
 
   function reveal() {
     if (dismissed.current || suspended) return
+    if (!introDone || Date.now() - introFinishedAt.current < SHOW_AFTER_INTRO_MS) return
     setOpen(true)
   }
 
@@ -69,8 +71,15 @@ export function InstagramLeadOffer({
   }, [pageLoaded])
 
   useEffect(() => {
+    if (!introDone) return
+    if (!introFinishedAt.current) introFinishedAt.current = Date.now()
+  }, [introDone])
+
+  useEffect(() => {
     if (!introDone || !pageLoaded) return
-    const timer = window.setTimeout(() => reveal(), SHOW_AFTER_READY_MS)
+    const elapsed = Date.now() - introFinishedAt.current
+    const wait = Math.max(0, SHOW_AFTER_INTRO_MS - elapsed)
+    const timer = window.setTimeout(() => reveal(), wait)
     return () => window.clearTimeout(timer)
   }, [introDone, pageLoaded])
 
