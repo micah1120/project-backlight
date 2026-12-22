@@ -2,7 +2,7 @@
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 import {
   INSTAGRAM_HANDLE,
@@ -45,24 +45,31 @@ function instagramPreviewDev(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [instagramPreviewDev(), react(), tailwindcss()],
-  server: {
-    proxy: {
-      '/api': {
-        target: process.env.VITE_API_PROXY ?? 'https://projectbacklight.com',
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  for (const [key, value] of Object.entries(env)) {
+    if (process.env[key] == null) process.env[key] = value
+  }
+
+  return {
+    plugins: [instagramPreviewDev(), react(), tailwindcss()],
+    server: {
+      proxy: {
+        '/api': {
+          target: process.env.VITE_API_PROXY ?? 'https://projectbacklight.com',
+          changeOrigin: true,
+        },
       },
     },
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
+    resolve: {
+      alias: {
+        '@': path.resolve(import.meta.dirname, './src'),
+      },
     },
-  },
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
-    globals: true,
-  },
+    test: {
+      environment: 'jsdom',
+      setupFiles: './src/test/setup.ts',
+      globals: true,
+    },
+  }
 })

@@ -309,7 +309,7 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
       depositDue: Math.round(quoteTotal * DEPOSIT_PERCENT * 100) / 100,
       signedAgreement,
     })
-    await submitSignedAgreement({
+    const delivered = await submitSignedAgreement({
       variant: 'commercial',
       clientProjectId: projectId,
       receiptId,
@@ -331,6 +331,11 @@ export function ClientAgreementProvider({ children }: { children: ReactNode }) {
       signedFullName: record.signedFullName,
       signatureDataUrl: record.signatureDataUrl,
     })
+    if (!delivered.stored) {
+      setSubmitting(false)
+      setErrors(['Could not save the signed agreement. Try again in a moment.'])
+      return
+    }
 
     const deposit = Math.round(quoteTotal * DEPOSIT_PERCENT * 100) / 100
     const balanceDue = Math.round(quoteTotal * BALANCE_PERCENT * 100) / 100

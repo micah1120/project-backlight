@@ -106,7 +106,98 @@ export type InstagramPreviewResult =
       error: string
     }
 
+type GraphMedia = {
+  media_type?: string
+  media_url?: string
+  thumbnail_url?: string
+}
+
+type GraphDiscovery = {
+  business_discovery?: {
+    username?: string
+    name?: string
+    biography?: string
+    profile_picture_url?: string
+    media?: { data?: GraphMedia[] }
+  }
+  error?: { message?: string; code?: number }
+}
+
+function graphConfig() {
+  const token = process.env.INSTAGRAM_GRAPH_TOKEN?.trim() ?? ''
+  const userId = process.env.INSTAGRAM_GRAPH_USER_ID?.trim() ?? ''
+  const version = process.env.INSTAGRAM_GRAPH_VERSION?.trim() || 'v25.0'
+  if (!token || !userId) return null
+  return { token, userId, version }
+}
+
+function graphImages(media: GraphMedia[] | undefined) {
+  const urls: string[] = []
+  for (const item of media ?? []) {
+    const url =
+      item.media_type === 'VIDEO'
+        ? item.thumbnail_url || ''
+        : item.media_url || item.thumbnail_url || ''
+    if (!url.startsWith('https://')) continue
+    urls.push(url)
+    if (urls.length >= 4) break
+  }
+  return urls
+}
+
+async function readInstagramGraphPreview(
+  handle: string,
+): Promise<InstagramPreviewResult | null> {
+  const config = graphConfig()
+  if (!config) return null
+
+  const fields = `business_discovery.username(${handle}){username,name,biography,profile_picture_url,media.limit(6){media_type,media_url}}`
+  const url = new URL(
+    `https://graph.facebook.com/${config.version}/${config.userId}`,
+  )
+  url.searchParams.set('fields', fields)
+  url.searchParams.set('access_token', config.token)
+
+  let payload: GraphDiscovery
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(12000) })
+    payload = (await response.json()) as GraphDiscovery
+  } catch {
+    return null
+  }
+
+  const profile = payload.business_discovery
+  if (!profile?.username) {
+    const message = payload.error?.message ?? ''
+    if (/invalid user|does not exist|cannot be found/i.test(message)) {
+      return {
+        ok: false,
+        handle,
+        error: 'No public account with that handle.',
+      }
+    }
+    return null
+  }
+
+  const avatar = profile.profile_picture_url?.startsWith('https://')
+    ? profile.profile_picture_url
+    : null
+  const images = graphImages(profile.media?.data)
+  return {
+    ok: true,
+    handle,
+    name: profile.name?.trim() || profile.username || handle,
+    biography: profile.biography?.trim() || '',
+    avatar,
+    images: images.length ? images : avatar ? [avatar] : [],
+    private: false,
+  }
+}
+
 export async function readInstagramPreview(handle: string): Promise<InstagramPreviewResult> {
+  const graph = await readInstagramGraphPreview(handle)
+  if (graph) return graph
+
   let sawMissing = false
   for (const agent of PREVIEW_AGENTS) {
     let html = ''

@@ -1,5 +1,5 @@
-import { DEPOSIT_PERCENT } from '@/data/projectPricing'
-import type { QuoteLineItem } from '@/data/projectPricing'
+import { DEPOSIT_PERCENT } from './projectPricing.js'
+import type { QuoteLineItem } from './projectPricing.js'
 
 export const INSTAGRAM_LEAD_SERVICE = 'Turn your Instagram into a website' as const
 

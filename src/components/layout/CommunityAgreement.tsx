@@ -175,11 +175,16 @@ export function CommunityAgreementProvider({ children }: { children: ReactNode }
 
     const receiptId = createReceiptId('community-agreement')
 
-    await submitSignedAgreement({
+    const delivered = await submitSignedAgreement({
       variant: 'community',
       receiptId,
       ...record,
     })
+    if (!delivered.stored) {
+      setSubmitting(false)
+      setErrors(['Could not save the signed agreement. Try again in a moment.'])
+      return
+    }
 
     setSubmitting(false)
     setOpen(false)

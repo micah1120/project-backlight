@@ -413,13 +413,13 @@ export function InstagramLeadInquiry({
         description:
           delivered.status === 503
             ? 'Backend is not configured on this environment. Use the live site or vercel dev.'
-            : 'Your inquiry is saved in this browser. You can still sign the agreement from the next screen.',
+            : 'The studio could not save this request. Try again in a moment.',
       })
-    } else {
-      toast.success('Inquiry received', {
-        description: `Project ${delivered.projectId ?? clientProjectId} is ready to sign.`,
-      })
+      return
     }
+    toast.success('Inquiry received', {
+      description: `Project ${delivered.projectId ?? clientProjectId} is ready to sign.`,
+    })
     close()
     navigate('/project-start/review')
   }

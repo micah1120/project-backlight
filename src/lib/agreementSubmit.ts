@@ -39,7 +39,7 @@ export type AgreementDeliveryPayload =
 
 export async function submitSignedAgreement(
   payload: AgreementDeliveryPayload,
-): Promise<{ ok: true; stored: boolean }> {
+): Promise<{ ok: boolean; stored: boolean }> {
   try {
     const response = await fetch('/api/submit-agreement', {
       method: 'POST',
@@ -50,7 +50,7 @@ export async function submitSignedAgreement(
       if (import.meta.env.DEV) {
         console.info('[agreement] backend not configured', payload)
       }
-      return { ok: true, stored: false }
+      return { ok: false, stored: false }
     }
     if (!response.ok) {
       throw new Error('Could not save agreement')
@@ -60,6 +60,6 @@ export async function submitSignedAgreement(
     if (import.meta.env.DEV) {
       console.warn('[agreement] submit failed', error, payload)
     }
-    return { ok: true, stored: false }
+    return { ok: false, stored: false }
   }
 }

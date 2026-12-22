@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useStartProject } from '@/components/layout/StartProject'
-import { serviceKinds } from '@/data/serviceKinds'
+import { serviceKinds, type ServiceType } from '@/data/serviceKinds'
 import { jumboButtonOutlineClassName } from '@/lib/jumboButton'
+import { cn } from '@/lib/utils'
 
 const overviewLine = 'Built for you, run by you'
 const wordStepMs = 180
@@ -32,7 +33,22 @@ function Mark() {
 export function ServiceOverview() {
   const { openProject } = useStartProject()
   const lineRef = useRef<HTMLHeadingElement>(null)
+  const kindsRef = useRef<HTMLUListElement>(null)
+  const [activeKind, setActiveKind] = useState<ServiceType | null>(null)
   const words = revealWords(overviewLine)
+
+  useEffect(() => {
+    if (!activeKind) return
+
+    const hideIfOutside = (event: PointerEvent) => {
+      if (!kindsRef.current?.contains(event.target as Node)) {
+        setActiveKind(null)
+      }
+    }
+
+    document.addEventListener('pointerdown', hideIfOutside)
+    return () => document.removeEventListener('pointerdown', hideIfOutside)
+  }, [activeKind])
 
   useEffect(() => {
     const line = lineRef.current
@@ -95,23 +111,31 @@ export function ServiceOverview() {
           Type of website built
         </p>
         <ul
+          ref={kindsRef}
           className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
           aria-label="Type of website built"
         >
           {serviceKinds.map((kind) => {
             const Icon = kind.icon
+            const tooltipId = `website-kind-${kind.title.replaceAll(/[^a-zA-Z0-9]+/g, '-').toLowerCase()}`
+            const shown = activeKind === kind.title
             return (
               <li key={kind.title}>
                 <button
                   type="button"
-                  aria-label={`${kind.title} — start your quote`}
-                  onClick={() => openProject({ service: kind.title })}
+                  aria-label={kind.title}
+                  aria-describedby={shown ? tooltipId : undefined}
+                  onClick={() => setActiveKind(kind.title)}
                   className="group relative flex size-10 items-center justify-center rounded-full border border-[#e5e5e5] bg-white text-[#222] transition-colors hover:border-black hover:bg-[#fafafa] sm:size-11"
                 >
                   <Icon className="size-[1.15rem] sm:size-5" strokeWidth={1.5} aria-hidden />
                   <span
+                    id={tooltipId}
                     role="tooltip"
-                    className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-20 -translate-x-1/2 rounded-md bg-[#111] px-2.5 py-1 text-[11px] font-medium tracking-wide whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                    className={cn(
+                      'pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-20 -translate-x-1/2 rounded-md bg-[#111] px-2.5 py-1 text-[11px] font-medium tracking-wide whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100',
+                      shown && 'opacity-100',
+                    )}
                   >
                     {kind.title}
                   </span>
