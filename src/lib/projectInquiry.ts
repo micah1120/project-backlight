@@ -27,6 +27,8 @@ export type ProjectInquirySubmission = {
   instagramHandle?: string
   /** What the Instagram lead page should include, in the client's words. */
   webpageIncludes?: string[]
+  /** Line from the profile, used when the public account could not be read. */
+  profileLine?: string
   hasDomain: 'Yes' | 'No' | 'Not sure'
   hasLogo: 'Yes' | 'No' | 'Not sure'
   yearsInBusiness:

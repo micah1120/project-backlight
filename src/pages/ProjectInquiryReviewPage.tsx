@@ -23,6 +23,7 @@ const labels: Record<string, string> = {
   service: 'Service type',
   instagramHandle: 'Instagram',
   webpageIncludes: 'Website consists of',
+  profileLine: 'Profile line',
   name: 'Name',
   phone: 'Phone',
   email: 'Email',
@@ -100,7 +101,12 @@ export function ProjectInquiryReviewPage() {
       return [key, value] as const
     })
     .filter(([key, value]) => {
-      if (!value && (key === 'instagramHandle' || key === 'webpageIncludes')) {
+      if (
+        !value &&
+        (key === 'instagramHandle' ||
+          key === 'webpageIncludes' ||
+          key === 'profileLine')
+      ) {
         return false
       }
       if (key === 'comments' && data.webpageIncludes?.length) return false

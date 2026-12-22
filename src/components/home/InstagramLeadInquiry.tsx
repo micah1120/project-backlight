@@ -34,6 +34,11 @@ const pageParts = [
   { id: 'quotes', label: 'Quotes' },
   { id: 'payments', label: 'Payments' },
   { id: 'contacts', label: 'Contacts' },
+  { id: 'news', label: 'News' },
+  { id: 'events', label: 'Events' },
+  { id: 'shop', label: 'Shop' },
+  { id: 'booking', label: 'Booking' },
+  { id: 'appointment', label: 'Appointment' },
 ] as const
 
 type PagePartId = (typeof pageParts)[number]['id']
@@ -62,23 +67,76 @@ type InstagramPreview = {
   error?: string
 }
 
+function websiteTitle(value: string) {
+  const trimmed = value.trim()
+  if (!trimmed) return 'Your website'
+  if (trimmed !== trimmed.toLowerCase() && trimmed !== trimmed.toUpperCase()) {
+    return trimmed
+  }
+  return trimmed
+    .toLowerCase()
+    .replace(/(^|[\s._-]+)([a-z])/g, (_, gap: string, letter: string) => {
+      const space = gap.replace(/[._-]+/g, ' ')
+      return `${space}${letter.toUpperCase()}`
+    })
+}
+
+function websiteLines(raw: string) {
+  const cleaned = raw
+    .replace(/\p{Extended_Pictographic}/gu, ' ')
+    .replace(/[•·|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!cleaned) return []
+  const sentences = cleaned
+    .split(/(?<=[.!?])\s+/)
+    .map((part) => part.replace(/[.]+$/, '').trim())
+    .filter(Boolean)
+  return (sentences.length > 1 ? sentences : [cleaned]).slice(0, 3)
+}
+
+function heroAction(parts: readonly PagePartId[]) {
+  if (parts.includes('quotes')) return 'Request a quote'
+  if (
+    parts.includes('booking') ||
+    parts.includes('appointment') ||
+    parts.includes('payments')
+  ) {
+    return 'Book now'
+  }
+  if (parts.includes('leads') || parts.includes('contacts')) return 'Send message'
+  return 'Send message'
+}
+
 function HeroSample({
   businessName,
+  handle,
   goal,
+  parts,
   preview,
   status,
+  fallbackPhoto,
+  fallbackLine,
 }: {
   businessName: string
+  handle: string
   goal: string
+  parts: readonly PagePartId[]
   preview: InstagramPreview | null
   status: 'idle' | 'loading' | 'ready' | 'error'
+  fallbackPhoto?: string
+  fallbackLine?: string
 }) {
-  const photo = preview?.images?.[0] || preview?.avatar || ''
-  const title = businessName.trim() || preview?.name || 'Your website'
-  const line =
+  const photo = preview?.images?.[0] || preview?.avatar || fallbackPhoto || ''
+  const title = websiteTitle(businessName.trim() || preview?.name || 'Your website')
+  const lines = websiteLines(
     preview?.biography?.trim() ||
-    goal.trim() ||
-    'A short line from the account, and a way to get in touch.'
+      fallbackLine?.trim() ||
+      goal.trim() ||
+      'Tell us what you need, and we will get back to you.',
+  )
+  const usedFallback = Boolean(fallbackPhoto || fallbackLine?.trim())
+  const action = heroAction(parts)
 
   return (
     <div className="mt-6">
@@ -97,33 +155,48 @@ function HeroSample({
             <span className="font-heading max-w-[48%] truncate text-sm leading-none text-black">
               {title}
             </span>
-            <span className="flex gap-3 text-[10px] text-[#3a3a3a] sm:gap-4 sm:text-[11px]">
+            <span className="flex items-center gap-3 text-[10px] text-[#3a3a3a] sm:gap-4 sm:text-[11px]">
+              <span>Home</span>
               <span>About</span>
-              <span>Gallery</span>
               <span>Contact</span>
+              <span className="rounded-[3px] bg-black px-2 py-1 text-[9px] leading-none text-white sm:text-[10px]">
+                Follow
+              </span>
             </span>
           </div>
           <div className="grid min-h-64 grid-cols-[1.05fr_0.95fr] sm:min-h-72">
-            <div className="flex flex-col justify-center px-4 py-5 sm:px-6">
-              <p className="font-heading text-[22px] leading-[1.05] text-balance text-black sm:text-[28px]">
+            <div className="relative z-10 flex flex-col justify-center bg-white px-5 py-6 sm:px-7">
+              {handle ? (
+                <p className="text-[10px] tracking-[0.18em] text-[#8a8178] uppercase">
+                  @{handle}
+                </p>
+              ) : null}
+              <p className="font-heading mt-2 text-[26px] leading-[1.05] text-balance text-black sm:text-[32px]">
                 {title}
               </p>
-              <p className="mt-2 line-clamp-3 text-[11px] leading-snug text-[#3f3f3f] sm:text-xs">
-                {line}
-              </p>
-              <div className="mt-4 max-w-[200px] space-y-1.5">
-                <div className="rounded-[3px] border border-[#d5d5d5] px-2 py-1.5 text-[10px] text-[#9a9a9a]">
-                  Name
-                </div>
-                <div className="rounded-[3px] border border-[#d5d5d5] px-2 py-1.5 text-[10px] text-[#9a9a9a]">
-                  Email
-                </div>
+              <div className="mt-3 max-w-[16rem] space-y-1">
+                {lines.map((line) => (
+                  <p
+                    key={line}
+                    className="text-[12px] leading-snug text-[#3f3f3f] sm:text-[13px]"
+                  >
+                    {line}
+                  </p>
+                ))}
               </div>
-              <span className="mt-3 inline-flex w-fit rounded-[3px] bg-black px-2.5 py-1.5 text-[10px] text-white">
-                Send Message
+              <span className="mt-5 inline-flex w-fit rounded-[3px] bg-black px-3 py-1.5 text-[11px] text-white">
+                {action}
               </span>
             </div>
-            <div className="relative min-h-64 bg-[#eceae6] sm:min-h-72">
+            <div
+              className="relative -ml-10 min-h-64 bg-[#eceae6] sm:-ml-14 sm:min-h-72"
+              style={{
+                maskImage:
+                  'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+              }}
+            >
               {photo ? (
                 <img
                   src={photo}
@@ -138,8 +211,10 @@ function HeroSample({
       )}
       <p className="mt-2 text-xs leading-5 text-[#888]">
         {status === 'error' || (preview && !preview.ok)
-          ? preview?.error ||
-            'I couldn’t open that account from here. The sample uses the name you entered.'
+          ? usedFallback
+            ? 'A first look at the website, using the photo and line you added.'
+            : preview?.error ||
+              'I couldn’t open that account from here. The sample uses the name you entered.'
           : preview?.private
             ? 'That account is private, so this sample uses the name only.'
             : 'A first look at the website, using the public photos and what you want on it.'}
@@ -152,6 +227,8 @@ type Fields = {
   handle: string
   businessName: string
   parts: PagePartId[]
+  profileLine: string
+  profilePhoto: string
   name: string
   phone: string
   email: string
@@ -161,6 +238,8 @@ const emptyFields: Fields = {
   handle: '',
   businessName: '',
   parts: [],
+  profileLine: '',
+  profilePhoto: '',
   name: '',
   phone: '',
   email: '',
@@ -220,6 +299,7 @@ export function InstagramLeadInquiry({
   }, [open])
 
   function close() {
+    if (fields.profilePhoto) URL.revokeObjectURL(fields.profilePhoto)
     setStep(0)
     setFields(emptyFields)
     setErrors([])
@@ -227,6 +307,9 @@ export function InstagramLeadInquiry({
     setPreviewStatus('idle')
     onClose()
   }
+
+  const scanMissed =
+    previewStatus === 'error' || Boolean(preview?.private && preview.ok)
 
   useEffect(() => {
     if (!open || step !== 1) return
@@ -259,6 +342,10 @@ export function InstagramLeadInquiry({
     if (current === 0) {
       if (!displayHandle(fields.handle)) next.push('Instagram handle is required.')
       if (!fields.businessName.trim()) next.push('Business name is required.')
+    }
+    if (current === 1 && scanMissed) {
+      if (!fields.profilePhoto) next.push('Add a photo for the sample.')
+      if (!fields.profileLine.trim()) next.push('Add the line from the profile.')
     }
     if (current === 2) {
       if (!fields.name.trim()) next.push('Name is required.')
@@ -293,6 +380,7 @@ export function InstagramLeadInquiry({
       businessName: fields.businessName.trim(),
       region: '',
       comments: consistLine(fields.parts),
+      profileLine: fields.profileLine.trim() || undefined,
       webpageIncludes: pageParts
         .filter((part) => fields.parts.includes(part.id))
         .map((part) => part.label),
@@ -443,12 +531,65 @@ export function InstagramLeadInquiry({
           ) : null}
 
           {step === 1 ? (
-            <HeroSample
-              businessName={fields.businessName}
-              goal={consistLine(fields.parts)}
-              preview={preview}
-              status={previewStatus}
-            />
+            <>
+              {scanMissed ? (
+                <div className="mt-8 space-y-5">
+                  <p className="text-center text-sm leading-6 text-[#555]">
+                    I couldn’t read that public account from here. Add a photo
+                    and the line from the profile, and the sample will use
+                    those.
+                  </p>
+                  <label className="block">
+                    <span className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
+                      Photo from the account
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="mt-2 block w-full text-sm text-[#555] file:mr-3 file:border-0 file:bg-black file:px-3 file:py-2 file:text-xs file:font-semibold file:tracking-[0.14em] file:text-white file:uppercase"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0]
+                        setFields((current) => {
+                          if (current.profilePhoto) {
+                            URL.revokeObjectURL(current.profilePhoto)
+                          }
+                          if (!file || !file.type.startsWith('image/')) {
+                            return { ...current, profilePhoto: '' }
+                          }
+                          return {
+                            ...current,
+                            profilePhoto: URL.createObjectURL(file),
+                          }
+                        })
+                      }}
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-[11px] font-semibold tracking-[0.16em] text-black uppercase">
+                      Line from the profile
+                    </span>
+                    <input
+                      className={cn(inputClass, 'mt-2')}
+                      placeholder="The line under the name"
+                      value={fields.profileLine}
+                      onChange={(event) =>
+                        patch({ profileLine: event.target.value })
+                      }
+                    />
+                  </label>
+                </div>
+              ) : null}
+              <HeroSample
+                businessName={fields.businessName}
+                handle={cleanHandle(fields.handle)}
+                goal={consistLine(fields.parts)}
+                parts={fields.parts}
+                preview={preview}
+                status={previewStatus}
+                fallbackPhoto={fields.profilePhoto}
+                fallbackLine={fields.profileLine}
+              />
+            </>
           ) : null}
 
           {step === 2 ? (
@@ -506,6 +647,11 @@ export function InstagramLeadInquiry({
               {consistLine(fields.parts) ? (
                 <p className="mt-3 text-center text-sm leading-6 text-[#555]">
                   Website consists of {consistLine(fields.parts).toLowerCase()}.
+                </p>
+              ) : null}
+              {fields.profileLine.trim() ? (
+                <p className="mt-3 text-center text-sm leading-6 text-[#555]">
+                  {fields.profileLine.trim()}
                 </p>
               ) : null}
               <p className="mt-4 text-center text-sm text-[#888] line-through">

@@ -55,6 +55,7 @@ function inquirySummaryText(
     payload.instagramHandle
       ? `Instagram: @${String(payload.instagramHandle).replace(/^@/, '')}`
       : '',
+    payload.profileLine ? `Profile line: ${String(payload.profileLine)}` : '',
     Array.isArray(payload.webpageIncludes) && payload.webpageIncludes.length
       ? `Website consists of: ${payload.webpageIncludes
           .filter((item) => typeof item === 'string')
